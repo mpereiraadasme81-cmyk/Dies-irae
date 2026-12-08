@@ -60,8 +60,8 @@ public class ReglasConfig {
         public boolean activado = true;
         /** "bonus" = quita el dano extra por caida del mazo (pega como arma normal). "total" = el golpe aplastante no hace dano. */
         public String modo = "bonus";
-        /** Solo en modo "bonus": parte del bonus que quita cada nivel (1.0 = todo con nivel I). */
-        public double reduccionPorNivel = 1.0;
+        /** Solo en modo "bonus": parte del bonus que quita cada nivel. Por defecto un tercio: I = 33 %, II = 67 %, III = 100 %. */
+        public double reduccionPorNivel = 1.0 / 3.0;
     }
 
     public static ReglasConfig load() {

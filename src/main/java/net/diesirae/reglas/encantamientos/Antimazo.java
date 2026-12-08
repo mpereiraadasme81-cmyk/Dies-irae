@@ -8,9 +8,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Antimazo (pechera): protege contra el golpe aplastante del mazo.
+ * Antimazo I-III (pechera): protege contra el golpe aplastante del mazo.
  *  - modo "bonus": quita el dano extra por caida (incluida Densidad); el mazo pega como un arma normal.
- *    Cada nivel quita reduccionPorNivel del bonus (1.0 = nivel I ya lo anula del todo).
+ *    Cada nivel quita reduccionPorNivel del bonus (por defecto un tercio: el nivel III lo anula).
  *  - modo "total": el golpe aplastante no hace ningun dano.
  */
 public final class Antimazo {

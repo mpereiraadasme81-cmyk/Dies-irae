@@ -13,7 +13,7 @@ Mod de Fabric para el servidor (solo servidor) con las reglas del survival hardc
 - **Cabeza al morir**: donde muere un jugador aparece una valla de ladrillo del Nether con su cabeza encima. Busca un hueco libre cerca (nunca reemplaza cofres ni bloques, ni la pone en lava o en el vacío); si no hay sitio, la cabeza cae al suelo. Por defecto solo en muertes PvP (también si te tiran al vacío o a la lava tras pegarte, o si haces combat log); con `"soloPvp": false` en la sección `cabezaAlMorir` pasa en cualquier muerte.
 
 - **Encantamientos extra** (data-driven, se ven en clientes vanilla sin mods):
-  - **Antimazo** (pechera, nivel I): el mazo deja de sumar el daño extra por caída (ni Densidad) contra quien lo lleve; pega como un arma normal. Incompatible con Protección y sus variantes. Sale en la mesa de encantamientos, libros de aldeano y botín. Sección `antimazo` de la config: `"modo": "total"` hace que el golpe aplastante no haga daño, y `reduccionPorNivel` permite subir `max_level` en el JSON y repartir la reducción por niveles.
+  - **Antimazo I-III** (pechera): reduce el daño extra por caída del mazo (y de Densidad) contra quien lo lleve: I quita un tercio, II dos tercios y III lo anula, y el mazo pega como un arma normal. Incompatible con Protección y sus variantes. Sale en la mesa de encantamientos, libros de aldeano y botín. Sección `antimazo` de la config: `reduccionPorNivel` cambia cuánto quita cada nivel y `"modo": "total"` hace que el golpe aplastante no haga daño con cualquier nivel.
   - Para añadir otro: JSON en `src/main/resources/data/diesirae/enchantment/`, su id en las tags de `data/minecraft/tags/enchantment/` y, si necesita un efecto propio, su clase en `encantamientos/`.
 
 ## Descargar el jar
