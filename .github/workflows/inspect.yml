@@ -1,0 +1,23 @@
+name: inspect-mc
+on:
+  push:
+    branches: [claude/project-thread-zdahy1]
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.6.0' }
+      - run: gradle compileJava --stacktrace
+      - name: javap
+        run: |
+          JAR=$(find ~/.gradle .gradle -name 'minecraft-*merged*.jar' -o -name 'minecraft-common*.jar' -o -name 'minecraft-server*.jar' 2>/dev/null | grep -v sources | head -5)
+          echo "$JAR"
+          J=$(echo "$JAR" | head -1)
+          for c in net.minecraft.world.entity.Entity net.minecraft.server.network.ServerCommonPacketListenerImpl net.minecraft.server.network.ServerGamePacketListenerImpl net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket 'net.minecraft.network.syncher.SynchedEntityData$DataValue' net.minecraft.network.syncher.SynchedEntityData net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket 'net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket$Action' net.minecraft.world.scores.PlayerTeam net.minecraft.world.scores.Scoreboard net.minecraft.network.protocol.game.ClientboundBundlePacket net.minecraft.network.protocol.BundlePacket net.minecraft.server.level.ServerEntity net.minecraft.server.players.PlayerList net.minecraft.world.scores.Team 'net.minecraft.world.scores.Team$Visibility' 'net.minecraft.world.scores.Team$CollisionRule' net.minecraft.server.commands.TeamCommand net.minecraft.network.syncher.EntityDataSerializers net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket; do
+            echo "===== $c"; javap -p -cp "$J" "$c" || true
+          done
+          echo "===== send bytecode"; javap -p -c -cp "$J" net.minecraft.server.network.ServerCommonPacketListenerImpl | grep -A12 ' send(' | head -80
