@@ -28,6 +28,7 @@ public final class CombatLog {
     /** UUID del jugador -> tick del servidor en que deja de estar en combate. */
     private static final Map<UUID, Long> EN_COMBATE = new HashMap<>();
     private static boolean servidorParando = false;
+    private static MinecraftServer servidor;
 
     private CombatLog() {}
 
@@ -38,14 +39,20 @@ public final class CombatLog {
         ServerTickEvents.END_SERVER_TICK.register(CombatLog::tick);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             servidorParando = false;
+            servidor = server;
             EN_COMBATE.clear();
         });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> servidor = null);
         // Al apagar el servidor todos se desconectan: eso no cuenta como combat log.
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> servidorParando = true);
     }
 
     private static ReglasConfig.CombatLog cfg() {
         return DiesIraeReglas.config().combatLog;
+    }
+
+    public static MinecraftServer servidor() {
+        return servidor;
     }
 
     public static boolean estaEnCombate(ServerPlayer player) {

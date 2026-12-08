@@ -3,10 +3,11 @@
   "id": "dies-irae-reglas",
   "version": "${version}",
   "name": "Dies Irae - Reglas",
-  "description": "Reglas de servidor para el survival hardcore PvP Dies Irae.",
+  "description": "Reglas de servidor, clanes y modo PvP con glowing para el survival hardcore PvP Dies Irae.",
   "authors": ["Martín"],
   "license": "All-Rights-Reserved",
   "environment": "server",
+  "mixins": ["dies-irae-reglas.mixins.json"],
   "entrypoints": {
     "main": ["net.diesirae.reglas.DiesIraeReglas"]
   },

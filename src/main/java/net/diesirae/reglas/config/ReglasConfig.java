@@ -17,6 +17,8 @@ public class ReglasConfig {
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("dies-irae-reglas.json");
 
     public CombatLog combatLog = new CombatLog();
+    public PvpGlow pvpGlow = new PvpGlow();
+    public Clanes clanes = new Clanes();
 
     public static class CombatLog {
         public boolean activado = true;
@@ -30,6 +32,16 @@ public class ReglasConfig {
         public boolean anunciar = true;
     }
 
+    public static class PvpGlow {
+        /** Los jugadores en combate brillan: rojo para enemigos, verde para su clan. Usa el tiempo de combatLog. */
+        public boolean activado = true;
+    }
+
+    public static class Clanes {
+        /** Maximo de miembros por clan. 0 = sin limite. */
+        public int maxMiembros = 0;
+    }
+
     public static ReglasConfig load() {
         ReglasConfig cfg = new ReglasConfig();
         if (Files.exists(PATH)) {
@@ -37,6 +49,8 @@ public class ReglasConfig {
                 ReglasConfig read = GSON.fromJson(r, ReglasConfig.class);
                 if (read != null) cfg = read;
                 if (cfg.combatLog == null) cfg.combatLog = new CombatLog();
+                if (cfg.pvpGlow == null) cfg.pvpGlow = new PvpGlow();
+                if (cfg.clanes == null) cfg.clanes = new Clanes();
             } catch (IOException | RuntimeException e) {
                 DiesIraeReglas.LOGGER.error("No se pudo leer {}, usando valores por defecto", PATH, e);
             }
