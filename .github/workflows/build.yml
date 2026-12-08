@@ -18,7 +18,9 @@ jobs:
         with:
           gradle-version: '9.6.0'
       - name: Versiones de Fabric API para 26.3
-        run: curl -s https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oE '<version>[^<]*26\.3[^<]*</version>' | tail -5; curl -s https://meta.fabricmc.net/v2/versions/loader | grep -oE '"version": ?"[^"]+"' | head -3
+        run: |
+          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oE '<version>[^<]*26\.3[^<]*</version>' | tail -5
+          curl -s https://meta.fabricmc.net/v2/versions/loader | head -c 300
       - name: Build
         run: gradle build --stacktrace
       - uses: actions/upload-artifact@v4
