@@ -2,8 +2,13 @@
 
 Mod de Fabric para el servidor (solo servidor) con las reglas del survival hardcore PvP Dies Irae.
 
-- Minecraft 26.3, Fabric Loader 0.19.5, Loom 1.17, Java 25
+- Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, Loom 1.17, Java 25
 - Configuracion: `config/dies-irae-reglas.json`
+
+## Qué hace
+- **Anti combat log**: un golpe PvP te deja 15 s en combate; si te desconectas, mueres.
+- **Modo PvP con glowing**: los jugadores en combate brillan. Cada uno ve en **rojo** a los enemigos y en **verde** a los de su clan (también se colorea el nombre). Es por paquetes: no hace falta mod en el cliente.
+- **Clanes**: `/clan crear <nombre>`, `/clan invitar <jugador>`, `/clan aceptar`, `/clan salir`, `/clan expulsar <jugador>`, `/clan disolver`, `/clan info`. Se guardan en `dies-irae-clanes.json`, dentro de la carpeta del mundo.
 
 ## Descargar el jar
 Cada push compila el mod en GitHub Actions: abre la pestaña *Actions*, entra en la última ejecución y descarga el artefacto `dies-irae-reglas`.
