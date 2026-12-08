@@ -77,6 +77,7 @@ public final class CabezaAlMorir {
      */
     private static boolean muertePvp(ServerPlayer player, DamageSource source) {
         if (source.getEntity() instanceof ServerPlayer asesino && asesino != player) return true;
+        if (CombatLog.muertePorCombatLog()) return true;
         return player.getKillCredit() instanceof ServerPlayer asesino && asesino != player;
     }
 
