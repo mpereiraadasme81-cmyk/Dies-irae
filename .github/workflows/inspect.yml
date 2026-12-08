@@ -16,8 +16,8 @@ jobs:
         run: |
           JAR=$(find ~/.gradle .gradle -name 'minecraft-*merged*.jar' -o -name 'minecraft-common*.jar' -o -name 'minecraft-server*.jar' 2>/dev/null | grep -v sources | head -5)
           echo "$JAR"
-          J=$(echo "$JAR" | head -1)
-          for c in net.minecraft.world.scores.TeamColor net.minecraft.commands.CommandSourceStack net.minecraft.commands.Commands net.minecraft.commands.arguments.EntityArgument net.minecraft.world.level.storage.LevelResource net.minecraft.server.level.ServerPlayer; do
+          J=$(find ~/.gradle -name "minecraft-merged-deobf-26.3.jar" | head -1); echo "J=$J"; unzip -l "$J" | grep -iE "TeamColor|LevelResource" 
+          for c in net.minecraft.world.scores.TeamColor net.minecraft.world.scores.TeamColor\$Named net.minecraft.commands.CommandSourceStack net.minecraft.commands.Commands net.minecraft.commands.arguments.EntityArgument net.minecraft.world.level.storage.LevelResource net.minecraft.server.level.ServerPlayer; do
             echo "===== $c"; javap -p -cp "$J" "$c" | grep -vi lambda || true
           done
           javap -p -cp "$J" net.minecraft.server.network.ServerGamePacketListenerImpl | grep -E 'ServerPlayer player|public.*player;'
