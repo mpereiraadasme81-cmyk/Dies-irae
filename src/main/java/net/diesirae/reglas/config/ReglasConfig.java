@@ -19,6 +19,7 @@ public class ReglasConfig {
     public CombatLog combatLog = new CombatLog();
     public PvpGlow pvpGlow = new PvpGlow();
     public Clanes clanes = new Clanes();
+    public CabezaAlMorir cabezaAlMorir = new CabezaAlMorir();
 
     public static class CombatLog {
         public boolean activado = true;
@@ -42,6 +43,17 @@ public class ReglasConfig {
         public int maxMiembros = 0;
     }
 
+    public static class CabezaAlMorir {
+        /** Al morir, se pone una valla de ladrillo del Nether con la cabeza del jugador encima. */
+        public boolean activado = true;
+        /** true = solo cuando lo mata otro jugador. false = en cualquier muerte. */
+        public boolean soloPvp = false;
+        /** Bloques alrededor del punto de muerte donde buscar sitio libre si esta ocupado. */
+        public int radioBusqueda = 3;
+        /** Si no hay sitio para la valla, soltar la cabeza como objeto en el suelo. */
+        public boolean soltarSiNoHaySitio = true;
+    }
+
     public static ReglasConfig load() {
         ReglasConfig cfg = new ReglasConfig();
         if (Files.exists(PATH)) {
@@ -51,6 +63,7 @@ public class ReglasConfig {
                 if (cfg.combatLog == null) cfg.combatLog = new CombatLog();
                 if (cfg.pvpGlow == null) cfg.pvpGlow = new PvpGlow();
                 if (cfg.clanes == null) cfg.clanes = new Clanes();
+                if (cfg.cabezaAlMorir == null) cfg.cabezaAlMorir = new CabezaAlMorir();
             } catch (IOException | RuntimeException e) {
                 DiesIraeReglas.LOGGER.error("No se pudo leer {}, usando valores por defecto", PATH, e);
             }

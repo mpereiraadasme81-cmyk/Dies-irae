@@ -5,6 +5,7 @@ import net.diesirae.reglas.clanes.Clanes;
 import net.diesirae.reglas.config.ReglasConfig;
 import net.diesirae.reglas.mixin.EntityAccessor;
 import net.diesirae.reglas.pvp.PvpGlow;
+import net.diesirae.reglas.reglas.CabezaAlMorir;
 import net.diesirae.reglas.reglas.CombatLog;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -33,6 +34,7 @@ public class DiesIraeReglas implements ModInitializer {
         Clanes.register();
         ClanComandos.register();
         PvpGlow.register();
+        CabezaAlMorir.register();
     }
 
     /** Solo en CI: fuerza a aplicar todos los mixins para detectar errores y cierra el servidor. */
