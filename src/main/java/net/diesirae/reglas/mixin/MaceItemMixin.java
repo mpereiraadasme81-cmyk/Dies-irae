@@ -1,6 +1,6 @@
 package net.diesirae.reglas.mixin;
 
-import net.diesirae.reglas.encantamientos.Antimazo;
+import net.diesirae.reglas.pociones.Antimazo;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.MaceItem;

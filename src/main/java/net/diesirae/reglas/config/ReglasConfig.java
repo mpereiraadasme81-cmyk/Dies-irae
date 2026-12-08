@@ -56,12 +56,12 @@ public class ReglasConfig {
     }
 
     public static class Antimazo {
-        /** Encantamiento Antimazo (pechera). Si se desactiva, el encantamiento existe pero no hace nada. */
+        /** Pocion Antimazo. Si se desactiva, la pocion se puede fabricar pero no hace nada. */
         public boolean activado = true;
         /** "bonus" = quita el dano extra por caida del mazo (pega como arma normal). "total" = el golpe aplastante no hace dano. */
         public String modo = "bonus";
-        /** Solo en modo "bonus": parte del bonus que quita cada nivel. Por defecto un tercio: I = 33 %, II = 67 %, III = 100 %. */
-        public double reduccionPorNivel = 1.0 / 3.0;
+        /** Solo en modo "bonus": parte del bonus que quita la pocion (1.0 = todo, 0.5 = la mitad). */
+        public double reduccion = 1.0;
     }
 
     public static ReglasConfig load() {

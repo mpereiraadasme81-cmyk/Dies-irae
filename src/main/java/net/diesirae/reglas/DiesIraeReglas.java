@@ -3,7 +3,7 @@ package net.diesirae.reglas;
 import net.diesirae.reglas.clanes.ClanComandos;
 import net.diesirae.reglas.clanes.Clanes;
 import net.diesirae.reglas.config.ReglasConfig;
-import net.diesirae.reglas.encantamientos.Encantamientos;
+import net.diesirae.reglas.pociones.Pociones;
 import net.diesirae.reglas.mixin.EntityAccessor;
 import net.diesirae.reglas.pvp.PvpGlow;
 import net.diesirae.reglas.reglas.CabezaAlMorir;
@@ -36,7 +36,7 @@ public class DiesIraeReglas implements ModInitializer {
         ClanComandos.register();
         PvpGlow.register();
         CabezaAlMorir.register();
-        Encantamientos.register();
+        Pociones.register();
     }
 
     /** Solo en CI: fuerza a aplicar todos los mixins para detectar errores y cierra el servidor. */
@@ -51,13 +51,16 @@ public class DiesIraeReglas implements ModInitializer {
             boolean mazo = java.util.Arrays.stream(net.minecraft.world.item.MaceItem.class.getDeclaredMethods())
                 .anyMatch(m -> m.getName().contains("antimazo"));
             if (!mazo) throw new IllegalStateException("el mixin del mazo no se aplico");
-            var registro = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
-            for (var clave : Encantamientos.TODOS) {
-                var h = registro.get(clave).orElseThrow(() -> new IllegalStateException("no se cargo el encantamiento " + clave));
-                if (!h.is(net.minecraft.tags.EnchantmentTags.IN_ENCHANTING_TABLE))
-                    throw new IllegalStateException("el encantamiento no esta en la mesa: " + clave);
+            boolean consumo = java.util.Arrays.stream(net.minecraft.world.item.component.Consumable.class.getDeclaredMethods())
+                .anyMatch(m -> m.getName().contains("pociones"));
+            if (!consumo) throw new IllegalStateException("el mixin de consumir no se aplico");
+            for (String receta : java.util.List.of("antimazo", "antimazo_larga")) {
+                var clave = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", receta));
+                if (server.getRecipeManager().byKey(clave).isEmpty())
+                    throw new IllegalStateException("no se cargo la receta " + receta);
             }
-            LOGGER.info("DIESIRAE_AUDIT OK (shared flags id {}, {} encantamientos extra)", id, Encantamientos.TODOS.size());
+            LOGGER.info("DIESIRAE_AUDIT OK (shared flags id {}, pociones extra cargadas)", id);
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {
             LOGGER.error("DIESIRAE_AUDIT FALLO", t);

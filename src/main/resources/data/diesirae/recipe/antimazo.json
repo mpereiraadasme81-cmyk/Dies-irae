@@ -1,0 +1,46 @@
+{
+  "type": "minecraft:brewing",
+  "input": {
+    "item": "minecraft:potion",
+    "potion_contents": {
+      "potions": "minecraft:slow_falling"
+    }
+  },
+  "output": {
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Poción antimazo",
+        "italic": false,
+        "color": "aqua"
+      },
+      "minecraft:lore": [
+        {
+          "text": "Anula el daño extra por caída del mazo",
+          "italic": false,
+          "color": "gray"
+        },
+        {
+          "text": "Duración: 3:00",
+          "italic": false,
+          "color": "blue"
+        }
+      ],
+      "minecraft:potion_contents": {
+        "custom_color": 5926028
+      },
+      "minecraft:tooltip_display": {
+        "hidden_components": [
+          "minecraft:potion_contents"
+        ]
+      },
+      "minecraft:custom_data": {
+        "diesirae_pocion": "antimazo",
+        "segundos": 180
+      }
+    },
+    "id": "minecraft:potion"
+  },
+  "reagent": {
+    "item": "minecraft:breeze_rod"
+  }
+}

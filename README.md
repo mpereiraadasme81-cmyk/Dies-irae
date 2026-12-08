@@ -12,9 +12,9 @@ Mod de Fabric para el servidor (solo servidor) con las reglas del survival hardc
 
 - **Cabeza al morir**: donde muere un jugador aparece una valla de ladrillo del Nether con su cabeza encima. Busca un hueco libre cerca (nunca reemplaza cofres ni bloques, ni la pone en lava o en el vacío); si no hay sitio, la cabeza cae al suelo. Por defecto solo en muertes PvP (también si te tiran al vacío o a la lava tras pegarte, o si haces combat log); con `"soloPvp": false` en la sección `cabezaAlMorir` pasa en cualquier muerte.
 
-- **Encantamientos extra** (data-driven, se ven en clientes vanilla sin mods):
-  - **Antimazo I-III** (pechera): reduce el daño extra por caída del mazo (y de Densidad) contra quien lo lleve: I quita un tercio, II dos tercios y III lo anula, y el mazo pega como un arma normal. Incompatible con Protección y sus variantes. Sale en la mesa de encantamientos, libros de aldeano y botín. Sección `antimazo` de la config: `reduccionPorNivel` cambia cuánto quita cada nivel y `"modo": "total"` hace que el golpe aplastante no haga daño con cualquier nivel.
-  - Para añadir otro: JSON en `src/main/resources/data/diesirae/enchantment/`, su id en las tags de `data/minecraft/tags/enchantment/` y, si necesita un efecto propio, su clase en `encantamientos/`.
+- **Pociones extra** (pociones vanilla con nombre y descripción: no hace falta mod en el cliente):
+  - **Poción antimazo**: mientras dura, el mazo no suma el daño extra por caída (ni Densidad) contra quien la bebió; pega como un arma normal. Se destila con **poción de caída lenta + vara de breeze** (3:00) o **caída lenta larga + vara de breeze** (8:00). El tiempo restante se ve en una barra arriba. Se pierde al morir o al beber leche; el tiempo no corre desconectado, pero se pierde si se reinicia el servidor. Sección `antimazo` de la config: `reduccion` (1.0 = todo el bonus) y `"modo": "total"` para que el golpe aplastante no haga daño.
+  - Para añadir otra: receta en `src/main/resources/data/diesirae/recipe/` con su id en `custom_data.diesirae_pocion`, y su efecto en `pociones/`.
 
 ## Descargar el jar
 Cada push compila el mod en GitHub Actions: abre la pestaña *Actions*, entra en la última ejecución y descarga el artefacto `dies-irae-reglas`.

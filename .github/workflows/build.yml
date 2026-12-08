@@ -46,25 +46,3 @@ jobs:
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > run/server.properties
           timeout 900 gradle runServer --args="nogui" 2>&1 | tee server.log || true
           grep -q "DIESIRAE_AUDIT OK" server.log
-  javap-tmp:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.6.0'
-      - run: |
-          set +e
-          gradle compileJava -q
-          J=$(find ~/.gradle -name 'minecraft-merged*26.3*.jar' | grep -v sources | head -1)
-          mkdir -p /tmp/mc && cd /tmp/mc && unzip -q -o $J 'data/minecraft/recipe/brewing/*' && cd -
-          for f in potion_awkward_breeze_rod potion_slow_falling_redstone potion_water_nether_wart splash_potion_awkward_breeze_rod potion_slow_falling_gunpowder; do echo "== $f"; cat /tmp/mc/data/minecraft/recipe/brewing/$f.json; echo; done
-          ls /tmp/mc/data/minecraft/recipe/brewing | sed 's/^[a-z_]*potion_//' | sort | uniq -c | sort -rn | head -5
-          unzip -l $J | grep -iE "brewing|Brewing" | grep -v "recipe/brewing/" | awk '{print $4}'
-          for c in net.minecraft.world.item.crafting.BrewingRecipe net.minecraft.world.item.crafting.BrewingInput 'net.minecraft.world.item.crafting.BrewingRecipe$Factory' net.minecraft.world.level.block.entity.BrewingStandBlockEntity; do javap -cp $J -p "$c"; done
-          javap -cp $J -p net.minecraft.world.item.crafting.RecipeType | grep -i brew
-          javap -cp $J -p net.minecraft.world.item.crafting.RecipeSerializer | grep -i brew
