@@ -17,7 +17,8 @@ jobs:
           JAR=$(find ~/.gradle .gradle -name 'minecraft-*merged*.jar' -o -name 'minecraft-common*.jar' -o -name 'minecraft-server*.jar' 2>/dev/null | grep -v sources | head -5)
           echo "$JAR"
           J=$(echo "$JAR" | head -1)
-          for c in net.minecraft.world.entity.Entity net.minecraft.server.network.ServerCommonPacketListenerImpl net.minecraft.server.network.ServerGamePacketListenerImpl net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket 'net.minecraft.network.syncher.SynchedEntityData$DataValue' net.minecraft.network.syncher.SynchedEntityData net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket 'net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket$Action' net.minecraft.world.scores.PlayerTeam net.minecraft.world.scores.Scoreboard net.minecraft.network.protocol.game.ClientboundBundlePacket net.minecraft.network.protocol.BundlePacket net.minecraft.server.level.ServerEntity net.minecraft.server.players.PlayerList net.minecraft.world.scores.Team 'net.minecraft.world.scores.Team$Visibility' 'net.minecraft.world.scores.Team$CollisionRule' net.minecraft.server.commands.TeamCommand net.minecraft.network.syncher.EntityDataSerializers net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket; do
-            echo "===== $c"; javap -p -cp "$J" "$c" || true
+          for c in net.minecraft.world.scores.TeamColor net.minecraft.commands.CommandSourceStack net.minecraft.commands.Commands net.minecraft.commands.arguments.EntityArgument net.minecraft.world.level.storage.LevelResource net.minecraft.server.level.ServerPlayer; do
+            echo "===== $c"; javap -p -cp "$J" "$c" | grep -vi lambda || true
           done
-          echo "===== send bytecode"; javap -p -c -cp "$J" net.minecraft.server.network.ServerCommonPacketListenerImpl | grep -A12 ' send(' | head -80
+          javap -p -cp "$J" net.minecraft.server.network.ServerGamePacketListenerImpl | grep -E 'ServerPlayer player|public.*player;'
+          javap -p -cp "$J" net.minecraft.server.MinecraftServer | grep -E 'getWorldPath|getScoreboard|getPlayerList'
