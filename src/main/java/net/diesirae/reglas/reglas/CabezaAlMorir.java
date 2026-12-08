@@ -41,7 +41,7 @@ public final class CabezaAlMorir {
 
     private static void alMorir(LivingEntity entity, DamageSource source) {
         if (!cfg().activado || !(entity instanceof ServerPlayer player) || player.isSpectator()) return;
-        if (cfg().soloPvp && !(source.getEntity() instanceof ServerPlayer asesino && asesino != player)) return;
+        if (cfg().soloPvp && !muertePvp(player, source)) return;
 
         ServerLevel level = (ServerLevel) player.level();
         BlockPos muerte = player.blockPosition();
@@ -69,6 +69,15 @@ public final class CabezaAlMorir {
         }
         DiesIraeReglas.LOGGER.info("Cabeza de {} puesta en {} {} {}",
             player.getName().getString(), sitio.getX(), sitio.getY(), sitio.getZ());
+    }
+
+    /**
+     * Lo mato un jugador, o murio poco despues de que un jugador le pegara (caida, lava, vacio, combat log).
+     * getKillCredit es lo que usa vanilla para atribuir la muerte en el chat.
+     */
+    private static boolean muertePvp(ServerPlayer player, DamageSource source) {
+        if (source.getEntity() instanceof ServerPlayer asesino && asesino != player) return true;
+        return player.getKillCredit() instanceof ServerPlayer asesino && asesino != player;
     }
 
     /** Si murio en el aire, baja hasta tocar suelo (sin pasar por lava ni salir del mundo). */

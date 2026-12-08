@@ -46,8 +46,8 @@ public class ReglasConfig {
     public static class CabezaAlMorir {
         /** Al morir, se pone una valla de ladrillo del Nether con la cabeza del jugador encima. */
         public boolean activado = true;
-        /** true = solo cuando lo mata otro jugador. false = en cualquier muerte. */
-        public boolean soloPvp = false;
+        /** true = solo cuando lo mata otro jugador (tambien si lo tiran a la lava o al vacio tras pegarle). false = en cualquier muerte. */
+        public boolean soloPvp = true;
         /** Bloques alrededor del punto de muerte donde buscar sitio libre si esta ocupado. */
         public int radioBusqueda = 3;
         /** Si no hay sitio para la valla, soltar la cabeza como objeto en el suelo. */
