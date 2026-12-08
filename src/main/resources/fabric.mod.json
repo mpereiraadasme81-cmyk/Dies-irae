@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-reglas",
+  "version": "${version}",
+  "name": "Dies Irae - Reglas",
+  "description": "Reglas de servidor para el survival hardcore PvP Dies Irae.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["net.diesirae.reglas.DiesIraeReglas"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
