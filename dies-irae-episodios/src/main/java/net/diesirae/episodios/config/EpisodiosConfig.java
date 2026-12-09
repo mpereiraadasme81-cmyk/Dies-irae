@@ -71,10 +71,10 @@ public class EpisodiosConfig {
             true, true, true, true, true, false, "red"),
         // La tormenta (mod dies-irae-tormenta) cierra el mapa durante los episodios 3 y 4.
         new Episodio("Episodio 3", "La tormenta", "2d",
-            true, true, true, true, true, false, "purple"),
+            true, true, true, true, true, true, "purple"),
         // La tormenta sigue cerrando el mapa hasta el final.
         new Episodio("Episodio 4", "El juicio final", "2d",
-            true, true, true, true, true, false, "red")
+            true, true, true, true, true, true, "red")
     ));
 
     /** true = el tiempo sigue corriendo con el servidor apagado (reinicios, caidas). false = solo cuenta encendido. */

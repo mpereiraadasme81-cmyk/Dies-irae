@@ -9,8 +9,8 @@ Los jugadores no necesitan instalar nada.
 |---|---|---|---|---|---|---|
 | 1 | 2 h | no | no | sí | no | no |
 | 2 | 2 días | sí | sí | sí | sí | no |
-| 3 | 2 días | sí | sí | sí | sí | no |
-| 4 | 2 días | sí | sí | sí | sí | no |
+| 3 | 2 días | sí | sí | sí | sí | sí |
+| 4 | 2 días | sí | sí | sí | sí | sí |
 
 En los episodios 3 y 4 la tormenta (mod `dies-irae-tormenta`) va cerrando el mapa. Cuando se acaban los 2 días
 del episodio 4 la partida se queda en el 4 (sin límite). Un episodio con `"habilitado": false` se salta.
