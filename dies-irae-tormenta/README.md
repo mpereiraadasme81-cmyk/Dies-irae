@@ -50,6 +50,10 @@ radiación (duración, curación, efectos), engendros (tipos, probabilidad, mult
 ObjectShare: `dies-irae:tormenta_radio` (DoubleSupplier, -1 = sin tormenta), `dies-irae:en_tormenta` y
 `dies-irae:irradiado` (Predicate<Entity>).
 
+Lee `dies-irae:proteccion_radiacion` (ToDoubleFunction<Entity>, 0-1) si otro mod la publica, p. ej. el traje
+antirradiación de dies-irae-armas: el daño de la tormenta se multiplica por (1 - protección) y con 1 no te irradias
+(la radiación que ya tenías sigue bajando).
+
 ## Compilar
 
 GitHub Actions (`.github/workflows/tormenta.yml`) compila el jar y arranca un servidor de prueba.

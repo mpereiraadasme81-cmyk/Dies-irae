@@ -71,6 +71,11 @@ public class DiesIraeTormenta implements ModInitializer {
             if (m.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()) throw new IllegalStateException("casco");
             Object o = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:tormenta_radio");
             if (!(o instanceof java.util.function.DoubleSupplier)) throw new IllegalStateException("ObjectShare");
+            var share = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare();
+            share.put("dies-irae:proteccion_radiacion", (java.util.function.ToDoubleFunction<net.minecraft.world.entity.Entity>) e -> 0.5);
+            if (Tormenta.proteccionRadiacion(m) != 0.5) throw new IllegalStateException("proteccion_radiacion");
+            share.remove("dies-irae:proteccion_radiacion");
+            if (Tormenta.proteccionRadiacion(m) != 0) throw new IllegalStateException("proteccion_radiacion sin mod");
             LOGGER.info("DIESIRAE_AUDIT OK (tormenta)");
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {

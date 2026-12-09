@@ -43,6 +43,7 @@ import java.util.UUID;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Nucleo: radio de la zona segura, oleadas, plan por episodio, daño, radiacion y efectos visuales.
@@ -171,6 +172,22 @@ public final class Tormenta {
         return estado.radiacion.containsKey(id.toString());
     }
 
+    /**
+     * Proteccion contra la radiacion (0-1) que da otro mod, p. ej. el traje de dies-irae-armas, con la clave
+     * dies-irae:proteccion_radiacion (ToDoubleFunction&lt;Entity&gt;). Reduce el daño de la tormenta; con 1 no irradia.
+     */
+    @SuppressWarnings("unchecked")
+    public static double proteccionRadiacion(Entity e) {
+        Object o = FabricLoader.getInstance().getObjectShare().get("dies-irae:proteccion_radiacion");
+        if (!(o instanceof ToDoubleFunction<?> f)) return 0;
+        try {
+            double v = ((ToDoubleFunction<Entity>) f).applyAsDouble(e);
+            return Double.isNaN(v) ? 0 : Math.max(0, Math.min(1, v));
+        } catch (RuntimeException ex) {
+            return 0;
+        }
+    }
+
     /** Lo usa el mixin de curacion. */
     public static float factorCuracion(ServerPlayer p) {
         return irradiado(p.getUUID()) ? Math.max(0f, cfg().radiacion.multiplicadorCuracion) : 1f;
@@ -178,9 +195,9 @@ public final class Tormenta {
 
     /** ms de radiacion que le quedan (-1 = infinita, esta dentro; 0 = nada). */
     public static long radiacionRestante(UUID id) {
-        if (DENTRO.contains(id)) return -1;
         Long r = estado.radiacion.get(id.toString());
-        return r == null ? 0 : r;
+        if (r == null) return 0;
+        return DENTRO.contains(id) && r >= TormentaConfig.ms(cfg().radiacion.duracionAlSalir) ? -1 : r;
     }
 
     /** Texto del siguiente movimiento de la tormenta, o null. */
@@ -394,24 +411,28 @@ public final class Tormenta {
         boolean dentro = !p.isSpectator() && !p.isCreative() && enTormenta(p);
         long durRad = TormentaConfig.ms(c.radiacion.duracionAlSalir);
 
+        double proteccion = dentro ? proteccionRadiacion(p) : 0;
+        boolean seIrradia = dentro && proteccion < 1;
+
         if (dentro) {
             if (DENTRO.add(id)) {
                 p.sendSystemMessage(Component.literal("☢ Has entrado en la tormenta").withStyle(ChatFormatting.DARK_PURPLE), true);
             }
-            estado.radiacion.put(clave, durRad);
+            if (seIrradia) estado.radiacion.put(clave, durRad);
             double fuera = distanciaAlCentro(p.getX(), p.getZ()) - radio();
             float dano = Math.min(c.dano.maximoPorSegundo, c.dano.porSegundo + c.dano.extraCada100Bloques * (float) (fuera / 100.0));
+            dano *= (float) (1 - proteccion);
             if (dano > 0) p.hurtServer(nivel, nivel.damageSources().outOfBorder(), dano);
             efectosDentro(p, nivel);
             if (tocaEngendro && p.isAlive()) Engendros.intentar(p, nivel);
-        } else {
-            if (DENTRO.remove(id)) {
-                restaurarTiempo(p, nivel);
-                if (durRad > 0) {
-                    p.sendSystemMessage(Component.literal("Has salido de la tormenta. La radiación durará " + formatear(durRad))
-                        .withStyle(ChatFormatting.GREEN), true);
-                }
+        } else if (DENTRO.remove(id)) {
+            restaurarTiempo(p, nivel);
+            if (durRad > 0 && irradiado(id)) {
+                p.sendSystemMessage(Component.literal("Has salido de la tormenta. La radiación durará " + formatear(durRad))
+                    .withStyle(ChatFormatting.GREEN), true);
             }
+        }
+        if (!seIrradia) {
             Long r = estado.radiacion.get(clave);
             if (r != null) {
                 r -= 1000;
@@ -426,7 +447,7 @@ public final class Tormenta {
 
         if (irradiado(id) && p.isAlive()) {
             for (MobEffectInstanceFactory f : efectos) p.addEffect(f.crear());
-            barraRadiacion(p, dentro, durRad);
+            barraRadiacion(p, seIrradia, durRad);
         }
     }
 
