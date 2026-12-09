@@ -29,6 +29,12 @@ Receta (mesa de crafteo):
 - Las piezas con Maldición de ligamiento no se quitan. El contenido se ve en la descripción de la bolsa.
 - Receta (sin forma): saco (bundle) + soporte para armaduras. `/give @s diesirae:bolsa_armadura`.
 
+## Perla infinita
+
+- Se lanza igual que una perla de ender (mismo tiro, mismo teletransporte y mismo daño al caer), pero no se gasta. Tiene el brillo de encantado.
+- Cooldown de 3 s (la vanilla tiene 1 s).
+- Receta: 8 perlas de ender alrededor de una estrella del Nether. `/give @s diesirae:perla_infinita`.
+
 Todo se ajusta en `config/dies-irae-armas.json` (alcance, fuerza del tirón, cooldown, durabilidad...).
 
 ## Compilar

@@ -1,6 +1,7 @@
 package net.diesirae.armas.gancho;
 
 import net.diesirae.armas.bolsa.BolsaArmaduraItem;
+import net.diesirae.armas.perla.PerlaInfinitaItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -32,7 +33,10 @@ public final class ArmasRegistro {
 
     public static final ResourceKey<Item> BOLSA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "bolsa_armadura"));
 
+    public static final ResourceKey<Item> PERLA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "perla_infinita"));
+
     public static Item GANCHO;
+    public static Item PERLA_INFINITA;
     public static Item BOLSA_ARMADURA;
     public static EntityType<CadenaGancho> CADENA;
 
@@ -81,6 +85,15 @@ public final class ArmasRegistro {
                 Component.translatable("item.diesirae.bolsa_armadura.desc2").withStyle(ChatFormatting.DARK_GRAY))))
             .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "bolsa_armadura")))
             .setId(BOLSA_ID)));
+
+        PERLA_INFINITA = Registry.register(BuiltInRegistries.ITEM, PERLA_ID, new PerlaInfinitaItem(new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.EPIC)
+            .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.perla_infinita.desc1").withStyle(ChatFormatting.GRAY))))
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "perla_infinita")))
+            .setId(PERLA_ID)));
 
         CADENA = Registry.register(BuiltInRegistries.ENTITY_TYPE, CADENA_ID,
             EntityType.Builder.<CadenaGancho>of(CadenaGancho::new, MobCategory.MISC)

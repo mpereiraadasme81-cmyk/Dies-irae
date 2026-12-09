@@ -6,5 +6,7 @@
   "entity.diesirae.cadena_gancho": "Cadena del gancho",
   "item.diesirae.bolsa_armadura": "Bolsa de armadura",
   "item.diesirae.bolsa_armadura.desc1": "Clic derecho: cambia tu armadura por la guardada",
-  "item.diesirae.bolsa_armadura.desc2": "En el inventario: clic derecho con una pieza para meterla"
+  "item.diesirae.bolsa_armadura.desc2": "En el inventario: clic derecho con una pieza para meterla",
+  "item.diesirae.perla_infinita": "Perla infinita",
+  "item.diesirae.perla_infinita.desc1": "Se lanza como una perla de ender, pero nunca se gasta"
 }

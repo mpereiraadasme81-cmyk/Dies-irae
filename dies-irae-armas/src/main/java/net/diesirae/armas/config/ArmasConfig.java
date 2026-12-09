@@ -18,6 +18,13 @@ public class ArmasConfig {
 
     public Gancho gancho = new Gancho();
     public BolsaArmadura bolsaArmadura = new BolsaArmadura();
+    public PerlaInfinita perlaInfinita = new PerlaInfinita();
+
+    public static class PerlaInfinita {
+        public boolean activado = true;
+        /** Segundos de espera entre lanzamientos (la perla vanilla tiene 1 s). */
+        public double segundosCooldown = 3.0;
+    }
 
     public static class BolsaArmadura {
         /** Si se desactiva, la bolsa guarda piezas pero el clic derecho no cambia la armadura. */
@@ -63,6 +70,7 @@ public class ArmasConfig {
         }
         if (config.gancho == null) config.gancho = new Gancho();
         if (config.bolsaArmadura == null) config.bolsaArmadura = new BolsaArmadura();
+        if (config.perlaInfinita == null) config.perlaInfinita = new PerlaInfinita();
         config.save();
         return config;
     }

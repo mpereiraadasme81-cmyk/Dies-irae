@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PSP",
+    "PPP"
+  ],
+  "key": {
+    "P": "minecraft:ender_pearl",
+    "S": "minecraft:nether_star"
+  },
+  "result": {
+    "id": "diesirae:perla_infinita",
+    "count": 1
+  }
+}
