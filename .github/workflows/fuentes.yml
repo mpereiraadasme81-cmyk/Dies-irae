@@ -26,5 +26,9 @@ jobs:
           MC=$(find ~/.gradle dies-irae-armas/.gradle -name "*.jar" | grep -i "minecraft" | grep -i merged | grep -v sources | head -1)
           echo "MC=$MC" >> out/jars.txt
           unzip -q -o "$MC" 'assets/minecraft/items/mace.json' 'assets/minecraft/models/item/mace.json' 'assets/minecraft/models/item/tripwire_hook.json' 'assets/minecraft/items/tripwire_hook.json' 'assets/minecraft/models/item/handheld.json' -d out || true
-      - uses: actions/upload-artifact@v4
-        with: { name: fuentes, path: out, include-hidden-files: true }
+      - name: imprimir
+        run: |
+          cd out
+          cat jars.txt
+          cat fabric-api.txt | grep -iE "rendering|EntityRenderer|object|FabricEntityType|ItemGroup|CreativeTab|UseItem" | head -200
+          for f in $(find . -name "*.java" -o -name "*.json" | sort); do echo "@@@@ FILE $f"; cat "$f"; done
