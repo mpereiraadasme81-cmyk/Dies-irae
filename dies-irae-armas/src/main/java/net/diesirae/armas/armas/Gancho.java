@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -158,7 +159,7 @@ public final class Gancho {
         Vec3 deseada = hacia.normalize().scale(rapidez);
         Vec3 vel = jugador.getDeltaMovement().scale(0.25).add(deseada.scale(0.75));
         jugador.setDeltaMovement(vel);
-        jugador.hurtMarked = true;
+        jugador.connection.send(new ClientboundSetEntityMotionPacket(jugador));
         if (cfg.anularCaidaAlTirar) jugador.resetFallDistance();
         if (c.ticksTirando % 2 == 0) dibujar(c.nivel, mano, c.ancla);
         return true;
