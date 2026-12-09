@@ -28,8 +28,10 @@ public class DiesIraeEncantamientos implements ModInitializer {
         Vampirismo.register();
         Desangrado.register();
         Discos.register();
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            LOGGER.info("Dies Irae - Encantamientos activos");
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> LOGGER.info("Dies Irae - Encantamientos activos"));
+        // La auditoria va en SERVER_STARTING (registros y tags ya cargados) para correr antes que la de otros
+        // mods Dies Irae instalados en la misma prueba, que cierran el servidor en SERVER_STARTED.
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             if (System.getenv("DIESIRAE_AUDIT") != null) auditarYSalir(server);
         });
     }
