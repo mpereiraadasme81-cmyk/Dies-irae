@@ -47,7 +47,7 @@ public class DiesIraeEpisodios implements ModInitializer {
             if (EpisodiosConfig.parsearDuracion("1d12h") != 129_600_000L) throw new IllegalStateException("duracion");
             if (EpisodiosConfig.parsearDuracion("2h") != 7_200_000L) throw new IllegalStateException("duracion 2h");
             Episodios.iniciar();
-            if (Episodios.pvp() || Episodios.endAbierto() || !Episodios.netherAbierto())
+            if (Episodios.pvp() || Episodios.endAbierto() || !Episodios.netherAbierto() || Episodios.itemsCustom())
                 throw new IllegalStateException("reglas del episodio 1");
             Episodios.fijarRestante(0);
             Episodios.siguiente();

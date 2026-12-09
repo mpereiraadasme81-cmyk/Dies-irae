@@ -66,7 +66,7 @@ public class EpisodiosConfig {
 
     public List<Episodio> episodios = new ArrayList<>(List.of(
         new Episodio("Episodio 1", "La calma antes del juicio", "2h",
-            true, false, false, true, false, true, "green"),
+            true, false, false, true, false, false, "green"),
         new Episodio("Episodio 2", "Dies Irae", "2d",
             true, true, true, true, true, false, "red"),
         // Pendientes: se activaran cuando esten los mods de la tormenta.

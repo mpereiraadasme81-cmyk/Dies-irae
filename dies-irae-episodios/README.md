@@ -7,7 +7,7 @@ Los jugadores no necesitan instalar nada.
 
 | Episodio | Duración | PvP | Hardcore | Nether | End | Objetos custom |
 |---|---|---|---|---|---|---|
-| 1 | 2 h | no | no | sí | no | sí |
+| 1 | 2 h | no | no | sí | no | no |
 | 2 | 2 días | sí | sí | sí | sí | no |
 | 3 | pendiente | | | | | |
 | 4 | pendiente | | | | | |
