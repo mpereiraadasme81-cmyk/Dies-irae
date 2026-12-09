@@ -69,9 +69,10 @@ public class EpisodiosConfig {
             true, false, false, true, false, false, "green"),
         new Episodio("Episodio 2", "Dies Irae", "2d",
             true, true, true, true, true, false, "red"),
-        // Pendientes: se activaran cuando esten los mods de la tormenta.
-        new Episodio("Episodio 3", "Pendiente", "",
-            false, true, true, true, true, false, "purple"),
+        // La tormenta (mod dies-irae-tormenta) cierra el mapa durante este episodio.
+        new Episodio("Episodio 3", "La tormenta", "2d",
+            true, true, true, true, true, false, "purple"),
+        // Pendiente: falta definir su duracion.
         new Episodio("Episodio 4", "Pendiente", "",
             false, true, true, true, true, false, "purple")
     ));
