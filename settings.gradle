@@ -6,4 +6,3 @@ pluginManagement {
     }
 }
 rootProject.name = 'dies-irae-reglas'
-include 'hud'

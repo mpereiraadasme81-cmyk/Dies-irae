@@ -3,7 +3,6 @@ package net.diesirae.reglas;
 import net.diesirae.reglas.clanes.ClanComandos;
 import net.diesirae.reglas.clanes.Clanes;
 import net.diesirae.reglas.config.ReglasConfig;
-import net.diesirae.reglas.objetos.OjoDelJuicio;
 import net.diesirae.reglas.pociones.Pociones;
 import net.diesirae.reglas.mixin.EntityAccessor;
 import net.diesirae.reglas.pvp.PvpGlow;
@@ -38,7 +37,6 @@ public class DiesIraeReglas implements ModInitializer {
         PvpGlow.register();
         CabezaAlMorir.register();
         Pociones.register();
-        OjoDelJuicio.register();
     }
 
     /** Solo en CI: fuerza a aplicar todos los mixins para detectar errores y cierra el servidor. */
@@ -56,7 +54,7 @@ public class DiesIraeReglas implements ModInitializer {
             boolean consumo = java.util.Arrays.stream(net.minecraft.world.item.component.Consumable.class.getDeclaredMethods())
                 .anyMatch(m -> m.getName().contains("pociones"));
             if (!consumo) throw new IllegalStateException("el mixin de consumir no se aplico");
-            for (String receta : java.util.List.of("antimazo", "antimazo_larga", "ojo_del_juicio")) {
+            for (String receta : java.util.List.of("antimazo", "antimazo_larga")) {
                 var clave = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,
                     net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", receta));
                 if (server.getRecipeManager().byKey(clave).isEmpty())

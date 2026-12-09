@@ -22,9 +22,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-reglas
-          path: |
-            build/libs/*.jar
-            hud/build/libs/*.jar
+          path: build/libs/*.jar
 
   # Arranca un servidor real con el mod para comprobar que los mixins se aplican.
   prueba-servidor:
@@ -46,5 +44,5 @@ jobs:
           mkdir -p run
           echo "eula=true" > run/eula.txt
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > run/server.properties
-          timeout 900 gradle :runServer --args="nogui" 2>&1 | tee server.log || true
+          timeout 900 gradle runServer --args="nogui" 2>&1 | tee server.log || true
           grep -q "DIESIRAE_AUDIT OK" server.log
