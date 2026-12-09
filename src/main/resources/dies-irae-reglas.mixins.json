@@ -5,8 +5,6 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "EntityAccessor",
-    "ConsumableMixin",
-    "MaceItemMixin",
     "ServerCommonPacketListenerImplMixin"
   ],
   "injectors": {
