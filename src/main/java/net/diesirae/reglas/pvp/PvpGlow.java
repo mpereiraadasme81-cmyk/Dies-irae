@@ -29,8 +29,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Modo PvP: los jugadores en combate (segun CombatLog) brillan. Cada jugador ve en rojo a los
- * enemigos y en verde a su propio clan. Todo es por paquetes: el servidor no cambia el estado
+ * Modo PvP: los jugadores en combate (segun CombatLog) brillan, pero solo los ven brillar los que
+ * tambien estan en combate (los demas los ven normales). Cada uno ve en rojo a los enemigos y en verde
+ * a su propio clan. Todo es por paquetes: el servidor no cambia el estado
  * real de nadie, y no hace falta mod en el cliente.
  *
  * - El brillo se anade reescribiendo los paquetes de datos de entidad que salen hacia cada cliente
@@ -53,6 +54,8 @@ public final class PvpGlow {
     private static final Map<UUID, Brillando> ACTUAL = new HashMap<>();
     /** Ids de entidad que brillan; se lee al enviar paquetes. */
     private static final Map<Integer, Boolean> POR_ID = new ConcurrentHashMap<>();
+    /** Jugadores que ven el brillo (los que estan en combate); se lee al enviar paquetes. */
+    private static final java.util.Set<UUID> VEN = ConcurrentHashMap.newKeySet();
 
     private PvpGlow() {}
 
@@ -68,6 +71,7 @@ public final class PvpGlow {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             ACTUAL.clear();
             POR_ID.clear();
+            VEN.clear();
         });
         Clanes.alCambiar(PvpGlow::recolorear);
     }
@@ -78,8 +82,9 @@ public final class PvpGlow {
 
     // ---- reescritura de paquetes (lo llama el mixin para cada paquete saliente) ----
 
-    public static Packet<?> reescribir(Packet<?> packet) {
-        if (POR_ID.isEmpty()) return packet;
+    /** @param viendo jugador que recibe el paquete (null si aun no esta en el juego). */
+    public static Packet<?> reescribir(Packet<?> packet, ServerPlayer viendo) {
+        if (POR_ID.isEmpty() || viendo == null || !VEN.contains(viendo.getUUID())) return packet;
         if (packet instanceof ClientboundSetEntityDataPacket datos) return conBrillo(datos);
         if (packet instanceof ClientboundBundlePacket bundle) {
             List<Packet<? super ClientGamePacketListener>> nuevos = new ArrayList<>();
@@ -131,9 +136,18 @@ public final class PvpGlow {
             if (p != null && p.getId() == b.entityId()) continue;
             ACTUAL.remove(u);
             POR_ID.remove(b.entityId());
+            VEN.remove(u);
             quitarColor(server, b.nombre());
             ServerPlayer online = server.getPlayerList().getPlayer(u);
-            if (online != null) refrescar(server, online);
+            if (online == null) continue;
+            refrescar(server, online);
+            // Deja de ver brillar a los demas.
+            for (UUID otro : ACTUAL.keySet()) {
+                ServerPlayer o = server.getPlayerList().getPlayer(otro);
+                if (o == null) continue;
+                enviarFlags(online, o);
+                enviarEquipoReal(server, online, o.getScoreboardName());
+            }
         }
 
         // Entran en combate.
@@ -141,8 +155,21 @@ public final class PvpGlow {
             if (ACTUAL.containsKey(p.getUUID())) continue;
             ACTUAL.put(p.getUUID(), new Brillando(p.getId(), p.getScoreboardName()));
             POR_ID.put(p.getId(), Boolean.TRUE);
-            for (ServerPlayer viendo : server.getPlayerList().getPlayers()) ponerColor(viendo, p.getUUID(), p.getScoreboardName());
+            VEN.add(p.getUUID());
+            // Los que estan en combate (el incluido) lo ven brillar...
+            for (UUID u : ACTUAL.keySet()) {
+                ServerPlayer viendo = server.getPlayerList().getPlayer(u);
+                if (viendo != null) ponerColor(viendo, p.getUUID(), p.getScoreboardName());
+            }
             refrescar(server, p);
+            // ...y el empieza a ver brillar a los demas que ya estaban en combate.
+            for (Map.Entry<UUID, Brillando> e : ACTUAL.entrySet()) {
+                if (e.getKey().equals(p.getUUID())) continue;
+                ServerPlayer o = server.getPlayerList().getPlayer(e.getKey());
+                if (o == null) continue;
+                ponerColor(p, e.getKey(), e.getValue().nombre());
+                enviarFlags(p, o);
+            }
         }
     }
 
@@ -150,7 +177,7 @@ public final class PvpGlow {
         viendo.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(ROJO, true));
         viendo.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(VERDE, true));
         viendo.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(NEUTRO, true));
-        for (Map.Entry<UUID, Brillando> e : ACTUAL.entrySet()) ponerColor(viendo, e.getKey(), e.getValue().nombre());
+        // Al entrar no esta en combate: no ve el brillo ni los colores de nadie.
     }
 
     /** Vuelve a pintar a todos los que brillan (p. ej. cuando alguien entra o sale de un clan). */
@@ -158,7 +185,9 @@ public final class PvpGlow {
         if (ACTUAL.isEmpty()) return;
         MinecraftServer server = servidor();
         if (server == null) return;
-        for (ServerPlayer viendo : server.getPlayerList().getPlayers()) {
+        for (UUID u : ACTUAL.keySet()) {
+            ServerPlayer viendo = server.getPlayerList().getPlayer(u);
+            if (viendo == null) continue;
             for (Map.Entry<UUID, Brillando> e : ACTUAL.entrySet()) ponerColor(viendo, e.getKey(), e.getValue().nombre());
         }
     }
@@ -185,5 +214,19 @@ public final class PvpGlow {
         Byte valor = p.getEntityData().get(flags());
         server.getPlayerList().broadcastAll(new ClientboundSetEntityDataPacket(p.getId(),
             List.of(SynchedEntityData.DataValue.create(flags(), valor))));
+    }
+
+    /** Manda a un solo jugador los flags reales de otro; el mixin les anade el brillo si ese jugador lo ve. */
+    private static void enviarFlags(ServerPlayer viendo, ServerPlayer objetivo) {
+        Byte valor = objetivo.getEntityData().get(flags());
+        viendo.connection.send(new ClientboundSetEntityDataPacket(objetivo.getId(),
+            List.of(SynchedEntityData.DataValue.create(flags(), valor))));
+    }
+
+    /** Devuelve a un jugador, solo en la pantalla de "viendo", a su equipo real (o a uno sin color). */
+    private static void enviarEquipoReal(MinecraftServer server, ServerPlayer viendo, String nombre) {
+        PlayerTeam real = server.getScoreboard().getPlayersTeam(nombre);
+        viendo.connection.send(ClientboundSetPlayerTeamPacket.createPlayerPacket(real != null ? real : NEUTRO, nombre,
+            ClientboundSetPlayerTeamPacket.Action.ADD));
     }
 }
