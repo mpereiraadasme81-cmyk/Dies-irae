@@ -1,4 +1,4 @@
-package net.diesirae.reglas.red;
+package net.diesirae.comun;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -15,7 +15,9 @@ import java.util.List;
 
 /**
  * Stats del rival que el servidor manda al mod de cliente dies-irae-hud.
- * OJO: este archivo esta duplicado en el mod de reglas y en el de HUD; si cambias el formato, cambia los dos.
+ * OJO: este archivo esta copiado IGUAL (mismo paquete y nombre) en el mod de reglas y en el de HUD.
+ * Si cambias algo, cambia los dos. En un mundo local cargan los dos mods y Java usa una sola de las copias,
+ * asi que el servidor integrado y el HUD comparten la misma clase.
  */
 public record StatsRivalPayload(boolean visible, String nombre, boolean aliado, float vida, float vidaMax,
                                 float absorcion, int armadura, float dureza, float distancia,
@@ -31,6 +33,16 @@ public record StatsRivalPayload(boolean visible, String nombre, boolean aliado, 
 
     public static final StreamCodec<RegistryFriendlyByteBuf, StatsRivalPayload> CODEC =
         CustomPacketPayload.codec(StatsRivalPayload::escribir, StatsRivalPayload::leer);
+
+    /** Registra el tipo una sola vez aunque esten los dos mods (en un mundo local). */
+    public static void registrarTipo() {
+        var registro = net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay();
+        try {
+            registro.register(TYPE, CODEC);
+        } catch (IllegalArgumentException yaRegistrado) {
+            // El otro mod ya lo registro.
+        }
+    }
 
     public static StatsRivalPayload oculto() {
         return new StatsRivalPayload(false, "", false, 0, 0, 0, 0, 0, 0, List.of(), List.of());

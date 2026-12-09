@@ -4,11 +4,10 @@ import net.diesirae.reglas.DiesIraeReglas;
 import net.diesirae.reglas.config.ReglasConfig;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.diesirae.reglas.clanes.Clanes;
-import net.diesirae.reglas.red.StatsRivalPayload;
+import net.diesirae.comun.StatsRivalPayload;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.ChatFormatting;
@@ -73,7 +72,7 @@ public final class OjoDelJuicio {
     }
 
     public static void register() {
-        PayloadTypeRegistry.clientboundPlay().register(StatsRivalPayload.TYPE, StatsRivalPayload.CODEC);
+        StatsRivalPayload.registrarTipo();
         ServerTickEvents.END_SERVER_TICK.register(OjoDelJuicio::tick);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(OjoDelJuicio::alRecibirDano);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {

@@ -1,5 +1,6 @@
 package net.diesirae.hud;
 
+import net.diesirae.comun.StatsRivalPayload;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
