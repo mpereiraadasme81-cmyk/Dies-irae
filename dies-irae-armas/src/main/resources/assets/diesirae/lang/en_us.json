@@ -8,5 +8,11 @@
   "item.diesirae.bolsa_armadura.desc1": "Right click: swap your armor with the stored set",
   "item.diesirae.bolsa_armadura.desc2": "In inventory: right click with a piece to store it",
   "item.diesirae.perla_infinita": "Infinite Ender Pearl",
-  "item.diesirae.perla_infinita.desc1": "Throws like an ender pearl, but never runs out"
+  "item.diesirae.perla_infinita.desc1": "Throws like an ender pearl, but never runs out",
+  "item.diesirae.casco_antiradiacion": "Anti-Radiation Helmet",
+  "item.diesirae.pechera_antiradiacion": "Anti-Radiation Suit",
+  "item.diesirae.pantalones_antiradiacion": "Anti-Radiation Leggings",
+  "item.diesirae.botas_antiradiacion": "Anti-Radiation Boots",
+  "item.diesirae.antiradiacion.desc1": "Each piece blocks 25% of the storm",
+  "item.diesirae.antiradiacion.desc2": "Full suit: no radiation or storm damage"
 }

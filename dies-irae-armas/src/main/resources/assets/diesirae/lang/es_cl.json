@@ -8,5 +8,11 @@
   "item.diesirae.bolsa_armadura.desc1": "Clic derecho: cambia tu armadura por la guardada",
   "item.diesirae.bolsa_armadura.desc2": "En el inventario: clic derecho con una pieza para meterla",
   "item.diesirae.perla_infinita": "Perla infinita",
-  "item.diesirae.perla_infinita.desc1": "Se lanza como una perla de ender, pero nunca se gasta"
+  "item.diesirae.perla_infinita.desc1": "Se lanza como una perla de ender, pero nunca se gasta",
+  "item.diesirae.casco_antiradiacion": "Casco antirradiación",
+  "item.diesirae.pechera_antiradiacion": "Pechera antirradiación",
+  "item.diesirae.pantalones_antiradiacion": "Pantalones antirradiación",
+  "item.diesirae.botas_antiradiacion": "Botas antirradiación",
+  "item.diesirae.antiradiacion.desc1": "Cada pieza protege un 25 % de la tormenta",
+  "item.diesirae.antiradiacion.desc2": "Traje completo: sin radiación ni daño de tormenta"
 }

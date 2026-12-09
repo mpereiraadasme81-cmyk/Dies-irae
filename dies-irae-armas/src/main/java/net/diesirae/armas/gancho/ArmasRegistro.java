@@ -1,6 +1,8 @@
 package net.diesirae.armas.gancho;
 
+import net.diesirae.armas.antiradiacion.Antiradiacion;
 import net.diesirae.armas.bolsa.BolsaArmaduraItem;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.diesirae.armas.perla.PerlaInfinitaItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
@@ -36,6 +38,7 @@ public final class ArmasRegistro {
     public static final ResourceKey<Item> PERLA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "perla_infinita"));
 
     public static Item GANCHO;
+    public static final java.util.List<Item> ANTIRADIACION = new java.util.ArrayList<>();
     public static Item PERLA_INFINITA;
     public static Item BOLSA_ARMADURA;
     public static EntityType<CadenaGancho> CADENA;
@@ -94,6 +97,19 @@ public final class ArmasRegistro {
                 Component.translatable("item.diesirae.perla_infinita.desc1").withStyle(ChatFormatting.GRAY))))
             .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "perla_infinita")))
             .setId(PERLA_ID)));
+
+        String[][] piezas = {{"casco", "HELMET"}, {"pechera", "CHESTPLATE"}, {"pantalones", "LEGGINGS"}, {"botas", "BOOTS"}};
+        for (String[] pz : piezas) {
+            ResourceKey<Item> id = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, pz[0] + "_antiradiacion"));
+            Item item = new Item(new Item.Properties()
+                .humanoidArmor(Antiradiacion.MATERIAL, ArmorType.valueOf(pz[1]))
+                .component(DataComponents.LORE, new ItemLore(List.of(
+                    Component.translatable("item.diesirae.antiradiacion.desc1").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("item.diesirae.antiradiacion.desc2").withStyle(ChatFormatting.DARK_GRAY))))
+                .component(DataComponents.CUSTOM_DATA, Antiradiacion.marca())
+                .setId(id));
+            ANTIRADIACION.add(Registry.register(BuiltInRegistries.ITEM, id, item));
+        }
 
         CADENA = Registry.register(BuiltInRegistries.ENTITY_TYPE, CADENA_ID,
             EntityType.Builder.<CadenaGancho>of(CadenaGancho::new, MobCategory.MISC)

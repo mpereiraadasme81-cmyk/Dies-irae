@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:leather_chestplate",
+    "minecraft:copper_block"
+  ],
+  "result": {
+    "id": "diesirae:pechera_antiradiacion",
+    "count": 1
+  }
+}

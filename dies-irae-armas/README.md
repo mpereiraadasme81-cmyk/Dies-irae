@@ -35,6 +35,14 @@ Receta (mesa de crafteo):
 - Cooldown de 1 s, como la vanilla.
 - Receta: 8 perlas de ender alrededor de una estrella del Nether. `/give @s diesirae:perla_infinita`.
 
+## Traje antirradiación
+
+- 4 piezas (casco, pechera, pantalones, botas), amarillas tipo traje de protección. Defensa algo mayor que el cuero: no es para pelear.
+- Cada pieza puesta quita un 25 % del daño de la tormenta. Con el traje completo no te irradias ni te hace daño la tormenta.
+- Dentro de la tormenta cada pieza pierde 1 de durabilidad por segundo (el casco dura ~3,5 min, la pechera ~5 min). Se repara con cuero.
+- Receta (sin forma): la pieza de cuero correspondiente + un bloque de cobre.
+- Necesita el mod de tormenta con el enganche `dies-irae:proteccion_radiacion`.
+
 Todo se ajusta en `config/dies-irae-armas.json` (alcance, fuerza del tirón, cooldown, durabilidad...).
 
 ## Compilar

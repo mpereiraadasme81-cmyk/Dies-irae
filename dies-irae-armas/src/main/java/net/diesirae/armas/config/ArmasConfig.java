@@ -19,6 +19,14 @@ public class ArmasConfig {
     public Gancho gancho = new Gancho();
     public BolsaArmadura bolsaArmadura = new BolsaArmadura();
     public PerlaInfinita perlaInfinita = new PerlaInfinita();
+    public Antiradiacion antiradiacion = new Antiradiacion();
+
+    public static class Antiradiacion {
+        /** Si se desactiva, el traje es solo una armadura normal (no protege de la tormenta). */
+        public boolean activado = true;
+        /** Dentro de la tormenta, cada pieza pierde 1 de durabilidad cada estos ticks (20 = 1 s). */
+        public int ticksPorPuntoDurabilidad = 20;
+    }
 
     public static class PerlaInfinita {
         public boolean activado = true;
@@ -71,6 +79,7 @@ public class ArmasConfig {
         if (config.gancho == null) config.gancho = new Gancho();
         if (config.bolsaArmadura == null) config.bolsaArmadura = new BolsaArmadura();
         if (config.perlaInfinita == null) config.perlaInfinita = new PerlaInfinita();
+        if (config.antiradiacion == null) config.antiradiacion = new Antiradiacion();
         config.save();
         return config;
     }
