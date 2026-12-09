@@ -1,6 +1,6 @@
 # Dies Irae - Reglas
 
-Mod de Fabric. Va en el servidor; también carga en un mundo de un jugador si se pone en la carpeta mods del cliente con las reglas del survival hardcore PvP Dies Irae.
+Mod de Fabric de **cliente y servidor** (como dies-irae-armas): se pone en la carpeta `mods` del servidor y de los jugadores, y también funciona en un mundo local (por ejemplo con Essential). La parte visual va en `cliente/` (entrypoint `client`); las reglas en sí corren en el servidor o en el mundo local.
 
 - Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, Loom 1.17, Java 25
 - Configuracion: `config/dies-irae-reglas.json`
