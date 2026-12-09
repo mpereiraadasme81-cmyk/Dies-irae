@@ -22,7 +22,7 @@ Lee el episodio actual de `dies-irae-episodios` (sin depender de su jar). Por de
 |---|---|
 | 1 y 2 | no hay |
 | 3 | aparece con radio 10000 y se cierra poco a poco hasta 3000 en 2 días (3500 por día) |
-| 4 | sigue cerrándose desde donde esté hasta 100 en 1 día |
+| 4 | sigue cerrándose desde donde esté hasta 100 en 2 días |
 
 Para usarlo, en `config/dies-irae-episodios.json` pon `"habilitado": true` (y su `duracion`) en los episodios 3 y 4,
 y ajusta el `cierre` de cada uno en `config/dies-irae-tormenta.json` para que coincida con lo que dura el episodio.

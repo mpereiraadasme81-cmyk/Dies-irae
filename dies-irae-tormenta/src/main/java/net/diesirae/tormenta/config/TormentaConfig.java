@@ -151,7 +151,7 @@ public class TormentaConfig {
         new PlanEpisodio(1, false, 0, List.of()),
         new PlanEpisodio(2, false, 0, List.of()),
         new PlanEpisodio(3, true, 10000, List.of(new Oleada("0", 3000, "2d"))),
-        new PlanEpisodio(4, true, 0, List.of(new Oleada("0", 100, "1d")))
+        new PlanEpisodio(4, true, 0, List.of(new Oleada("0", 100, "2d")))
     ));
 
     public Dano dano = new Dano();
