@@ -3,7 +3,6 @@ package net.diesirae.reglas;
 import net.diesirae.reglas.clanes.ClanComandos;
 import net.diesirae.reglas.clanes.Clanes;
 import net.diesirae.reglas.config.ReglasConfig;
-import net.diesirae.reglas.pociones.Pociones;
 import net.diesirae.reglas.mixin.EntityAccessor;
 import net.diesirae.reglas.pvp.PvpGlow;
 import net.diesirae.reglas.reglas.CabezaAlMorir;
@@ -36,7 +35,6 @@ public class DiesIraeReglas implements ModInitializer {
         ClanComandos.register();
         PvpGlow.register();
         CabezaAlMorir.register();
-        Pociones.register();
         compartir();
     }
 
@@ -61,23 +59,11 @@ public class DiesIraeReglas implements ModInitializer {
                     net.minecraft.server.network.ServerCommonPacketListenerImpl.class.getDeclaredMethods())
                 .anyMatch(m -> m.getName().contains("brilloPvp"));
             if (!inyectado) throw new IllegalStateException("el mixin de paquetes no se aplico");
-            boolean mazo = java.util.Arrays.stream(net.minecraft.world.item.MaceItem.class.getDeclaredMethods())
-                .anyMatch(m -> m.getName().contains("antimazo"));
-            if (!mazo) throw new IllegalStateException("el mixin del mazo no se aplico");
-            boolean consumo = java.util.Arrays.stream(net.minecraft.world.item.component.Consumable.class.getDeclaredMethods())
-                .anyMatch(m -> m.getName().contains("pociones"));
-            if (!consumo) throw new IllegalStateException("el mixin de consumir no se aplico");
-            for (String receta : java.util.List.of("antimazo", "antimazo_larga")) {
-                var clave = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", receta));
-                if (server.getRecipeManager().byKey(clave).isEmpty())
-                    throw new IllegalStateException("no se cargo la receta " + receta);
-            }
             var share = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare();
             if (!(share.get("dies-irae:en_combate") instanceof java.util.function.Predicate<?>)
                 || !(share.get("dies-irae:son_aliados") instanceof java.util.function.BiPredicate<?, ?>))
                 throw new IllegalStateException("ObjectShare en_combate / son_aliados");
-            LOGGER.info("DIESIRAE_AUDIT OK (shared flags id {}, pociones extra cargadas)", id);
+            LOGGER.info("DIESIRAE_AUDIT OK (shared flags id {})", id);
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {
             LOGGER.error("DIESIRAE_AUDIT FALLO", t);

@@ -20,7 +20,6 @@ public class ReglasConfig {
     public PvpGlow pvpGlow = new PvpGlow();
     public Clanes clanes = new Clanes();
     public CabezaAlMorir cabezaAlMorir = new CabezaAlMorir();
-    public Antimazo antimazo = new Antimazo();
 
     public static class CombatLog {
         public boolean activado = true;
@@ -55,15 +54,6 @@ public class ReglasConfig {
         public boolean soltarSiNoHaySitio = true;
     }
 
-    public static class Antimazo {
-        /** Pocion Antimazo. Si se desactiva, la pocion se puede fabricar pero no hace nada. */
-        public boolean activado = true;
-        /** "bonus" = quita el dano extra por caida del mazo (pega como arma normal). "total" = el golpe aplastante no hace dano. */
-        public String modo = "bonus";
-        /** Solo en modo "bonus": parte del bonus que quita la pocion (1.0 = todo, 0.5 = la mitad). */
-        public double reduccion = 1.0;
-    }
-
     public static ReglasConfig load() {
         ReglasConfig cfg = new ReglasConfig();
         if (Files.exists(PATH)) {
@@ -74,7 +64,6 @@ public class ReglasConfig {
                 if (cfg.pvpGlow == null) cfg.pvpGlow = new PvpGlow();
                 if (cfg.clanes == null) cfg.clanes = new Clanes();
                 if (cfg.cabezaAlMorir == null) cfg.cabezaAlMorir = new CabezaAlMorir();
-                if (cfg.antimazo == null) cfg.antimazo = new Antimazo();
             } catch (IOException | RuntimeException e) {
                 DiesIraeReglas.LOGGER.error("No se pudo leer {}, usando valores por defecto", PATH, e);
             }
