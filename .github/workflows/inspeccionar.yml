@@ -1,0 +1,17 @@
+name: inspeccionar
+on: push
+jobs:
+  javap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.6.0' }
+      - run: gradle compileJava -q || true
+      - run: |
+          J=$(find ~/.gradle -name 'minecraft-merged*26.3*.jar' | grep -v sources | head -1); echo $J
+          for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.Font net.minecraft.world.effect.MobEffect net.minecraft.world.effect.MobEffectInstance net.minecraft.network.protocol.common.custom.CustomPacketPayload net.minecraft.client.Minecraft net.minecraft.client.gui.Gui net.minecraft.network.codec.ByteBufCodecs; do echo "=== $c"; javap -cp "$J" -public $c | grep -v '^  public static final .*Codec<' | head -200; done
+          unzip -l "$J" | grep -i 'gui/sprites/hud/\|mob_effect/' | head -30 || true
+          J2=$(find ~/.gradle -name 'minecraft-*26.3*.jar' | head -5); echo "$J2"
