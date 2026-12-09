@@ -4,7 +4,13 @@ import net.diesirae.reglas.DiesIraeReglas;
 import net.diesirae.reglas.config.ReglasConfig;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.diesirae.reglas.clanes.Clanes;
+import net.diesirae.reglas.red.StatsRivalPayload;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -23,7 +29,11 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -31,10 +41,11 @@ import java.util.UUID;
 
 /**
  * Ojo del Juicio: un catalejo vanilla con nombre y marca en custom_data {"diesirae_objeto": "ojo_del_juicio"}.
- * Mientras lo llevas en cualquier hueco del inventario, una barra de jefe (solo la ves tu) muestra
- * las stats del jugador al que miras: vida, absorcion, armadura, totem en la mano y efectos.
+ * Mientras lo llevas en cualquier hueco del inventario ves las stats del jugador al que miras.
  * Si no miras a nadie, sigue mostrando a tu ultimo rival PvP unos segundos.
- * Todo por paquetes vanilla: no hace falta mod en el cliente.
+ *  - Con el mod de cliente dies-irae-hud: se le manda {@link StatsRivalPayload} y el cliente dibuja un panel
+ *    (vida, absorcion, armadura, equipo con durabilidad y efectos).
+ *  - Sin el mod: una barra de jefe que solo ve el, con vida, armadura, totem y efectos.
  */
 public final class OjoDelJuicio {
     public static final String MARCA = "diesirae_objeto";
@@ -45,6 +56,8 @@ public final class OjoDelJuicio {
     /** Ultimo rival PvP de cada jugador y tick en que se le pego o nos pego. */
     private static final Map<UUID, UUID> ULTIMO_RIVAL = new HashMap<>();
     private static final Map<UUID, Long> TICK_RIVAL = new HashMap<>();
+    /** Jugadores con el mod de cliente a los que se les esta mostrando el panel. */
+    private static final Set<UUID> PANEL_VISIBLE = new HashSet<>();
 
     private OjoDelJuicio() {}
 
@@ -53,6 +66,7 @@ public final class OjoDelJuicio {
     }
 
     public static void register() {
+        PayloadTypeRegistry.clientboundPlay().register(StatsRivalPayload.TYPE, StatsRivalPayload.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(OjoDelJuicio::tick);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(OjoDelJuicio::alRecibirDano);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -61,6 +75,7 @@ public final class OjoDelJuicio {
             if (barra != null) barra.removeAllPlayers();
             ULTIMO_RIVAL.remove(id);
             TICK_RIVAL.remove(id);
+            PANEL_VISIBLE.remove(id);
         });
     }
 
@@ -95,13 +110,47 @@ public final class OjoDelJuicio {
             if (cfg().activado && !jugador.isSpectator() && lleva(jugador)) {
                 objetivo = buscarObjetivo(jugador, server);
             }
-            if (objetivo == null) {
-                ServerBossEvent barra = BARRAS.get(jugador.getUUID());
-                if (barra != null) barra.setVisible(false);
-            } else {
+            boolean conMod = ServerPlayNetworking.canSend(jugador, StatsRivalPayload.TYPE);
+            if (objetivo == null || conMod) ocultarBarra(jugador);
+            if (conMod) {
+                if (objetivo != null) {
+                    ServerPlayNetworking.send(jugador, stats(jugador, objetivo));
+                    PANEL_VISIBLE.add(jugador.getUUID());
+                } else if (PANEL_VISIBLE.remove(jugador.getUUID())) {
+                    ServerPlayNetworking.send(jugador, StatsRivalPayload.oculto());
+                }
+            } else if (objetivo != null) {
                 mostrar(jugador, objetivo);
             }
         }
+    }
+
+    private static void ocultarBarra(ServerPlayer jugador) {
+        ServerBossEvent barra = BARRAS.get(jugador.getUUID());
+        if (barra != null) barra.setVisible(false);
+    }
+
+    private static final EquipmentSlot[] HUECOS = {
+        EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
+        EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND
+    };
+
+    private static StatsRivalPayload stats(ServerPlayer jugador, ServerPlayer objetivo) {
+        List<ItemStack> equipo = new ArrayList<>(HUECOS.length);
+        for (EquipmentSlot hueco : HUECOS) equipo.add(objetivo.getItemBySlot(hueco).copy());
+        List<StatsRivalPayload.Efecto> efectos = new ArrayList<>();
+        if (cfg().mostrarEfectos) {
+            for (MobEffectInstance e : objetivo.getActiveEffects()) {
+                if (!e.isVisible() && !e.showIcon()) continue;
+                efectos.add(new StatsRivalPayload.Efecto(e.getEffect(), e.getAmplifier(),
+                    e.isInfiniteDuration() ? -1 : e.getDuration()));
+            }
+        }
+        return new StatsRivalPayload(true, objetivo.getName().getString(),
+            Clanes.sonAliados(jugador.getUUID(), objetivo.getUUID()),
+            objetivo.getHealth(), objetivo.getMaxHealth(), objetivo.getAbsorptionAmount(),
+            objetivo.getArmorValue(), (float) objetivo.getAttributeValue(Attributes.ARMOR_TOUGHNESS),
+            (float) Math.sqrt(jugador.distanceToSqr(objetivo)), equipo, efectos);
     }
 
     private static boolean valido(ServerPlayer jugador, ServerPlayer otro) {

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-hud",
+  "version": "${version}",
+  "name": "Dies Irae - HUD",
+  "description": "Mod de cliente para el servidor Dies Irae: panel con las stats del rival al llevar el Ojo del Juicio.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["net.diesirae.hud.DiesIraeHud"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
