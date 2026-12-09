@@ -3,13 +3,22 @@
   "id": "dies-irae-reglas",
   "version": "${version}",
   "name": "Dies Irae - Reglas",
-  "description": "Reglas de servidor, clanes y modo PvP con glowing para el survival hardcore PvP Dies Irae.",
-  "authors": ["Martín"],
+  "description": "Reglas de servidor, clanes y modo PvP del survival hardcore PvP Dies Irae. Mod de cliente y servidor: va en la carpeta mods del servidor y de los jugadores (y funciona en un mundo local).",
+  "authors": [
+    "Martín"
+  ],
   "license": "All-Rights-Reserved",
   "environment": "*",
-  "mixins": ["dies-irae-reglas.mixins.json"],
+  "mixins": [
+    "dies-irae-reglas.mixins.json"
+  ],
   "entrypoints": {
-    "main": ["net.diesirae.reglas.DiesIraeReglas"]
+    "main": [
+      "net.diesirae.reglas.DiesIraeReglas"
+    ],
+    "client": [
+      "net.diesirae.reglas.cliente.DiesIraeReglasCliente"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.19.5",
