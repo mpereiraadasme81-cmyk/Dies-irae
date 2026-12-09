@@ -254,7 +254,6 @@ public final class Tormenta {
 
     /** Aplica el plan de un episodio (lo llama el tick al cambiar de episodio, o /tormenta episodio). */
     public static boolean aplicarEpisodio(int episodio) {
-        estado.episodioAplicado = episodio;
         TormentaConfig.PlanEpisodio plan = cfg().plan(episodio);
         if (plan == null) {
             guardar();
@@ -334,7 +333,11 @@ public final class Tormenta {
         Object o = FabricLoader.getInstance().getObjectShare().get("dies-irae:episodio");
         if (o instanceof IntSupplier ep) {
             int n = ep.getAsInt();
-            if (n != estado.episodioAplicado) aplicarEpisodio(n);
+            if (n != estado.episodioAplicado) {
+                // Solo los cambios de episodio de verdad; /tormenta episodio n no toca esto.
+                estado.episodioAplicado = n;
+                aplicarEpisodio(n);
+            }
         }
         sumarTiempo();
         avanzar();
@@ -408,11 +411,13 @@ public final class Tormenta {
         String clave = id.toString();
         ServerLevel nivel = (ServerLevel) p.level();
         TormentaConfig c = cfg();
-        boolean dentro = !p.isSpectator() && !p.isCreative() && enTormenta(p);
+        // En creativo se ve la tormenta pero no hace daño, no irradia y no saca engendros.
+        boolean dentro = !p.isSpectator() && enTormenta(p);
+        boolean vulnerable = dentro && !p.isCreative();
         long durRad = TormentaConfig.ms(c.radiacion.duracionAlSalir);
 
-        double proteccion = dentro ? proteccionRadiacion(p) : 0;
-        boolean seIrradia = dentro && proteccion < 1;
+        double proteccion = vulnerable ? proteccionRadiacion(p) : 0;
+        boolean seIrradia = vulnerable && proteccion < 1;
 
         if (dentro) {
             if (DENTRO.add(id)) {
@@ -422,9 +427,9 @@ public final class Tormenta {
             double fuera = distanciaAlCentro(p.getX(), p.getZ()) - radio();
             float dano = Math.min(c.dano.maximoPorSegundo, c.dano.porSegundo + c.dano.extraCada100Bloques * (float) (fuera / 100.0));
             dano *= (float) (1 - proteccion);
-            if (dano > 0) p.hurtServer(nivel, nivel.damageSources().outOfBorder(), dano);
+            if (vulnerable && dano > 0) p.hurtServer(nivel, nivel.damageSources().outOfBorder(), dano);
             efectosDentro(p, nivel);
-            if (tocaEngendro && p.isAlive()) Engendros.intentar(p, nivel);
+            if (vulnerable && tocaEngendro && p.isAlive()) Engendros.intentar(p, nivel);
         } else if (DENTRO.remove(id)) {
             restaurarTiempo(p, nivel);
             if (durRad > 0 && irradiado(id)) {
