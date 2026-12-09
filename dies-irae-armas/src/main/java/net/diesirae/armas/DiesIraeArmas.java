@@ -27,6 +27,8 @@ public class DiesIraeArmas implements ModInitializer {
         config = ArmasConfig.load();
         ArmasRegistro.register();
         net.diesirae.armas.antiradiacion.Antiradiacion.register();
+        net.diesirae.armas.antimazo.Antimazo.register();
+        net.diesirae.armas.ojo.OjoDelJuicio.register();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             LOGGER.info("Dies Irae - Armas activas");
             if (System.getenv("DIESIRAE_AUDIT") != null) auditarYSalir(server);
@@ -36,7 +38,7 @@ public class DiesIraeArmas implements ModInitializer {
     /** Solo en CI: comprueba que las recetas cargan y cierra el servidor. */
     private static void auditarYSalir(MinecraftServer server) {
         try {
-            for (String receta : java.util.List.of("gancho", "bolsa_armadura", "perla_infinita", "casco_antiradiacion", "pechera_antiradiacion", "pantalones_antiradiacion", "botas_antiradiacion")) {
+            for (String receta : java.util.List.of("gancho", "bolsa_armadura", "perla_infinita", "casco_antiradiacion", "pechera_antiradiacion", "pantalones_antiradiacion", "botas_antiradiacion", "antimazo", "antimazo_larga", "ojo_del_juicio")) {
                 var clave = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("diesirae", receta));
                 if (server.getRecipeManager().byKey(clave).isEmpty())
                     throw new IllegalStateException("no se cargo la receta " + receta);
@@ -45,6 +47,9 @@ public class DiesIraeArmas implements ModInitializer {
                 throw new IllegalStateException("no se registro el gancho");
             if (!BuiltInRegistries.ENTITY_TYPE.containsKey(ArmasRegistro.CADENA_ID.identifier()))
                 throw new IllegalStateException("no se registro la cadena");
+            boolean mazo = java.util.Arrays.stream(net.minecraft.world.item.MaceItem.class.getDeclaredMethods())
+                .anyMatch(m -> m.getName().contains("antimazo"));
+            if (!mazo) throw new IllegalStateException("el mixin del mazo no se aplico");
             Object prot = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:proteccion_radiacion");
             if (!(prot instanceof java.util.function.ToDoubleFunction<?>)) throw new IllegalStateException("falta proteccion_radiacion");
             LOGGER.info("DIESIRAE_AUDIT OK (armas)");

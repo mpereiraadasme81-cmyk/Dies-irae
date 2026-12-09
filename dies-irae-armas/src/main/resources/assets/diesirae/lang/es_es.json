@@ -14,5 +14,13 @@
   "item.diesirae.pantalones_antiradiacion": "Pantalones antirradiación",
   "item.diesirae.botas_antiradiacion": "Botas antirradiación",
   "item.diesirae.antiradiacion.desc1": "Cada pieza protege un 25 % de la tormenta",
-  "item.diesirae.antiradiacion.desc2": "Traje completo: sin radiación ni daño de tormenta"
+  "item.diesirae.antiradiacion.desc2": "Traje completo: sin radiación ni daño de tormenta",
+  "effect.diesirae.antimazo": "Antimazo",
+  "item.minecraft.potion.effect.antimazo": "Poción antimazo",
+  "item.minecraft.splash_potion.effect.antimazo": "Poción arrojadiza antimazo",
+  "item.minecraft.lingering_potion.effect.antimazo": "Poción persistente antimazo",
+  "item.minecraft.tipped_arrow.effect.antimazo": "Flecha antimazo",
+  "item.diesirae.ojo_del_juicio": "Ojo del Juicio",
+  "item.diesirae.ojo_del_juicio.desc1": "Llévalo en el inventario para ver",
+  "item.diesirae.ojo_del_juicio.desc2": "la vida, armadura, equipo y efectos del rival"
 }

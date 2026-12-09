@@ -1,6 +1,6 @@
 # Dies Irae - Armas
 
-Armas custom para el servidor Dies Irae (Minecraft 26.3, Fabric). **Hay que instalarlo en el servidor y en el cliente de cada jugador** (junto con Fabric API), porque añade objetos y entidades nuevos.
+Armas, objetos y pociones custom para el servidor Dies Irae (Minecraft 26.3, Fabric). **Hay que instalarlo en el servidor y en el cliente de cada jugador** (junto con Fabric API), porque añade objetos y entidades nuevos.
 
 ## Gancho
 
@@ -42,6 +42,17 @@ Receta (mesa de crafteo):
 - Dentro de la tormenta cada pieza pierde 1 de durabilidad por segundo (el casco dura ~3,5 min, la pechera ~5 min). Se repara con cuero.
 - Receta (sin forma): la pieza de cuero correspondiente + un bloque de cobre.
 - Necesita el mod de tormenta con el enganche `dies-irae:proteccion_radiacion`.
+
+## Poción antimazo
+
+- Efecto propio **Antimazo** (con icono): mientras dura, el mazo y el gancho no suman su daño extra por caída contra ti. Modo `total` en la config: el golpe aplastante no hace nada.
+- Destilado: poción de caída lenta + vara de breeze = antimazo (3:00); caída lenta larga + vara = antimazo (8:00). Se puede hacer arrojadiza/persistente como cualquier poción.
+- La leche lo quita y se pierde al morir, como cualquier efecto.
+
+## Ojo del Juicio
+
+- Llévalo en cualquier hueco del inventario: arriba a la izquierda sale un panel con la vida, absorción, armadura, equipo (sin durabilidad) y efectos del jugador al que miras (32 bloques). Si no miras a nadie, sigue mostrando a tu último rival unos segundos. Los de tu clan salen en verde.
+- Receta: catalejo al centro, ojo de ender arriba, diamantes a los lados y abajo.
 
 Todo se ajusta en `config/dies-irae-armas.json` (alcance, fuerza del tirón, cooldown, durabilidad...).
 

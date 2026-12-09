@@ -37,7 +37,10 @@ public final class ArmasRegistro {
 
     public static final ResourceKey<Item> PERLA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "perla_infinita"));
 
+    public static final ResourceKey<Item> OJO_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "ojo_del_juicio"));
+
     public static Item GANCHO;
+    public static Item OJO_DEL_JUICIO;
     public static final java.util.List<Item> ANTIRADIACION = new java.util.ArrayList<>();
     public static Item PERLA_INFINITA;
     public static Item BOLSA_ARMADURA;
@@ -110,6 +113,16 @@ public final class ArmasRegistro {
                 .setId(id));
             ANTIRADIACION.add(Registry.register(BuiltInRegistries.ITEM, id, item));
         }
+
+        OJO_DEL_JUICIO = Registry.register(BuiltInRegistries.ITEM, OJO_ID, new Item(new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.EPIC)
+            .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.ojo_del_juicio.desc1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.ojo_del_juicio.desc2").withStyle(ChatFormatting.GRAY))))
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "ojo_del_juicio")))
+            .setId(OJO_ID)));
 
         CADENA = Registry.register(BuiltInRegistries.ENTITY_TYPE, CADENA_ID,
             EntityType.Builder.<CadenaGancho>of(CadenaGancho::new, MobCategory.MISC)

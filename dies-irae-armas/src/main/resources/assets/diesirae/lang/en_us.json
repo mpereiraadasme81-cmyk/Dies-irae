@@ -14,5 +14,13 @@
   "item.diesirae.pantalones_antiradiacion": "Anti-Radiation Leggings",
   "item.diesirae.botas_antiradiacion": "Anti-Radiation Boots",
   "item.diesirae.antiradiacion.desc1": "Each piece blocks 25% of the storm",
-  "item.diesirae.antiradiacion.desc2": "Full suit: no radiation or storm damage"
+  "item.diesirae.antiradiacion.desc2": "Full suit: no radiation or storm damage",
+  "effect.diesirae.antimazo": "Anti-Mace",
+  "item.minecraft.potion.effect.antimazo": "Potion of Anti-Mace",
+  "item.minecraft.splash_potion.effect.antimazo": "Splash Potion of Anti-Mace",
+  "item.minecraft.lingering_potion.effect.antimazo": "Lingering Potion of Anti-Mace",
+  "item.minecraft.tipped_arrow.effect.antimazo": "Arrow of Anti-Mace",
+  "item.diesirae.ojo_del_juicio": "Eye of Judgement",
+  "item.diesirae.ojo_del_juicio.desc1": "Keep it in your inventory to see",
+  "item.diesirae.ojo_del_juicio.desc2": "your rival's health, armor, gear and effects"
 }

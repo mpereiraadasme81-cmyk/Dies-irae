@@ -20,6 +20,30 @@ public class ArmasConfig {
     public BolsaArmadura bolsaArmadura = new BolsaArmadura();
     public PerlaInfinita perlaInfinita = new PerlaInfinita();
     public Antiradiacion antiradiacion = new Antiradiacion();
+    public Antimazo antimazo = new Antimazo();
+    public OjoDelJuicio ojoDelJuicio = new OjoDelJuicio();
+
+    public static class Antimazo {
+        /** Efecto Antimazo. Si se desactiva, las pociones se pueden hacer y beber pero no hacen nada. */
+        public boolean activado = true;
+        /** "bonus" = quita el dano extra por caida del mazo (pega como arma normal). "total" = el golpe aplastante no hace dano. */
+        public String modo = "bonus";
+        /** Solo en modo "bonus": parte del bonus que quita (1.0 = todo, 0.5 = la mitad). */
+        public double reduccion = 1.0;
+    }
+
+    public static class OjoDelJuicio {
+        /** Llevar el Ojo del Juicio en el inventario muestra las stats del jugador al que miras. */
+        public boolean activado = true;
+        /** Bloques de alcance. */
+        public double alcance = 32.0;
+        /** Si no miras a nadie, segundos que se sigue mostrando a tu ultimo rival PvP. */
+        public int segundosRecordarRival = 10;
+        /** false = no muestra jugadores invisibles (la pocion de invisibilidad sigue sirviendo). */
+        public boolean verInvisibles = false;
+        public boolean mostrarEfectos = true;
+        public int maxEfectos = 6;
+    }
 
     public static class Antiradiacion {
         /** Si se desactiva, el traje es solo una armadura normal (no protege de la tormenta). */
@@ -80,6 +104,8 @@ public class ArmasConfig {
         if (config.bolsaArmadura == null) config.bolsaArmadura = new BolsaArmadura();
         if (config.perlaInfinita == null) config.perlaInfinita = new PerlaInfinita();
         if (config.antiradiacion == null) config.antiradiacion = new Antiradiacion();
+        if (config.antimazo == null) config.antimazo = new Antimazo();
+        if (config.ojoDelJuicio == null) config.ojoDelJuicio = new OjoDelJuicio();
         config.save();
         return config;
     }

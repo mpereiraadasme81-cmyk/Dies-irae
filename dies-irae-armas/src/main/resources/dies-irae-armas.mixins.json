@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.diesirae.armas.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MaceItemMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
