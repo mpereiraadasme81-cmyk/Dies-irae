@@ -180,7 +180,7 @@ public class CadenaGancho extends Projectile {
         ServerLevel nivel = (ServerLevel) this.level();
         nivel.playSound(null, objetivo.getX(), objetivo.getY(), objetivo.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0f, 0.7f);
         nivel.sendParticles(ParticleTypes.CRIT, objetivo.getX(), objetivo.getY(0.6), objetivo.getZ(), 10, 0.3, 0.3, 0.3, 0.1);
-        if (objetivo instanceof Player p) {
+        if (objetivo instanceof ServerPlayer p) {
             p.sendSystemMessage(net.minecraft.network.chat.Component.literal("⛓ " + duenio.getName().getString() + " te ha enganchado")
                 .withStyle(net.minecraft.ChatFormatting.RED), true);
         }
