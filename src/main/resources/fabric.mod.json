@@ -6,7 +6,7 @@
   "description": "Reglas de servidor, clanes y modo PvP con glowing para el survival hardcore PvP Dies Irae.",
   "authors": ["Martín"],
   "license": "All-Rights-Reserved",
-  "environment": "server",
+  "environment": "*",
   "mixins": ["dies-irae-reglas.mixins.json"],
   "entrypoints": {
     "main": ["net.diesirae.reglas.DiesIraeReglas"]
