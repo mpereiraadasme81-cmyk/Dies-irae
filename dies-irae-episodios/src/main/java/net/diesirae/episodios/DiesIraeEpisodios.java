@@ -55,7 +55,9 @@ public class DiesIraeEpisodios implements ModInitializer {
                 throw new IllegalStateException("reglas del episodio 2");
             if (!Episodios.siguiente() || Episodios.actual().duracionMs() != 172_800_000L)
                 throw new IllegalStateException("el episodio 3 deberia durar 2 dias");
-            if (Episodios.siguiente()) throw new IllegalStateException("el episodio 4 deberia estar pendiente");
+            if (!Episodios.siguiente() || Episodios.actual().duracionMs() != 172_800_000L)
+                throw new IllegalStateException("el episodio 4 deberia durar 2 dias");
+            if (Episodios.siguiente()) throw new IllegalStateException("no deberia haber episodio 5");
             Object o = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:items_custom_activos");
             if (!(o instanceof java.util.function.BooleanSupplier s) || s.getAsBoolean())
                 throw new IllegalStateException("ObjectShare items_custom_activos");

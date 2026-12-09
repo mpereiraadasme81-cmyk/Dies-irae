@@ -10,10 +10,10 @@ Los jugadores no necesitan instalar nada.
 | 1 | 2 h | no | no | sí | no | no |
 | 2 | 2 días | sí | sí | sí | sí | no |
 | 3 | 2 días | sí | sí | sí | sí | no |
-| 4 | pendiente | | | | | |
+| 4 | 2 días | sí | sí | sí | sí | no |
 
-En el episodio 3 la tormenta (mod `dies-irae-tormenta`) va cerrando el mapa. El 4 está con `"habilitado": false`:
-cuando se acaban los 2 días del episodio 3, el servidor se queda en el 3 hasta que exista (o un admin use `/episodio ir 4`).
+En los episodios 3 y 4 la tormenta (mod `dies-irae-tormenta`) va cerrando el mapa. Cuando se acaban los 2 días
+del episodio 4 la partida se queda en el 4 (sin límite). Un episodio con `"habilitado": false` se salta.
 
 Todo se cambia en `config/dies-irae-episodios.json` y se aplica con `/episodio recargar`.
 Duraciones: `"2h"`, `"2d"`, `"90m"`, `"1d12h"`; vacío = sin límite.
