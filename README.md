@@ -16,6 +16,8 @@ Mod de Fabric para el servidor (solo servidor) con las reglas del survival hardc
   - **Poción antimazo**: mientras dura, el mazo no suma el daño extra por caída (ni Densidad) contra quien la bebió; pega como un arma normal. Se destila con **poción de caída lenta + vara de breeze** (3:00) o **caída lenta larga + vara de breeze** (8:00). El tiempo restante se ve en una barra arriba. Se pierde al morir o al beber leche; el tiempo no corre desconectado, pero se pierde si se reinicia el servidor. Sección `antimazo` de la config: `reduccion` (1.0 = todo el bonus) y `"modo": "total"` para que el golpe aplastante no haga daño.
   - Para añadir otra: receta en `src/main/resources/data/diesirae/recipe/` con su id en `custom_data.diesirae_pocion`, y su efecto en `pociones/`.
 
+- **Ojo del Juicio**: catalejo especial que se craftea con **catalejo en el centro, ojo de ender arriba y 3 diamantes** (izquierda, derecha y abajo). Mientras lo lleves en cualquier hueco del inventario, una barra arriba (solo la ves tú) muestra las stats del jugador al que miras: vida y absorción (la barra baja con su vida y cambia de verde a amarillo a rojo), armadura, si lleva un tótem en la mano y sus efectos. Si no miras a nadie, sigue mostrando a tu último rival PvP 10 s. Alcance 32 bloques, no atraviesa paredes ni muestra invisibles. Sección `ojoDelJuicio` de la config.
+
 ## Descargar el jar
 Cada push compila el mod en GitHub Actions: abre la pestaña *Actions*, entra en la última ejecución y descarga el artefacto `dies-irae-reglas`.
 

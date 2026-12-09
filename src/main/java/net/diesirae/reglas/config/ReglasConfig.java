@@ -21,6 +21,7 @@ public class ReglasConfig {
     public Clanes clanes = new Clanes();
     public CabezaAlMorir cabezaAlMorir = new CabezaAlMorir();
     public Antimazo antimazo = new Antimazo();
+    public OjoDelJuicio ojoDelJuicio = new OjoDelJuicio();
 
     public static class CombatLog {
         public boolean activado = true;
@@ -64,6 +65,21 @@ public class ReglasConfig {
         public double reduccion = 1.0;
     }
 
+    public static class OjoDelJuicio {
+        /** Llevar el Ojo del Juicio en el inventario muestra las stats del jugador al que miras en una barra arriba. */
+        public boolean activado = true;
+        /** Bloques de alcance. */
+        public double alcance = 32.0;
+        /** Si no miras a nadie, segundos que se sigue mostrando a tu ultimo rival PvP. */
+        public int segundosRecordarRival = 10;
+        /** false = no muestra jugadores invisibles (la pocion de invisibilidad sigue sirviendo). */
+        public boolean verInvisibles = false;
+        public boolean mostrarEfectos = true;
+        public int maxEfectos = 4;
+        /** Avisa si lleva un totem en la mano. */
+        public boolean mostrarTotem = true;
+    }
+
     public static ReglasConfig load() {
         ReglasConfig cfg = new ReglasConfig();
         if (Files.exists(PATH)) {
@@ -75,6 +91,7 @@ public class ReglasConfig {
                 if (cfg.clanes == null) cfg.clanes = new Clanes();
                 if (cfg.cabezaAlMorir == null) cfg.cabezaAlMorir = new CabezaAlMorir();
                 if (cfg.antimazo == null) cfg.antimazo = new Antimazo();
+                if (cfg.ojoDelJuicio == null) cfg.ojoDelJuicio = new OjoDelJuicio();
             } catch (IOException | RuntimeException e) {
                 DiesIraeReglas.LOGGER.error("No se pudo leer {}, usando valores por defecto", PATH, e);
             }
