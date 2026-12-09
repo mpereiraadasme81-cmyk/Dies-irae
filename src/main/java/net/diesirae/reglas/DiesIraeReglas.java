@@ -38,6 +38,7 @@ public class DiesIraeReglas implements ModInitializer {
         Clanes.register();
         ClanComandos.register();
         PvpGlow.register();
+        net.diesirae.reglas.clanes.Etiquetas.register();
         CabezaAlMorir.register();
         net.diesirae.reglas.afk.Afk.register();
         net.diesirae.reglas.afk.AfkComandos.register();
@@ -65,6 +66,9 @@ public class DiesIraeReglas implements ModInitializer {
                     net.minecraft.server.network.ServerCommonPacketListenerImpl.class.getDeclaredMethods())
                 .anyMatch(m -> m.getName().contains("brilloPvp"));
             if (!inyectado) throw new IllegalStateException("el mixin de paquetes no se aplico");
+            boolean nombre = java.util.Arrays.stream(net.minecraft.world.entity.player.Player.class.getDeclaredMethods())
+                .anyMatch(m -> m.getName().contains("etiquetaClan"));
+            if (!nombre) throw new IllegalStateException("el mixin del nombre (etiqueta de clan) no se aplico");
             var share = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare();
             if (!(share.get("dies-irae:en_combate") instanceof java.util.function.Predicate<?>)
                 || !(share.get("dies-irae:son_aliados") instanceof java.util.function.BiPredicate<?, ?>))

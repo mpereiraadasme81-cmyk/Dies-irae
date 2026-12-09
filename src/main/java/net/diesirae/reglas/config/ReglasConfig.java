@@ -42,6 +42,8 @@ public class ReglasConfig {
     public static class Clanes {
         /** Maximo de miembros por clan. 0 = sin limite. */
         public int maxMiembros = 0;
+        /** Mostrar "[Clan]" delante del nombre: encima de la cabeza, en el tabulador y en el chat. */
+        public boolean mostrarEtiqueta = true;
     }
 
     public static class CabezaAlMorir {

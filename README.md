@@ -8,7 +8,7 @@ Mod de Fabric de **cliente y servidor** (como dies-irae-armas): se pone en la ca
 ## Qué hace
 - **Anti combat log**: un golpe PvP te deja 15 s en combate; si te desconectas, mueres.
 - **Modo PvP con glowing**: los jugadores en combate brillan, pero **solo los ven brillar los que también están en combate** (el resto los ve normales). Cada uno ve en **rojo** a los enemigos y en **verde** a los de su clan (también se colorea el nombre). Es por paquetes: no hace falta mod en el cliente.
-- **Clanes**: `/clan crear <nombre>`, `/clan invitar <jugador>`, `/clan aceptar`, `/clan salir`, `/clan expulsar <jugador>`, `/clan disolver`, `/clan info`. Se guardan en `dies-irae-clanes.json`, dentro de la carpeta del mundo.
+- **Clanes**: la etiqueta del clan sale delante del nombre (`[Clan] Nombre`) encima de la cabeza, en el tabulador y en el chat (`mostrarEtiqueta` en la sección `clanes`). `/clan crear <nombre>`, `/clan invitar <jugador>`, `/clan aceptar`, `/clan salir`, `/clan expulsar <jugador>`, `/clan disolver`, `/clan info`. Se guardan en `dies-irae-clanes.json`, dentro de la carpeta del mundo.
 
 - **Cabeza al morir**: donde muere un jugador aparece una valla de ladrillo del Nether con su cabeza encima. Busca un hueco libre cerca (nunca reemplaza cofres ni bloques, ni la pone en lava o en el vacío); si no hay sitio, la cabeza cae al suelo. Por defecto solo en muertes PvP (también si te tiran al vacío o a la lava tras pegarte, o si haces combat log); con `"soloPvp": false` en la sección `cabezaAlMorir` pasa en cualquier muerte.
 
