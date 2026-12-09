@@ -31,7 +31,8 @@ import java.util.UUID;
 
 /**
  * La punta de las cadenas del gancho. Vuela recta (sin gravedad) desde los ojos del jugador; si toca un bloque
- * se clava y, mientras siga clavada, el servidor arrastra al duenio hacia ella. El cliente la dibuja con
+ * se clava, y si llega al final de su alcance se queda flotando. Con el segundo clic derecho se para donde este
+ * (aunque sea en el aire) y el servidor arrastra al duenio hacia ella. El cliente la dibuja con
  * {@code CadenaRenderer}: una cadena desde la mano hasta la punta.
  */
 public class CadenaGancho extends Projectile {
@@ -44,6 +45,10 @@ public class CadenaGancho extends Projectile {
     private Vec3 origen = Vec3.ZERO;
     private InteractionHand mano = InteractionHand.MAIN_HAND;
     private int ticksTirando;
+    /** true desde el segundo clic derecho: la cadena se queda quieta y arrastra al duenio. */
+    private boolean tirando;
+    /** Ticks que lleva quieta (clavada o al final de su alcance) esperando el segundo clic. */
+    private int ticksEsperando;
 
     public CadenaGancho(EntityType<? extends CadenaGancho> type, Level level) {
         super(type, level);
@@ -106,10 +111,14 @@ public class CadenaGancho extends Projectile {
             return;
         }
 
-        if (!clavada()) {
-            volar(duenio);
-        } else {
+        if (tirando && duenio.isShiftKeyDown()) {
+            terminar(true);
+        } else if (tirando) {
             tirar(duenio);
+        } else if (!clavada()) {
+            volar(duenio);
+        } else if (++ticksEsperando > cfg().ticksEsperaMaxima) {
+            terminar(true);
         }
     }
 
@@ -126,19 +135,36 @@ public class CadenaGancho extends Projectile {
             nivel.playSound(null, punto.x, punto.y, punto.z, SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0f, 0.8f);
             nivel.playSound(null, duenio.getX(), duenio.getY(), duenio.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.8f, 0.8f);
             nivel.sendParticles(ParticleTypes.CRIT, punto.x, punto.y, punto.z, 8, 0.15, 0.15, 0.15, 0.1);
-            if (cfg().durabilidadPorUso > 0 && !duenio.getAbilities().instabuild) {
-                duenio.getItemInHand(mano).hurtAndBreak(cfg().durabilidadPorUso, duenio, mano);
-            }
-            if (duenio.onGround()) {
-                duenio.setDeltaMovement(duenio.getDeltaMovement().add(0, cfg().impulsoVertical, 0));
-                enviarVelocidad(duenio);
-            }
             return;
         }
         this.setPos(siguiente.x, siguiente.y, siguiente.z);
         if (siguiente.distanceTo(origen) > cfg().alcance) {
-            this.level().playSound(null, siguiente.x, siguiente.y, siguiente.z, SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.6f, 1.2f);
+            // Al final de su alcance se queda flotando, esperando el segundo clic.
+            this.setDeltaMovement(Vec3.ZERO);
+            this.entityData.set(CLAVADA, true);
+        }
+    }
+
+    /**
+     * Segundo clic derecho: la cadena se queda donde este (clavada, flotando o aun volando)
+     * y empieza a arrastrar al duenio hacia ese punto.
+     */
+    public void empezarTiron(Player duenio) {
+        if (tirando) {
             terminar(true);
+            return;
+        }
+        tirando = true;
+        this.setDeltaMovement(Vec3.ZERO);
+        this.entityData.set(CLAVADA, true);
+        ServerLevel nivel = (ServerLevel) this.level();
+        nivel.playSound(null, duenio.getX(), duenio.getY(), duenio.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0f, 0.6f);
+        if (cfg().durabilidadPorUso > 0 && !duenio.getAbilities().instabuild) {
+            duenio.getItemInHand(mano).hurtAndBreak(cfg().durabilidadPorUso, duenio, mano);
+        }
+        if (duenio.onGround()) {
+            duenio.setDeltaMovement(duenio.getDeltaMovement().add(0, cfg().impulsoVertical, 0));
+            enviarVelocidad(duenio);
         }
     }
 
@@ -146,7 +172,7 @@ public class CadenaGancho extends Projectile {
         ArmasConfig.Gancho cfg = cfg();
         Vec3 hacia = this.position().subtract(duenio.position().add(0, duenio.getBbHeight() * 0.5, 0));
         double dist = hacia.length();
-        if (duenio.isShiftKeyDown() || dist < cfg.distanciaSoltar || ++ticksTirando > cfg.ticksMaximos) {
+        if (dist < cfg.distanciaSoltar || ++ticksTirando > cfg.ticksMaximos) {
             terminar(true);
             return;
         }

@@ -35,15 +35,17 @@ public class ArmasConfig {
         public double velocidadCadena = 2.5;
         /** Bloques por tick a los que te arrastran las cadenas (1.0 = 20 bloques/s). */
         public double fuerzaTiron = 1.6;
-        /** Empujon extra hacia arriba al engancharte, para despegar del suelo. */
+        /** Empujon extra hacia arriba al empezar el tiron, para despegar del suelo. */
         public double impulsoVertical = 0.35;
         /** Ticks maximos que tiran las cadenas antes de soltarse solas (20 = 1 s). */
         public int ticksMaximos = 30;
+        /** Ticks que la cadena espera clavada o flotando al segundo clic antes de recogerse sola (20 = 1 s). */
+        public int ticksEsperaMaxima = 60;
         /** Se sueltan al llegar a esta distancia del punto de enganche. */
         public double distanciaSoltar = 2.0;
         /** Segundos de espera tras soltar las cadenas (se ve en la barra como cualquier cooldown vanilla). */
         public double segundosCooldown = 2.0;
-        /** Durabilidad que gasta cada vez que las cadenas se clavan. 0 = no gasta. */
+        /** Durabilidad que gasta cada tiron (segundo clic). 0 = no gasta. */
         public int durabilidadPorUso = 1;
         /** Mientras tiran las cadenas no acumulas caida (no te matas si te enganchas cayendo). */
         public boolean anularCaidaAlTirar = true;

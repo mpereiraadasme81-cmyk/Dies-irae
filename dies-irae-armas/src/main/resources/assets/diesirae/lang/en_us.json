@@ -1,8 +1,8 @@
 {
   "item.diesirae.gancho": "Grappling Hook",
   "item.diesirae.gancho.desc1": "Hits harder when falling, like a mace",
-  "item.diesirae.gancho.desc2": "Right click: throw the chains to pull yourself",
-  "item.diesirae.gancho.desc3": "Right click again or sneak to let go",
+  "item.diesirae.gancho.desc2": "Right click: throw the chains; again: get pulled to them",
+  "item.diesirae.gancho.desc3": "Sneak or right click while pulled to let go",
   "entity.diesirae.cadena_gancho": "Hook Chain",
   "item.diesirae.bolsa_armadura": "Armor Bag",
   "item.diesirae.bolsa_armadura.desc1": "Right click: swap your armor with the stored set",

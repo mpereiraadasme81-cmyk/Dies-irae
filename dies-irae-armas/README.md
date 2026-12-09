@@ -5,10 +5,11 @@ Armas custom para el servidor Dies Irae (Minecraft 26.3, Fabric). **Hay que inst
 ## Gancho
 
 - Pega como un mazo: daño extra por caída, golpe aplastante y encantamientos de mazo (Densidad, Brecha, Carga de viento) además de Irrompibilidad y Reparación. La poción Antimazo del mod de reglas también le afecta.
-- **Clic derecho**: lanza las cadenas en línea recta (30 bloques). Si se clavan en un bloque, te arrastran hacia él.
-- **Clic derecho otra vez o agacharse**: las suelta. Al soltarlas el gancho entra en cooldown 2 s.
+- **Clic derecho**: lanza las cadenas en línea recta (30 bloques). Si tocan un bloque se clavan; si llegan al final se quedan flotando. Esperan 3 s al segundo clic y luego se recogen solas.
+- **Segundo clic derecho**: la cadena se para donde esté (aunque sea en el aire) y te arrastra hacia ella.
+- **Agacharse o clic derecho durante el tirón**: las suelta. Al soltarlas el gancho entra en cooldown 2 s.
 - Mientras las cadenas tiran no acumulas caída; al soltarlas sí, así que puedes subir con el gancho y caer encima de alguien para el golpe aplastante.
-- Cada vez que se clavan gasta 1 de durabilidad (500 en total, se repara con lingotes de hierro).
+- Cada tirón gasta 1 de durabilidad (500 en total, se repara con lingotes de hierro).
 
 Receta (mesa de crafteo):
 

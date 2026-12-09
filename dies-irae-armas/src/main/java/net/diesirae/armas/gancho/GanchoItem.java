@@ -12,8 +12,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * Gancho: pega como un mazo (dano extra por caida, golpe aplastante, encantamientos de mazo)
- * y con clic derecho lanza unas cadenas. Si se clavan en un bloque te arrastran hacia el.
- * Clic derecho otra vez, o agacharse, las suelta.
+ * y con clic derecho lanza unas cadenas. El segundo clic derecho te arrastra hacia la punta de la cadena,
+ * aunque este en el aire. Agacharse (o un tercer clic durante el tiron) las suelta.
  */
 public class GanchoItem extends MaceItem {
     public GanchoItem(Properties properties) {
@@ -41,7 +41,8 @@ public class GanchoItem extends MaceItem {
         if (level instanceof ServerLevel serverLevel) {
             CadenaGancho activa = CadenaGancho.activa(player);
             if (activa != null) {
-                activa.terminar(true);
+                // Segundo clic: te arrastra hacia la cadena, este donde este. Tercer clic: la suelta.
+                activa.empezarTiron(player);
                 return InteractionResult.SUCCESS;
             }
             if (!DiesIraeArmas.config().gancho.activado || !ArmasRegistro.itemsCustomActivos()) return InteractionResult.FAIL;
