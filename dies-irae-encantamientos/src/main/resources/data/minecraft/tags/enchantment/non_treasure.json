@@ -1,1 +1,7 @@
-{ "replace": false, "values": [ "diesirae:vampirismo" ] }
+{
+  "replace": false,
+  "values": [
+    "diesirae:vampirismo",
+    "diesirae:desangrado"
+  ]
+}

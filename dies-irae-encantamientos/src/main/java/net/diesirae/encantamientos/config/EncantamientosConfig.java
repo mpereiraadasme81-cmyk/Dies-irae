@@ -20,6 +20,20 @@ public class EncantamientosConfig {
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("dies-irae-encantamientos.json");
 
     public Vampirismo vampirismo = new Vampirismo();
+    public Desangrado desangrado = new Desangrado();
+
+    public static class Desangrado {
+        public boolean activado = true;
+        /** Segundos que sangra el objetivo tras cada golpe (cada golpe reinicia el contador). */
+        public int segundos = 5;
+        /** Cuanto se reduce TODA su curacion (comida, regeneracion, manzanas, Vampirismo) por nivel. 0.25 = 25 %; nivel III = 75 %. */
+        public double reduccionCuracionPorNivel = 0.25;
+        /** Dano que hace el sangrado cada `cadaSegundos` (1 = medio corazon). 0 = sin dano, solo anticuracion. */
+        public double danoSangrado = 1.0;
+        public int cadaSegundos = 2;
+        /** true = solo sangran los jugadores. */
+        public boolean soloContraJugadores = true;
+    }
 
     public static class Vampirismo {
         public boolean activado = true;
@@ -40,6 +54,7 @@ public class EncantamientosConfig {
             }
         }
         if (cfg.vampirismo == null) cfg.vampirismo = new Vampirismo();
+        if (cfg.desangrado == null) cfg.desangrado = new Desangrado();
         try {
             Files.createDirectories(PATH.getParent());
             try (Writer w = Files.newBufferedWriter(PATH)) { GSON.toJson(cfg, w); }

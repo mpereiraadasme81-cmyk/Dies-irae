@@ -9,6 +9,9 @@ Encantamientos custom orientados a PvP. Mod de cliente y servidor (`"environment
 
 | Encantamiento | Objetos | Niveles | Efecto |
 |---|---|---|---|
-| Vampirismo | espada, hacha | I-III | te curas 5 % por nivel del daño que haces a jugadores |
+| Vampirismo | espada, hacha, lanza | I-III | te curas 5 % por nivel del daño que haces a jugadores |
+| Desangrado | espada, hacha, lanza | I-III | el jugador golpeado sangra 5 s: toda su curación baja 25 % por nivel y pierde medio corazón cada 2 s |
+
+Vampirismo y Desangrado son incompatibles entre sí (tag `diesirae:exclusive_set/sangre`).
 
 El jar se descarga desde la pestaña Actions del repo (workflow `encantamientos`, artefacto `dies-irae-encantamientos`).

@@ -18,7 +18,9 @@ import java.util.List;
 public final class Encantamientos {
     public static final ResourceKey<Enchantment> VAMPIRISMO = clave("vampirismo");
 
-    public static final List<ResourceKey<Enchantment>> TODOS = List.of(VAMPIRISMO);
+    public static final ResourceKey<Enchantment> DESANGRADO = clave("desangrado");
+
+    public static final List<ResourceKey<Enchantment>> TODOS = List.of(VAMPIRISMO, DESANGRADO);
 
     private Encantamientos() {}
 
