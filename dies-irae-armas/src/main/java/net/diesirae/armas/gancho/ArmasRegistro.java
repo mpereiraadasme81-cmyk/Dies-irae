@@ -1,5 +1,6 @@
 package net.diesirae.armas.gancho;
 
+import net.diesirae.armas.bolsa.BolsaArmaduraItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -29,14 +30,21 @@ public final class ArmasRegistro {
     public static final ResourceKey<EntityType<?>> CADENA_ID =
         ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(NS, "cadena_gancho"));
 
+    public static final ResourceKey<Item> BOLSA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "bolsa_armadura"));
+
     public static Item GANCHO;
+    public static Item BOLSA_ARMADURA;
     public static EntityType<CadenaGancho> CADENA;
 
     private ArmasRegistro() {}
 
     private static CompoundTag marca(String id) {
+        return marca("diesirae_arma", id);
+    }
+
+    private static CompoundTag marca(String clave, String id) {
         CompoundTag tag = new CompoundTag();
-        tag.putString("diesirae_arma", id);
+        tag.putString(clave, id);
         return tag;
     }
 
@@ -64,6 +72,15 @@ public final class ArmasRegistro {
             .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("gancho")))
             .setId(GANCHO_ID);
         GANCHO = Registry.register(BuiltInRegistries.ITEM, GANCHO_ID, new GanchoItem(props));
+
+        BOLSA_ARMADURA = Registry.register(BuiltInRegistries.ITEM, BOLSA_ID, new BolsaArmaduraItem(new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.UNCOMMON)
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.bolsa_armadura.desc1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.bolsa_armadura.desc2").withStyle(ChatFormatting.DARK_GRAY))))
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "bolsa_armadura")))
+            .setId(BOLSA_ID)));
 
         CADENA = Registry.register(BuiltInRegistries.ENTITY_TYPE, CADENA_ID,
             EntityType.Builder.<CadenaGancho>of(CadenaGancho::new, MobCategory.MISC)

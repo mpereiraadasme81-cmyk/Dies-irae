@@ -3,5 +3,8 @@
   "item.diesirae.gancho.desc1": "Hits harder when falling, like a mace",
   "item.diesirae.gancho.desc2": "Right click: throw the chains to pull yourself",
   "item.diesirae.gancho.desc3": "Right click again or sneak to let go",
-  "entity.diesirae.cadena_gancho": "Hook Chain"
+  "entity.diesirae.cadena_gancho": "Hook Chain",
+  "item.diesirae.bolsa_armadura": "Armor Bag",
+  "item.diesirae.bolsa_armadura.desc1": "Right click: swap your armor with the stored set",
+  "item.diesirae.bolsa_armadura.desc2": "In inventory: right click with a piece to store it"
 }

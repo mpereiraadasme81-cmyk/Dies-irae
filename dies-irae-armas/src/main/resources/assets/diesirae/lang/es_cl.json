@@ -3,5 +3,8 @@
   "item.diesirae.gancho.desc1": "Golpea cayendo como un mazo",
   "item.diesirae.gancho.desc2": "Clic derecho: lanza las cadenas y te impulsa",
   "item.diesirae.gancho.desc3": "Clic derecho otra vez o agáchate para soltarlas",
-  "entity.diesirae.cadena_gancho": "Cadena del gancho"
+  "entity.diesirae.cadena_gancho": "Cadena del gancho",
+  "item.diesirae.bolsa_armadura": "Bolsa de armadura",
+  "item.diesirae.bolsa_armadura.desc1": "Clic derecho: cambia tu armadura por la guardada",
+  "item.diesirae.bolsa_armadura.desc2": "En el inventario: clic derecho con una pieza para meterla"
 }

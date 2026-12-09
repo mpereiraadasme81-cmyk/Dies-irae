@@ -17,6 +17,14 @@ public class ArmasConfig {
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("dies-irae-armas.json");
 
     public Gancho gancho = new Gancho();
+    public BolsaArmadura bolsaArmadura = new BolsaArmadura();
+
+    public static class BolsaArmadura {
+        /** Si se desactiva, la bolsa guarda piezas pero el clic derecho no cambia la armadura. */
+        public boolean activado = true;
+        /** Segundos de espera entre cambios de armadura. 0 = sin espera. */
+        public double segundosCooldown = 1.0;
+    }
 
     public static class Gancho {
         /** Si se desactiva, el gancho sigue pegando como un mazo pero las cadenas no salen. */
@@ -52,6 +60,7 @@ public class ArmasConfig {
             }
         }
         if (config.gancho == null) config.gancho = new Gancho();
+        if (config.bolsaArmadura == null) config.bolsaArmadura = new BolsaArmadura();
         config.save();
         return config;
     }
