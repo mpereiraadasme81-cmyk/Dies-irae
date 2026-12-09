@@ -60,13 +60,6 @@ public class DiesIraeReglas implements ModInitializer {
                 if (server.getRecipeManager().byKey(clave).isEmpty())
                     throw new IllegalStateException("no se cargo la receta " + receta);
             }
-            try {
-                var input = new net.minecraft.world.item.crafting.BrewingInput(
-                    net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, net.minecraft.world.item.alchemy.Potions.SLOW_FALLING),
-                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREEZE_ROD));
-                var r = server.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.BREWING, input, server.overworld());
-                LOGGER.info("DIESIRAE_TEST destilado: {}", r.map(h -> h.id() + " -> " + h.value().assemble(input) + " " + h.value().assemble(input).getComponents()).orElse("NINGUNA RECETA"));
-            } catch (Throwable t) { LOGGER.error("DIESIRAE_TEST destilado fallo", t); }
             LOGGER.info("DIESIRAE_AUDIT OK (shared flags id {}, pociones extra cargadas)", id);
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {
