@@ -1,0 +1,35 @@
+name: fuentes-episodios-tmp
+on:
+  push:
+    paths: ['.github/workflows/fuentes-episodios.yml']
+jobs:
+  fuentes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.6.0' }
+      - name: genSources
+        working-directory: dies-irae-episodios
+        run: gradle genSources --stacktrace || true
+      - name: imprimir
+        run: |
+          SRC=$(find ~/.gradle dies-irae-episodios/.gradle -name "*sources*.jar" 2>/dev/null | grep -i minecraft | head -1)
+          echo "SRC=$SRC"
+          mkdir -p fsrc && cd fsrc && unzip -q -o "$SRC" \
+            'net/minecraft/commands/Commands.java' 'net/minecraft/commands/CommandSourceStack.java' \
+            'net/minecraft/world/level/block/NetherPortalBlock.java' 'net/minecraft/world/level/block/EndPortalBlock.java' \
+            'net/minecraft/world/level/block/EndGatewayBlock.java' 'net/minecraft/world/level/block/Portal.java' \
+            'net/minecraft/world/level/storage/LevelResource.java' 'net/minecraft/server/permissions/*' \
+            'net/minecraft/server/commands/GameModeCommand.java' 'net/minecraft/server/commands/TitleCommand.java' || true
+          for f in $(find . -name "*.java" | sort); do echo "@@@@ FILE $f"; cat "$f"; done
+          echo "@@@@ GREP ServerPlayer"
+          unzip -p "$SRC" net/minecraft/server/level/ServerPlayer.java | grep -nE "public .*(setGameMode|GameMode|respawn|getRespawn|sendSystemMessage|teleport)\(" | head -40
+          echo "@@@@ GREP Entity"
+          unzip -p "$SRC" net/minecraft/world/entity/Entity.java | grep -nE "(Portal|portal)" | head -40
+          echo "@@@@ GREP MinecraftServer"
+          unzip -p "$SRC" net/minecraft/server/MinecraftServer.java | grep -nE "public .*(getWorldPath|getLevel|overworld|getPlayerList|getCommands|sendSystemMessage)\(" | head
+          echo "@@@@ ObjectShare"
+          find ~/.gradle -name "fabric-loader-*.jar" | head -3 | while read j; do unzip -l "$j" | grep -i objectshare; done
