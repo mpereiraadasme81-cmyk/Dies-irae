@@ -50,6 +50,9 @@ public class DiesIraeArmas implements ModInitializer {
             boolean mazo = java.util.Arrays.stream(net.minecraft.world.item.MaceItem.class.getDeclaredMethods())
                 .anyMatch(m -> m.getName().contains("antimazo"));
             if (!mazo) throw new IllegalStateException("el mixin del mazo no se aplico");
+            boolean cortar = java.util.Arrays.stream(net.minecraft.server.network.ServerGamePacketListenerImpl.class.getDeclaredMethods())
+                .anyMatch(m -> m.getName().contains("cortarCadena"));
+            if (!cortar) throw new IllegalStateException("el mixin de cortar la cadena no se aplico");
             Object prot = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:proteccion_radiacion");
             if (!(prot instanceof java.util.function.ToDoubleFunction<?>)) throw new IllegalStateException("falta proteccion_radiacion");
             LOGGER.info("DIESIRAE_AUDIT OK (armas)");

@@ -4,7 +4,8 @@
   "package": "net.diesirae.armas.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "MaceItemMixin"
+    "MaceItemMixin",
+    "CortarCadenaMixin"
   ],
   "injectors": {
     "defaultRequire": 1

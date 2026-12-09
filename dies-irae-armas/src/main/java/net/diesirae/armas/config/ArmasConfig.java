@@ -101,6 +101,10 @@ public class ArmasConfig {
         public double fuerzaArrastre = 1.3;
         /** Se suelta al enganchado cuando esta a esta distancia de ti. */
         public double distanciaSoltarEnganchado = 2.5;
+        /** El enganchado puede cortar la cadena dando un golpe (clic izquierdo) con un arma con filo (espada, hacha...). */
+        public boolean cortarConArmaConFilo = true;
+        /** Durabilidad que gasta el arma con la que se corta la cadena. */
+        public int durabilidadAlCortar = 1;
         /** Se sueltan al llegar a esta distancia del punto de enganche. */
         public double distanciaSoltar = 2.0;
         /** Segundos de espera tras soltar las cadenas (se ve en la barra como cualquier cooldown vanilla). */

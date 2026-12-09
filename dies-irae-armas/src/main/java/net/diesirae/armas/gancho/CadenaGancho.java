@@ -255,6 +255,36 @@ public class CadenaGancho extends Projectile {
         if (jugador instanceof ServerPlayer sp) sp.connection.send(new ClientboundSetEntityMotionPacket(sp));
     }
 
+    /**
+     * El jugador enganchado da un golpe (clic izquierdo, aunque sea al aire): si lleva un arma con filo en la mano
+     * principal (espada, hacha, lanza, la hoz del gancho... el tag vanilla de armas afiladas) corta la cadena.
+     * El duenio del gancho se queda con el cooldown.
+     */
+    public static void intentarCortar(ServerPlayer jugador) {
+        if (!cfg().cortarConArmaConFilo || ACTIVAS.isEmpty()) return;
+        ItemStack arma = jugador.getMainHandItem();
+        if (arma.isEmpty() || !arma.is(net.minecraft.tags.ItemTags.SHARP_WEAPON_ENCHANTABLE)) return;
+        CadenaGancho cortada = null;
+        for (CadenaGancho c : ACTIVAS.values()) {
+            if (c.enganchado == jugador && !c.isRemoved()) { cortada = c; break; }
+        }
+        if (cortada == null) return;
+        ServerLevel nivel = (ServerLevel) cortada.level();
+        nivel.playSound(null, jugador.getX(), jugador.getY(), jugador.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0f, 0.8f);
+        nivel.playSound(null, jugador.getX(), jugador.getY(), jugador.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8f, 1.2f);
+        nivel.sendParticles(ParticleTypes.CRIT, cortada.getX(), cortada.getY(), cortada.getZ(), 12, 0.3, 0.3, 0.3, 0.2);
+        if (cfg().durabilidadAlCortar > 0 && !jugador.getAbilities().instabuild) {
+            arma.hurtAndBreak(cfg().durabilidadAlCortar, jugador, InteractionHand.MAIN_HAND);
+        }
+        jugador.sendSystemMessage(net.minecraft.network.chat.Component.literal("⛓ Has cortado la cadena")
+            .withStyle(net.minecraft.ChatFormatting.GREEN), true);
+        if (cortada.duenio() instanceof ServerPlayer d) {
+            d.sendSystemMessage(net.minecraft.network.chat.Component.literal("⛓ " + jugador.getName().getString() + " ha cortado tu cadena")
+                .withStyle(net.minecraft.ChatFormatting.RED), true);
+        }
+        cortada.terminar(true);
+    }
+
     /** Suelta las cadenas. Con cooldown = true el gancho queda en espera unos segundos. */
     public void terminar(boolean cooldown) {
         if (this.isRemoved()) return;
