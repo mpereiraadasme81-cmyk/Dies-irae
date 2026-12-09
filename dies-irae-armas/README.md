@@ -56,7 +56,7 @@ Receta (mesa de crafteo):
 
 ## Discos arrojadizos
 
-Versión propia del arma anunciada por Mojang para la primera drop de 2027 (texturas y código nuestros).
+Versión propia del arma anunciada por Mojang para la primera drop de 2027 (texturas y código nuestros, imitando el anuncio: anillo plano tipo chakram que vuela horizontal girando).
 - Cobre, hierro, oro, diamante y netherita (4 / 5 / 4 / 6 / 7 de daño; durabilidad 180 / 250 / 60 / 1000 / 1500).
 - **Clic derecho** (cualquier mano): sale de la mano volando recto, atraviesa a todos los enemigos, rebota en los bloques (hasta 3 veces) y vuelve solo a tu mano golpeando otra vez de vuelta. Se lo atrapa al tocarlo.
 - Cada golpe gasta 1 de durabilidad. Acepta Filo, Irrompibilidad y Reparación. Si mueres o te desconectas, el disco cae al suelo.
