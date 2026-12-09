@@ -45,6 +45,8 @@ public final class ArmasRegistro {
     public static Item PERLA_INFINITA;
     public static Item BOLSA_ARMADURA;
     public static EntityType<CadenaGancho> CADENA;
+    public static EntityType<net.diesirae.armas.disco.DiscoEntity> DISCO;
+    public static final java.util.List<Item> DISCOS = new java.util.ArrayList<>();
 
     private ArmasRegistro() {}
 
@@ -123,6 +125,39 @@ public final class ArmasRegistro {
                 Component.translatable("item.diesirae.ojo_del_juicio.desc2").withStyle(ChatFormatting.GRAY))))
             .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "ojo_del_juicio")))
             .setId(OJO_ID)));
+
+        // Discos arrojadizos: material, dano, durabilidad, encantabilidad.
+        Object[][] discos = {
+            {"cobre", 4.0f, 180, 13, Items.COPPER_INGOT, false},
+            {"hierro", 5.0f, 250, 14, Items.IRON_INGOT, false},
+            {"oro", 4.0f, 60, 22, Items.GOLD_INGOT, false},
+            {"diamante", 6.0f, 1000, 10, Items.DIAMOND, false},
+            {"netherita", 7.0f, 1500, 15, Items.NETHERITE_INGOT, true},
+        };
+        for (Object[] d : discos) {
+            ResourceKey<Item> id = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "disco_" + d[0]));
+            Item.Properties p = new Item.Properties()
+                .durability((Integer) d[2])
+                .enchantable((Integer) d[3])
+                .repairable((Item) d[4])
+                .component(DataComponents.LORE, new ItemLore(List.of(
+                    Component.translatable("item.diesirae.disco.desc1").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("item.diesirae.disco.desc2", d[1]).withStyle(ChatFormatting.DARK_GREEN))))
+                .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("disco")))
+                .setId(id);
+            if ((Boolean) d[5]) p = p.fireResistant();
+            DISCOS.add(Registry.register(BuiltInRegistries.ITEM, id, new net.diesirae.armas.disco.DiscoItem(p, (Float) d[1])));
+        }
+
+        ResourceKey<EntityType<?>> discoId = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(NS, "disco"));
+        DISCO = Registry.register(BuiltInRegistries.ENTITY_TYPE, discoId,
+            EntityType.Builder.<net.diesirae.armas.disco.DiscoEntity>of(net.diesirae.armas.disco.DiscoEntity::new, MobCategory.MISC)
+                .sized(0.5f, 0.25f)
+                .noSave()
+                .noSummon()
+                .clientTrackingRange(6)
+                .updateInterval(1)
+                .build(discoId));
 
         CADENA = Registry.register(BuiltInRegistries.ENTITY_TYPE, CADENA_ID,
             EntityType.Builder.<CadenaGancho>of(CadenaGancho::new, MobCategory.MISC)

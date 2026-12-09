@@ -21,6 +21,19 @@ public class ArmasConfig {
     public PerlaInfinita perlaInfinita = new PerlaInfinita();
     public Antiradiacion antiradiacion = new Antiradiacion();
     public Antimazo antimazo = new Antimazo();
+    public Disco disco = new Disco();
+
+    public static class Disco {
+        public boolean activado = true;
+        /** Bloques por tick que vuela (20 ticks = 1 s). */
+        public double velocidad = 1.4;
+        /** Bloques que se aleja antes de volver. */
+        public double alcance = 18.0;
+        /** Ticks maximos de ida antes de volver. */
+        public int ticksIda = 20;
+        /** Rebotes en bloques antes de volver. */
+        public int rebotesMaximos = 3;
+    }
     public OjoDelJuicio ojoDelJuicio = new OjoDelJuicio();
 
     public static class Antimazo {
@@ -105,6 +118,7 @@ public class ArmasConfig {
         if (config.perlaInfinita == null) config.perlaInfinita = new PerlaInfinita();
         if (config.antiradiacion == null) config.antiradiacion = new Antiradiacion();
         if (config.antimazo == null) config.antimazo = new Antimazo();
+        if (config.disco == null) config.disco = new Disco();
         if (config.ojoDelJuicio == null) config.ojoDelJuicio = new OjoDelJuicio();
         config.save();
         return config;

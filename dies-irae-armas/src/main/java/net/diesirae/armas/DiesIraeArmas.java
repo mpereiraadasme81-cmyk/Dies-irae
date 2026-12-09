@@ -38,7 +38,7 @@ public class DiesIraeArmas implements ModInitializer {
     /** Solo en CI: comprueba que las recetas cargan y cierra el servidor. */
     private static void auditarYSalir(MinecraftServer server) {
         try {
-            for (String receta : java.util.List.of("gancho", "bolsa_armadura", "perla_infinita", "casco_antiradiacion", "pechera_antiradiacion", "pantalones_antiradiacion", "botas_antiradiacion", "antimazo", "antimazo_larga", "ojo_del_juicio")) {
+            for (String receta : java.util.List.of("gancho", "bolsa_armadura", "perla_infinita", "casco_antiradiacion", "pechera_antiradiacion", "pantalones_antiradiacion", "botas_antiradiacion", "antimazo", "antimazo_larga", "ojo_del_juicio", "disco_cobre", "disco_hierro", "disco_oro", "disco_diamante", "disco_netherita")) {
                 var clave = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("diesirae", receta));
                 if (server.getRecipeManager().byKey(clave).isEmpty())
                     throw new IllegalStateException("no se cargo la receta " + receta);

@@ -22,5 +22,13 @@
   "item.minecraft.tipped_arrow.effect.antimazo": "Arrow of Anti-Mace",
   "item.diesirae.ojo_del_juicio": "Eye of Judgement",
   "item.diesirae.ojo_del_juicio.desc1": "Keep it in your inventory to see",
-  "item.diesirae.ojo_del_juicio.desc2": "your rival's health, armor, gear and effects"
+  "item.diesirae.ojo_del_juicio.desc2": "your rival's health, armor, gear and effects",
+  "item.diesirae.disco_cobre": "Copper Throwing Disc",
+  "item.diesirae.disco_hierro": "Iron Throwing Disc",
+  "item.diesirae.disco_oro": "Gold Throwing Disc",
+  "item.diesirae.disco_diamante": "Diamond Throwing Disc",
+  "item.diesirae.disco_netherita": "Netherite Throwing Disc",
+  "item.diesirae.disco.desc1": "Right click: throw it; it bounces and comes back",
+  "item.diesirae.disco.desc2": "%s damage per hit",
+  "entity.diesirae.disco": "Throwing Disc"
 }

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "diesirae:disco_cobre",
+    "diesirae:disco_hierro",
+    "diesirae:disco_oro",
+    "diesirae:disco_diamante",
+    "diesirae:disco_netherita"
+  ]
+}

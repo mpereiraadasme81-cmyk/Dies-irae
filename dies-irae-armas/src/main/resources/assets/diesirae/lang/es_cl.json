@@ -22,5 +22,13 @@
   "item.minecraft.tipped_arrow.effect.antimazo": "Flecha antimazo",
   "item.diesirae.ojo_del_juicio": "Ojo del Juicio",
   "item.diesirae.ojo_del_juicio.desc1": "Llévalo en el inventario para ver",
-  "item.diesirae.ojo_del_juicio.desc2": "la vida, armadura, equipo y efectos del rival"
+  "item.diesirae.ojo_del_juicio.desc2": "la vida, armadura, equipo y efectos del rival",
+  "item.diesirae.disco_cobre": "Disco de cobre",
+  "item.diesirae.disco_hierro": "Disco de hierro",
+  "item.diesirae.disco_oro": "Disco de oro",
+  "item.diesirae.disco_diamante": "Disco de diamante",
+  "item.diesirae.disco_netherita": "Disco de netherita",
+  "item.diesirae.disco.desc1": "Clic derecho: lánzalo; rebota y vuelve solo",
+  "item.diesirae.disco.desc2": "%s de daño por golpe",
+  "entity.diesirae.disco": "Disco"
 }

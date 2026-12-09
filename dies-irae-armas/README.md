@@ -54,6 +54,14 @@ Receta (mesa de crafteo):
 - Llévalo en cualquier hueco del inventario: arriba a la izquierda sale un panel con la vida, absorción, armadura, equipo (sin durabilidad) y efectos del jugador al que miras (32 bloques). Si no miras a nadie, sigue mostrando a tu último rival unos segundos. Los de tu clan salen en verde.
 - Receta: catalejo al centro, ojo de ender arriba, diamantes a los lados y abajo.
 
+## Discos arrojadizos
+
+Versión propia del arma anunciada por Mojang para la primera drop de 2027 (texturas y código nuestros).
+- Cobre, hierro, oro, diamante y netherita (4 / 5 / 4 / 6 / 7 de daño; durabilidad 180 / 250 / 60 / 1000 / 1500).
+- **Clic derecho** (cualquier mano): sale de la mano volando recto, atraviesa a todos los enemigos, rebota en los bloques (hasta 3 veces) y vuelve solo a tu mano golpeando otra vez de vuelta. Se lo atrapa al tocarlo.
+- Cada golpe gasta 1 de durabilidad. Acepta Filo, Irrompibilidad y Reparación. Si mueres o te desconectas, el disco cae al suelo.
+- Receta: 4 del material en rombo (arriba, abajo, izquierda, derecha). Netherita: mejora en la mesa de herrería desde el de diamante.
+
 Todo se ajusta en `config/dies-irae-armas.json` (alcance, fuerza del tirón, cooldown, durabilidad...).
 
 ## Compilar
