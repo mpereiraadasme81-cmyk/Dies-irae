@@ -72,9 +72,7 @@ public final class Episodios {
             servidor = null;
         });
         ServerTickEvents.END_SERVER_TICK.register(Episodios::tick);
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            if (barra != null && cfg().barraDeJefe) barra.addPlayer(handler.player);
-        });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> alEntrarJugador(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             if (barra != null) barra.removePlayer(handler.player);
         });
@@ -145,7 +143,7 @@ public final class Episodios {
     public static void iniciar() {
         estado.iniciado = true;
         estado.pausado = false;
-        entrar(0, true);
+        entrar(0, true, true);
     }
 
     /** Pasa al siguiente episodio habilitado. Devuelve false si no hay ninguno. */
@@ -213,6 +211,7 @@ public final class Episodios {
     }
 
     private static void tick(MinecraftServer server) {
+        mostrarPendientes(server);
         if (server.getTickCount() % 20 != 0) return;
         sumarTiempo();
         if (estado.iniciado && !estado.pausado && !estado.esperandoSiguiente) {
@@ -252,7 +251,12 @@ public final class Episodios {
     }
 
     private static void entrar(int indice, boolean anunciar) {
-        Episodio antes = actual();
+        entrar(indice, anunciar, false);
+    }
+
+    /** desdeCero: al empezar la partida se anuncian todas las reglas, no solo lo que cambia. */
+    private static void entrar(int indice, boolean anunciar, boolean desdeCero) {
+        Episodio antes = desdeCero ? null : actual();
         estado.indice = Math.max(0, Math.min(indice, cfg().episodios.size() - 1));
         estado.msTranscurridos = 0;
         estado.ultimaMarca = System.currentTimeMillis();
@@ -278,17 +282,71 @@ public final class Episodios {
 
     private static void anunciar(Episodio antes, Episodio ahora) {
         if (servidor == null) return;
-        MutableComponent titulo = Component.literal(ahora.nombre).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD);
-        Component subtitulo = Component.literal(ahora.descripcion == null ? "" : ahora.descripcion).withStyle(ChatFormatting.GRAY);
-        for (ServerPlayer p : servidor.getPlayerList().getPlayers()) {
-            p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 20));
-            p.connection.send(new ClientboundSetSubtitleTextPacket(subtitulo));
-            p.connection.send(new ClientboundSetTitleTextPacket(titulo));
-            p.connection.send(new ClientboundSoundPacket(Holder.direct(SoundEvents.WITHER_SPAWN), SoundSource.MASTER,
-                p.getX(), p.getY(), p.getZ(), 0.6f, 1.0f, p.getRandom().nextLong()));
-        }
+        for (ServerPlayer p : servidor.getPlayerList().getPlayers()) mostrarEnPantalla(p, antes, ahora);
         difundir(Component.literal("══ Empieza " + ahora.nombre + " ══").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
         for (Component linea : resumen(ahora, antes)) difundir(linea);
+        guardar();
+    }
+
+    /**
+     * Titulo grande + subtitulo + sonido + lo que cambia en la barra de accion. Lo ve todo el que esta conectado
+     * al cambiar, y quien entra despues lo ve al conectarse (una vez por episodio).
+     */
+    private static void mostrarEnPantalla(ServerPlayer p, Episodio antes, Episodio ahora) {
+        estado.vistos.put(p.getUUID().toString(), estado.indice);
+        MutableComponent titulo = Component.literal(ahora.nombre).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD);
+        Component subtitulo = Component.literal(ahora.descripcion == null ? "" : ahora.descripcion).withStyle(ChatFormatting.GRAY);
+        p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 100, 20));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(subtitulo));
+        p.connection.send(new ClientboundSetTitleTextPacket(titulo));
+        p.connection.send(new ClientboundSoundPacket(Holder.direct(SoundEvents.WITHER_SPAWN), SoundSource.MASTER,
+            p.getX(), p.getY(), p.getZ(), 0.6f, 1.0f, p.getRandom().nextLong()));
+        String cambios = cambios(antes, ahora);
+        if (!cambios.isEmpty()) p.sendSystemMessage(Component.literal(cambios).withStyle(ChatFormatting.GOLD), true);
+    }
+
+    /** "PvP activado · End abierto · ..." con lo que cambia de un episodio a otro (todo si antes es null). */
+    private static String cambios(Episodio antes, Episodio e) {
+        java.util.List<String> l = new java.util.ArrayList<>();
+        if (antes == null || antes.pvp != e.pvp) l.add(e.pvp ? "PvP activado" : "Sin PvP");
+        if (antes == null || antes.hardcore != e.hardcore) l.add(e.hardcore ? "Hardcore activado" : "Sin hardcore");
+        if (antes == null || antes.nether != e.nether) l.add(e.nether ? "Nether abierto" : "Nether cerrado");
+        if (antes == null || antes.end != e.end) l.add(e.end ? "End abierto" : "End cerrado");
+        if (antes == null || antes.itemsCustom != e.itemsCustom)
+            l.add(e.itemsCustom ? "Objetos custom activados" : "Objetos custom desactivados");
+        return String.join(" · ", l);
+    }
+
+    private static void alEntrarJugador(ServerPlayer p) {
+        if (barra != null && cfg().barraDeJefe) barra.addPlayer(p);
+        if (!estado.iniciado) return;
+        Integer visto = estado.vistos.get(p.getUUID().toString());
+        if (visto != null && visto == estado.indice) return;
+        Episodio antes = visto == null || visto < 0 || visto >= cfg().episodios.size() ? null : cfg().episodios.get(visto);
+        Episodio ahora = actual();
+        // Un poco despues de entrar, para que el cliente ya haya cargado el mundo y vea el titulo.
+        PENDIENTES.put(p.getUUID(), servidor.getTickCount() + 60);
+        p.sendSystemMessage(Component.literal("══ Estamos en " + ahora.nombre + " ══").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+        for (Component linea : resumen(ahora, antes)) p.sendSystemMessage(linea);
+        estado.vistos.put(p.getUUID().toString(), estado.indice);
+        ANTES_PENDIENTE.put(p.getUUID(), antes);
+    }
+
+    /** Jugadores que acaban de entrar y aun tienen que ver el titulo: UUID -> tick en que mostrarlo. */
+    private static final java.util.Map<UUID, Integer> PENDIENTES = new java.util.HashMap<>();
+    private static final java.util.Map<UUID, Episodio> ANTES_PENDIENTE = new java.util.HashMap<>();
+
+    private static void mostrarPendientes(MinecraftServer server) {
+        if (PENDIENTES.isEmpty()) return;
+        var it = PENDIENTES.entrySet().iterator();
+        while (it.hasNext()) {
+            var e = it.next();
+            if (server.getTickCount() < e.getValue()) continue;
+            it.remove();
+            Episodio antes = ANTES_PENDIENTE.remove(e.getKey());
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            if (p != null) mostrarEnPantalla(p, antes, actual());
+        }
     }
 
     /** Lineas con las reglas del episodio. Si se pasa el anterior, marca lo que cambia. */

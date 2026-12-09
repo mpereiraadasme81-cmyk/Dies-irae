@@ -27,6 +27,8 @@ public class Estado {
     public boolean esperandoSiguiente = false;
     /** Jugadores muertos en un episodio hardcore (UUID -> nombre). Se quedan de espectador hasta /episodio revivir. */
     public Map<String, String> muertos = new LinkedHashMap<>();
+    /** Ultimo episodio cuyo anuncio vio cada jugador (UUID -> indice), para ensenarselo al entrar si se lo perdio. */
+    public Map<String, Integer> vistos = new LinkedHashMap<>();
 
     static Estado cargar(Path path) {
         if (Files.exists(path)) {
@@ -34,6 +36,7 @@ public class Estado {
                 Estado e = GSON.fromJson(r, Estado.class);
                 if (e != null) {
                     if (e.muertos == null) e.muertos = new LinkedHashMap<>();
+                    if (e.vistos == null) e.vistos = new LinkedHashMap<>();
                     return e;
                 }
             } catch (Exception ex) {
