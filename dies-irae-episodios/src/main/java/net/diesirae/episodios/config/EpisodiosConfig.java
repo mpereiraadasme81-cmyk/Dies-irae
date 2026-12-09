@@ -77,6 +77,10 @@ public class EpisodiosConfig {
             true, true, true, true, true, true, "red")
     ));
 
+    /** Version del formato de este archivo. El mod la usa para actualizar configs viejas; no la cambies. */
+    public int versionConfig = VERSION_ACTUAL;
+    static final int VERSION_ACTUAL = 2;
+
     /** true = el tiempo sigue corriendo con el servidor apagado (reinicios, caidas). false = solo cuenta encendido. */
     public boolean contarTiempoConServidorApagado = true;
     /** Barra de jefe con el episodio y el tiempo que queda, para todos los jugadores. */
@@ -118,14 +122,20 @@ public class EpisodiosConfig {
         EpisodiosConfig config = new EpisodiosConfig();
         if (Files.exists(PATH)) {
             try (Reader reader = Files.newBufferedReader(PATH)) {
-                EpisodiosConfig leido = GSON.fromJson(reader, EpisodiosConfig.class);
-                if (leido != null) config = leido;
+                com.google.gson.JsonElement json = com.google.gson.JsonParser.parseReader(reader);
+                EpisodiosConfig leido = GSON.fromJson(json, EpisodiosConfig.class);
+                if (leido != null) {
+                    config = leido;
+                    // Gson deja el valor por defecto si falta el campo: miramos el JSON para saber si es un archivo viejo.
+                    if (!json.isJsonObject() || !json.getAsJsonObject().has("versionConfig")) config.versionConfig = 1;
+                }
             } catch (Exception e) {
                 DiesIraeEpisodios.LOGGER.error("No se pudo leer {}, se usan valores por defecto", PATH, e);
                 return config; // no sobreescribir el archivo roto
             }
         }
         if (config.episodios == null || config.episodios.isEmpty()) config.episodios = new EpisodiosConfig().episodios;
+        if (config.versionConfig < VERSION_ACTUAL) migrar(config);
         if (config.avisarMinutosAntes == null) config.avisarMinutosAntes = new ArrayList<>();
         if (config.prefijosItemsCustom == null) config.prefijosItemsCustom = new ArrayList<>(List.of("diesirae_"));
         for (int i = 0; i < config.episodios.size(); i++) {
@@ -137,6 +147,30 @@ public class EpisodiosConfig {
         }
         config.save();
         return config;
+    }
+
+    /**
+     * Archivos creados por la primera version del mod: aplica los cambios que pidio Martin despues
+     * (objetos custom bloqueados en los episodios 1 y 2 y activados en 3 y 4; episodios 3 y 4 de 2 dias y habilitados).
+     */
+    private static void migrar(EpisodiosConfig config) {
+        var def = new EpisodiosConfig().episodios;
+        for (int i = 0; i < Math.min(config.episodios.size(), def.size()); i++) {
+            Episodio e = config.episodios.get(i);
+            Episodio d = def.get(i);
+            if (e == null) continue;
+            e.itemsCustom = d.itemsCustom;
+            if (i >= 2) {
+                if (!e.habilitado && (e.duracion == null || e.duracion.isBlank())) {
+                    e.habilitado = d.habilitado;
+                    e.duracion = d.duracion;
+                    if ("Pendiente".equalsIgnoreCase(e.descripcion)) e.descripcion = d.descripcion;
+                }
+            }
+        }
+        DiesIraeEpisodios.LOGGER.info("Config de episodios actualizada de la version {} a la {}",
+            config.versionConfig, VERSION_ACTUAL);
+        config.versionConfig = VERSION_ACTUAL;
     }
 
     public void save() {

@@ -49,6 +49,16 @@ jobs:
         run: |
           mkdir -p run
           echo "eula=true" > run/eula.txt
+          # Config de la primera version (sin versionConfig): el mod tiene que actualizarla sola.
+          mkdir -p run/config
+          cat > run/config/dies-irae-episodios.json <<'JSON'
+          {"episodios": [
+            {"nombre": "Episodio 1", "duracion": "2h", "habilitado": true, "pvp": false, "hardcore": false, "nether": true, "end": false, "itemsCustom": true},
+            {"nombre": "Episodio 2", "duracion": "2d", "habilitado": true, "pvp": true, "hardcore": true, "nether": true, "end": true, "itemsCustom": false},
+            {"nombre": "Episodio 3", "descripcion": "Pendiente", "duracion": "", "habilitado": false, "pvp": true, "hardcore": true, "nether": true, "end": true, "itemsCustom": false},
+            {"nombre": "Episodio 4", "descripcion": "Pendiente", "duracion": "", "habilitado": false, "pvp": true, "hardcore": true, "nether": true, "end": true, "itemsCustom": false}
+          ]}
+          JSON
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > run/server.properties
           timeout 900 gradle runServer --args="nogui" 2>&1 | tee server.log || true
           grep -q "DIESIRAE_AUDIT OK" server.log
