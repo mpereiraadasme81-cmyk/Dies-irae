@@ -39,6 +39,19 @@ public class DiesIraeReglas implements ModInitializer {
         CabezaAlMorir.register();
         Pociones.register();
         OjoDelJuicio.register();
+        compartir();
+    }
+
+    /**
+     * Para otros mods de Dies Irae (p. ej. dies-irae-afk) sin depender de este jar, con el ObjectShare de Fabric Loader:
+     * dies-irae:en_combate (Predicate&lt;Entity&gt;, true si es un jugador con la marca de combate PvP) y
+     * dies-irae:son_aliados (BiPredicate&lt;UUID, UUID&gt;, mismo jugador o mismo clan).
+     */
+    private static void compartir() {
+        var share = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare();
+        share.put("dies-irae:en_combate", (java.util.function.Predicate<net.minecraft.world.entity.Entity>)
+            e -> e instanceof net.minecraft.server.level.ServerPlayer p && CombatLog.estaEnCombate(p));
+        share.put("dies-irae:son_aliados", (java.util.function.BiPredicate<java.util.UUID, java.util.UUID>) Clanes::sonAliados);
     }
 
     /** Solo en CI: fuerza a aplicar todos los mixins para detectar errores y cierra el servidor. */
@@ -62,6 +75,10 @@ public class DiesIraeReglas implements ModInitializer {
                 if (server.getRecipeManager().byKey(clave).isEmpty())
                     throw new IllegalStateException("no se cargo la receta " + receta);
             }
+            var share = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare();
+            if (!(share.get("dies-irae:en_combate") instanceof java.util.function.Predicate<?>)
+                || !(share.get("dies-irae:son_aliados") instanceof java.util.function.BiPredicate<?, ?>))
+                throw new IllegalStateException("ObjectShare en_combate / son_aliados");
             LOGGER.info("DIESIRAE_AUDIT OK (shared flags id {}, pociones extra cargadas)", id);
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-afk",
+  "version": "${version}",
+  "name": "Dies Irae - AFK",
+  "description": "Comando /afk: te vuelve inmortal mientras estás quieto. No se puede usar en combate ni con enemigos cerca. Solo servidor.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.diesirae.afk.DiesIraeAfk"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
