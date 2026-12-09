@@ -23,7 +23,7 @@ public class ArmasConfig {
     public static class PerlaInfinita {
         public boolean activado = true;
         /** Segundos de espera entre lanzamientos (la perla vanilla tiene 1 s). */
-        public double segundosCooldown = 3.0;
+        public double segundosCooldown = 1.0;
     }
 
     public static class BolsaArmadura {
