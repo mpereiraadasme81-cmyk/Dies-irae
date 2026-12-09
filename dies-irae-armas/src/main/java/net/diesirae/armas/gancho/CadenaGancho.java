@@ -101,7 +101,7 @@ public class CadenaGancho extends Projectile {
 
         Player duenio = duenio();
         if (duenio == null || !duenio.isAlive() || duenio.isSpectator() || duenio.level() != this.level()
-            || !(duenio.getItemInHand(mano).getItem() instanceof GanchoItem)) {
+            || !(duenio.getItemInHand(mano).getItem() instanceof GanchoItem) || !ArmasRegistro.itemsCustomActivos()) {
             terminar(false);
             return;
         }

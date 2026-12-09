@@ -20,6 +20,22 @@ public class GanchoItem extends MaceItem {
         super(properties);
     }
 
+    /** Sin objetos custom activos (episodio 2), pega como un arma normal: sin bonus por caida. */
+    @Override
+    public float getAttackDamageBonus(net.minecraft.world.entity.Entity victima, float dano, net.minecraft.world.damagesource.DamageSource fuente) {
+        return ArmasRegistro.itemsCustomActivos() ? super.getAttackDamageBonus(victima, dano, fuente) : 0.0f;
+    }
+
+    @Override
+    public void hurtEnemy(net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.LivingEntity victima, net.minecraft.world.entity.LivingEntity atacante) {
+        if (ArmasRegistro.itemsCustomActivos()) super.hurtEnemy(stack, victima, atacante);
+    }
+
+    @Override
+    public net.minecraft.world.damagesource.DamageSource getItemDamageSource(net.minecraft.world.entity.LivingEntity atacante) {
+        return ArmasRegistro.itemsCustomActivos() ? super.getItemDamageSource(atacante) : null;
+    }
+
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level instanceof ServerLevel serverLevel) {
@@ -28,7 +44,7 @@ public class GanchoItem extends MaceItem {
                 activa.terminar(true);
                 return InteractionResult.SUCCESS;
             }
-            if (!DiesIraeArmas.config().gancho.activado) return InteractionResult.PASS;
+            if (!DiesIraeArmas.config().gancho.activado || !ArmasRegistro.itemsCustomActivos()) return InteractionResult.FAIL;
             serverLevel.addFreshEntity(new CadenaGancho(serverLevel, player, hand));
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0f, 0.6f);

@@ -5,6 +5,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.Weapon;
 
@@ -32,6 +34,18 @@ public final class ArmasRegistro {
 
     private ArmasRegistro() {}
 
+    private static CompoundTag marca(String id) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("diesirae_arma", id);
+        return tag;
+    }
+
+    /** False si otro mod (Episodios) ha desactivado los objetos custom. Sin ese mod, siempre activos. */
+    public static boolean itemsCustomActivos() {
+        Object v = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:items_custom_activos");
+        return !(v instanceof java.util.function.BooleanSupplier s) || s.getAsBoolean();
+    }
+
     public static void register() {
         // Mismas stats que el mazo vanilla: el bonus por caida lo hereda de MaceItem.
         Item.Properties props = new Item.Properties()
@@ -46,6 +60,8 @@ public final class ArmasRegistro {
                 Component.translatable("item.diesirae.gancho.desc1").withStyle(ChatFormatting.GRAY),
                 Component.translatable("item.diesirae.gancho.desc2").withStyle(ChatFormatting.GRAY),
                 Component.translatable("item.diesirae.gancho.desc3").withStyle(ChatFormatting.DARK_GRAY))))
+            // Marca comun de los objetos custom de Dies Irae (el mod de episodios los bloquea por esta clave).
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("gancho")))
             .setId(GANCHO_ID);
         GANCHO = Registry.register(BuiltInRegistries.ITEM, GANCHO_ID, new GanchoItem(props));
 
