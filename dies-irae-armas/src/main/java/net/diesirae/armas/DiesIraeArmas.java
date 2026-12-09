@@ -1,0 +1,49 @@
+package net.diesirae.armas;
+
+import net.diesirae.armas.armas.Gancho;
+import net.diesirae.armas.config.ArmasConfig;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class DiesIraeArmas implements ModInitializer {
+    public static final String MOD_ID = "dies-irae-armas";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    private static ArmasConfig config;
+
+    public static ArmasConfig config() {
+        return config;
+    }
+
+    @Override
+    public void onInitialize() {
+        config = ArmasConfig.load();
+        Gancho.register();
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            LOGGER.info("Dies Irae - Armas activas");
+            if (System.getenv("DIESIRAE_AUDIT") != null) auditarYSalir(server);
+        });
+    }
+
+    /** Solo en CI: comprueba que las recetas cargan y cierra el servidor. */
+    private static void auditarYSalir(MinecraftServer server) {
+        try {
+            for (String receta : java.util.List.of("gancho")) {
+                var clave = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("diesirae", receta));
+                if (server.getRecipeManager().byKey(clave).isEmpty())
+                    throw new IllegalStateException("no se cargo la receta " + receta);
+            }
+            LOGGER.info("DIESIRAE_AUDIT OK (armas)");
+            Runtime.getRuntime().halt(0);
+        } catch (Throwable t) {
+            LOGGER.error("DIESIRAE_AUDIT FALLO", t);
+            Runtime.getRuntime().halt(1);
+        }
+    }
+}

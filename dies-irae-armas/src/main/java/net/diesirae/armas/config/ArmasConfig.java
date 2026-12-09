@@ -1,0 +1,69 @@
+package net.diesirae.armas.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.diesirae.armas.DiesIraeArmas;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** Se guarda en config/dies-irae-armas.json. Cada arma tiene su propia seccion. */
+public class ArmasConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("dies-irae-armas.json");
+
+    public Gancho gancho = new Gancho();
+
+    public static class Gancho {
+        /** Si se desactiva, el gancho sigue pegando como un mazo pero las cadenas no salen. */
+        public boolean activado = true;
+        /** Bloques que alcanzan las cadenas. */
+        public double alcance = 30.0;
+        /** Bloques por tick que avanza la cadena al lanzarla (solo visual: cuanto tarda en engancharse). */
+        public double velocidadCadena = 6.0;
+        /** Bloques por tick a los que te arrastran las cadenas (1.0 = 20 bloques/s). */
+        public double fuerzaTiron = 1.6;
+        /** Empujon extra hacia arriba al engancharte, para despegar del suelo. */
+        public double impulsoVertical = 0.35;
+        /** Ticks maximos que tiran las cadenas antes de soltarse solas (20 = 1 s). */
+        public int ticksMaximos = 30;
+        /** Se sueltan al llegar a esta distancia del punto de enganche. */
+        public double distanciaSoltar = 2.0;
+        /** Segundos de espera entre lanzamientos (se ve en la barra como cualquier cooldown vanilla). */
+        public double segundosCooldown = 2.0;
+        /** Durabilidad que gasta cada lanzamiento que engancha. 0 = no gasta. */
+        public int durabilidadPorUso = 1;
+        /** Mientras tiran las cadenas no acumulas caida (no te matas si te enganchas cayendo). */
+        public boolean anularCaidaAlTirar = true;
+    }
+
+    public static ArmasConfig load() {
+        ArmasConfig config = new ArmasConfig();
+        if (Files.exists(PATH)) {
+            try (Reader reader = Files.newBufferedReader(PATH)) {
+                ArmasConfig leido = GSON.fromJson(reader, ArmasConfig.class);
+                if (leido != null) config = leido;
+            } catch (Exception e) {
+                DiesIraeArmas.LOGGER.error("No se pudo leer {}, se usan valores por defecto", PATH, e);
+            }
+        }
+        if (config.gancho == null) config.gancho = new Gancho();
+        config.save();
+        return config;
+    }
+
+    public void save() {
+        try {
+            Files.createDirectories(PATH.getParent());
+            try (Writer writer = Files.newBufferedWriter(PATH)) {
+                GSON.toJson(this, writer);
+            }
+        } catch (IOException e) {
+            DiesIraeArmas.LOGGER.error("No se pudo guardar {}", PATH, e);
+        }
+    }
+}

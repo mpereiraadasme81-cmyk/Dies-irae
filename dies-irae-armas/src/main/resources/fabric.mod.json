@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-armas",
+  "version": "${version}",
+  "name": "Dies Irae - Armas",
+  "description": "Armas custom para el survival hardcore PvP Dies Irae. No necesita mod en el cliente.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.diesirae.armas.DiesIraeArmas"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
