@@ -1,0 +1,24 @@
+{
+  "values": [
+    {
+      "id": "diesirae:disco_cobre",
+      "required": false
+    },
+    {
+      "id": "diesirae:disco_hierro",
+      "required": false
+    },
+    {
+      "id": "diesirae:disco_oro",
+      "required": false
+    },
+    {
+      "id": "diesirae:disco_diamante",
+      "required": false
+    },
+    {
+      "id": "diesirae:disco_netherita",
+      "required": false
+    }
+  ]
+}

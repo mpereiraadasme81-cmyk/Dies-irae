@@ -21,6 +21,20 @@ public class EncantamientosConfig {
 
     public Vampirismo vampirismo = new Vampirismo();
     public Desangrado desangrado = new Desangrado();
+    public Escarcha escarcha = new Escarcha();
+    public Iman iman = new Iman();
+
+    public static class Escarcha {
+        public boolean activado = true;
+        /** Segundos de lentitud por nivel (nivel III = 6 s). La lentitud es de nivel igual al del encantamiento. */
+        public int segundosPorNivel = 2;
+    }
+
+    public static class Iman {
+        public boolean activado = true;
+        /** Fuerza con la que tira al golpeado hacia quien lanzo el disco, por nivel. */
+        public double fuerzaPorNivel = 0.6;
+    }
 
     public static class Desangrado {
         public boolean activado = true;
@@ -55,6 +69,8 @@ public class EncantamientosConfig {
         }
         if (cfg.vampirismo == null) cfg.vampirismo = new Vampirismo();
         if (cfg.desangrado == null) cfg.desangrado = new Desangrado();
+        if (cfg.escarcha == null) cfg.escarcha = new Escarcha();
+        if (cfg.iman == null) cfg.iman = new Iman();
         try {
             Files.createDirectories(PATH.getParent());
             try (Writer w = Files.newBufferedWriter(PATH)) { GSON.toJson(cfg, w); }

@@ -20,7 +20,12 @@ public final class Encantamientos {
 
     public static final ResourceKey<Enchantment> DESANGRADO = clave("desangrado");
 
-    public static final List<ResourceKey<Enchantment>> TODOS = List.of(VAMPIRISMO, DESANGRADO);
+    public static final ResourceKey<Enchantment> ESCARCHA = clave("escarcha");
+    public static final ResourceKey<Enchantment> IMAN = clave("iman");
+    /** La logica de Abanico esta en el disco del mod de armas (lee este encantamiento por su id). */
+    public static final ResourceKey<Enchantment> ABANICO = clave("abanico");
+
+    public static final List<ResourceKey<Enchantment>> TODOS = List.of(VAMPIRISMO, DESANGRADO, ESCARCHA, IMAN, ABANICO);
 
     private Encantamientos() {}
 
@@ -32,6 +37,13 @@ public final class Encantamientos {
     public static boolean activos() {
         Object v = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:items_custom_activos");
         return !(v instanceof java.util.function.BooleanSupplier s) || s.getAsBoolean();
+    }
+
+    /** Nivel del encantamiento en un objeto cualquiera (por ejemplo el disco que va volando). */
+    public static int nivel(net.minecraft.world.level.Level mundo, net.minecraft.world.item.ItemStack objeto, ResourceKey<Enchantment> clave) {
+        if (!activos() || objeto.isEmpty()) return 0;
+        Holder<Enchantment> holder = mundo.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(clave).orElse(null);
+        return holder == null ? 0 : EnchantmentHelper.getItemEnchantmentLevel(holder, objeto);
     }
 
     /** Nivel del encantamiento en el objeto de ese hueco (0 si no lo tiene o si los encantamientos custom estan apagados). */

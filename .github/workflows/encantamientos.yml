@@ -41,6 +41,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
+      # Con el mod de armas instalado, la auditoria comprueba tambien que los discos aceptan sus encantamientos.
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-142j44
+          path: armas-src
+      - name: Compilar el mod de armas para la prueba
+        working-directory: armas-src/dies-irae-armas
+        run: |
+          gradle build --stacktrace
+          mkdir -p $GITHUB_WORKSPACE/dies-irae-encantamientos/run/mods
+          cp $(ls build/libs/*.jar | grep -v sources) $GITHUB_WORKSPACE/dies-irae-encantamientos/run/mods/
       - name: Arrancar servidor y auditar
         env:
           DIESIRAE_AUDIT: '1'
@@ -49,4 +60,5 @@ jobs:
           echo "eula=true" > run/eula.txt
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > run/server.properties
           timeout 900 gradle runServer --args="nogui" 2>&1 | tee server.log || true
-          grep -q "DIESIRAE_AUDIT OK" server.log
+          grep -q "DIESIRAE_AUDIT OK (encantamientos)" server.log
+          grep -q "Discos encantables OK" server.log

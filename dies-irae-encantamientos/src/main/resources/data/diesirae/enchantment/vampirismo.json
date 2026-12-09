@@ -3,7 +3,7 @@
     "translate": "enchantment.diesirae.vampirismo"
   },
   "exclusive_set": "#diesirae:exclusive_set/sangre",
-  "supported_items": "#minecraft:enchantable/sharp_weapon",
+  "supported_items": "#diesirae:enchantable/cuerpo_a_cuerpo",
   "primary_items": "#minecraft:enchantable/melee_weapon",
   "weight": 2,
   "max_level": 3,
