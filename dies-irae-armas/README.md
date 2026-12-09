@@ -23,7 +23,7 @@ Receta (mesa de crafteo):
 ## Bolsa de armadura
 
 - Guarda un juego de armadura completo (casco, pechera, pantalones, botas; también vale un élitro en el hueco de la pechera).
-- **Clic derecho con la bolsa en la mano**: cambia al instante la armadura que llevas puesta por la guardada. Con la bolsa vacía, te quita la armadura y la guarda. Cooldown de 1 s.
+- **Clic derecho con la bolsa en la mano**: cambia al instante la armadura que llevas puesta por la guardada. Con la bolsa vacía, te quita la armadura y la guarda.
 - **En el inventario**: clic derecho con una pieza en el cursor sobre la bolsa la mete en su hueco; clic derecho con el cursor vacío saca una pieza.
 - Las piezas con Maldición de ligamiento no se quitan. El contenido se ve en la descripción de la bolsa.
 - Receta (sin forma): saco (bundle) + soporte para armaduras. `/give @s diesirae:bolsa_armadura`.

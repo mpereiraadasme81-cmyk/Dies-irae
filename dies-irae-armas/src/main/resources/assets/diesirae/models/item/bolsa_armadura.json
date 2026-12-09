@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "diesirae:item/bolsa_armadura"
+    "layer0": "minecraft:item/white_bundle"
   }
 }

@@ -23,7 +23,7 @@ public class ArmasConfig {
         /** Si se desactiva, la bolsa guarda piezas pero el clic derecho no cambia la armadura. */
         public boolean activado = true;
         /** Segundos de espera entre cambios de armadura. 0 = sin espera. */
-        public double segundosCooldown = 1.0;
+        public double segundosCooldown = 0.0;
     }
 
     public static class Gancho {

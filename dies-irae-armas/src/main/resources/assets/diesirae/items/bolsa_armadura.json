@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "diesirae:item/bolsa_armadura"
+    "model": "diesirae:item/bolsa_armadura",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 16033850
+      }
+    ]
   }
 }
