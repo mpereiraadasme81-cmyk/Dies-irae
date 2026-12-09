@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.diesirae.episodios.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "NetherPortalBlockMixin",
+    "EndPortalBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

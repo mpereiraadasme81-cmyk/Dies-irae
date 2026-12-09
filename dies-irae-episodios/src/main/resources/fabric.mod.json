@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-episodios",
+  "version": "${version}",
+  "name": "Dies Irae - Episodios",
+  "description": "Divide el servidor en episodios configurables (PvP, hardcore, Nether, End y objetos custom por fase). Solo servidor.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.diesirae.episodios.DiesIraeEpisodios"]
+  },
+  "mixins": ["dies-irae-episodios.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
