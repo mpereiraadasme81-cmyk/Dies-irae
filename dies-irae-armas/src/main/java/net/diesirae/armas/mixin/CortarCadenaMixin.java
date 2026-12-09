@@ -1,7 +1,6 @@
 package net.diesirae.armas.mixin;
 
 import net.diesirae.armas.gancho.CadenaGancho;
-import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,9 +19,7 @@ public abstract class CortarCadenaMixin {
     public ServerPlayer player;
 
     @Inject(method = "handleAnimate", at = @At("TAIL"))
-    private void diesirae$cortarCadena(ServerboundSwingPacket packet, CallbackInfo ci) {
-        if (packet.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) {
-            CadenaGancho.intentarCortar(this.player);
-        }
+    private void diesirae$cortarCadena(CallbackInfo ci) {
+        CadenaGancho.intentarCortar(this.player);
     }
 }
