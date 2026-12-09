@@ -4,9 +4,7 @@ import net.diesirae.armas.gancho.ArmasRegistro;
 import net.diesirae.armas.config.ArmasConfig;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -28,7 +26,6 @@ public class DiesIraeArmas implements ModInitializer {
     public void onInitialize() {
         config = ArmasConfig.load();
         ArmasRegistro.register();
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(e -> e.accept(ArmasRegistro.GANCHO));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             LOGGER.info("Dies Irae - Armas activas");
             if (System.getenv("DIESIRAE_AUDIT") != null) auditarYSalir(server);
