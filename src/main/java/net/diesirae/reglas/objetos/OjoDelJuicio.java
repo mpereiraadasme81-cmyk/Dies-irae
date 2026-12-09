@@ -38,6 +38,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 /**
  * Ojo del Juicio: un catalejo vanilla con nombre y marca en custom_data {"diesirae_objeto": "ojo_del_juicio"}.
@@ -60,6 +61,12 @@ public final class OjoDelJuicio {
     private static final Set<UUID> PANEL_VISIBLE = new HashSet<>();
 
     private OjoDelJuicio() {}
+
+    /** El mod de episodios puede apagar los items custom (episodio 2) sin depender de este jar. */
+    private static boolean itemsCustomActivos() {
+        Object o = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:items_custom_activos");
+        return !(o instanceof BooleanSupplier s) || s.getAsBoolean();
+    }
 
     private static ReglasConfig.OjoDelJuicio cfg() {
         return DiesIraeReglas.config().ojoDelJuicio;
@@ -105,9 +112,10 @@ public final class OjoDelJuicio {
 
     private static void tick(MinecraftServer server) {
         if (server.getTickCount() % CADA_TICKS != 0) return;
+        boolean activos = cfg().activado && itemsCustomActivos();
         for (ServerPlayer jugador : server.getPlayerList().getPlayers()) {
             ServerPlayer objetivo = null;
-            if (cfg().activado && !jugador.isSpectator() && lleva(jugador)) {
+            if (activos && !jugador.isSpectator() && lleva(jugador)) {
                 objetivo = buscarObjetivo(jugador, server);
             }
             boolean conMod = ServerPlayNetworking.canSend(jugador, StatsRivalPayload.TYPE);
