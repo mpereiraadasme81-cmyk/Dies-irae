@@ -182,7 +182,7 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
         ItemStack disco = getItem().copy();
         if (!disco.isEmpty()) {
             if (duenio.getItemInHand(mano).isEmpty()) duenio.setItemInHand(mano, disco);
-            else if (!duenio.getInventory().add(disco)) duenio.drop(disco, false);
+            else if (!duenio.getInventory().add(disco)) this.level().addFreshEntity(new ItemEntity(this.level(), duenio.getX(), duenio.getY(), duenio.getZ(), disco));
             this.level().playSound(null, duenio.getX(), duenio.getY(), duenio.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 1.4f);
         }
         if (!this.isRemoved()) this.discard();
