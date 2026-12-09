@@ -62,9 +62,4 @@ jobs:
           set +e
           gradle compileJava -q
           J=$(find ~/.gradle -name 'minecraft-merged*26.3*.jar' | grep -v sources | head -1)
-          echo "===== MACE"; javap -cp $J -p -c net.minecraft.world.item.MaceItem
-          echo "===== PLAYER"; javap -cp $J -p -c net.minecraft.world.entity.player.Player | grep -nE "^  [a-z].*\(|getAttackDamageBonus|Mace|smash|invoke.*(hurt|Damage)" | head -150
-          echo "===== ITEMSTACK"; javap -cp $J -p -c net.minecraft.world.item.ItemStack | grep -nE "^  [a-z].*\(|Consumable|onConsume|finishUsing" | grep -iE "finishUsing|onConsume|Consumable" | head
-          echo "===== ITEM"; javap -cp $J -p -c net.minecraft.world.item.Item | sed -n '/finishUsingItem/,/^$/p' | head -40
-          echo "===== POTIONITEM"; javap -cp $J -p -c net.minecraft.world.item.PotionItem | head -80
-          unzip -l $J | grep -iE "Mace|AttackRange|Weapon|KineticWeapon|PiercingWeapon" | awk '{print $4}'
+          for c in net.minecraft.world.level.block.entity.BrewingStandBlockEntity net.minecraft.world.item.crafting.PotionIngredient net.minecraft.world.item.crafting.BrewingRecipe; do echo "===== $c"; javap -cp $J -p -c "$c" | grep -vE "^\s+[0-9]+: (aload|astore|iload|istore|dup|pop|iconst|ifeq|ifne|goto|areturn|ireturn|return|checkcast|new )"; done
