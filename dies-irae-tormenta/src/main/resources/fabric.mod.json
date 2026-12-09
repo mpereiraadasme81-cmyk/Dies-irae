@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-tormenta",
+  "version": "${version}",
+  "name": "Dies Irae - Tormenta",
+  "description": "Tormenta que hace de borde del mapa: daño, radiación y engendros dentro. Se cierra por oleadas, sola o con el mod de episodios. Solo servidor.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.diesirae.tormenta.DiesIraeTormenta"]
+  },
+  "mixins": ["dies-irae-tormenta.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "dies-irae-episodios": "*"
+  }
+}
