@@ -23,8 +23,8 @@ public class ArmasConfig {
         public boolean activado = true;
         /** Bloques que alcanzan las cadenas. */
         public double alcance = 30.0;
-        /** Bloques por tick que avanza la cadena al lanzarla (solo visual: cuanto tarda en engancharse). */
-        public double velocidadCadena = 6.0;
+        /** Bloques por tick que vuela la cadena al lanzarla (20 ticks = 1 s). */
+        public double velocidadCadena = 2.5;
         /** Bloques por tick a los que te arrastran las cadenas (1.0 = 20 bloques/s). */
         public double fuerzaTiron = 1.6;
         /** Empujon extra hacia arriba al engancharte, para despegar del suelo. */
@@ -33,9 +33,9 @@ public class ArmasConfig {
         public int ticksMaximos = 30;
         /** Se sueltan al llegar a esta distancia del punto de enganche. */
         public double distanciaSoltar = 2.0;
-        /** Segundos de espera entre lanzamientos (se ve en la barra como cualquier cooldown vanilla). */
+        /** Segundos de espera tras soltar las cadenas (se ve en la barra como cualquier cooldown vanilla). */
         public double segundosCooldown = 2.0;
-        /** Durabilidad que gasta cada lanzamiento que engancha. 0 = no gasta. */
+        /** Durabilidad que gasta cada vez que las cadenas se clavan. 0 = no gasta. */
         public int durabilidadPorUso = 1;
         /** Mientras tiran las cadenas no acumulas caida (no te matas si te enganchas cayendo). */
         public boolean anularCaidaAlTirar = true;

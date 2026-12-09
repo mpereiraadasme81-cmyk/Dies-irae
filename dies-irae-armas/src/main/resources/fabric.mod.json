@@ -3,12 +3,19 @@
   "id": "dies-irae-armas",
   "version": "${version}",
   "name": "Dies Irae - Armas",
-  "description": "Armas custom para el survival hardcore PvP Dies Irae. No necesita mod en el cliente.",
-  "authors": ["Martín"],
+  "description": "Armas custom para el survival hardcore PvP Dies Irae. Hay que instalarlo en el servidor y en el cliente.",
+  "authors": [
+    "Martín"
+  ],
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
-    "main": ["net.diesirae.armas.DiesIraeArmas"]
+    "main": [
+      "net.diesirae.armas.DiesIraeArmas"
+    ],
+    "client": [
+      "net.diesirae.armas.cliente.DiesIraeArmasCliente"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",

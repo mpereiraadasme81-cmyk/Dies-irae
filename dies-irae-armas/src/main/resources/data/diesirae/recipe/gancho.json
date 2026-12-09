@@ -1,41 +1,18 @@
 {
-  "type": "minecraft:smithing_transform",
-  "template": "minecraft:tripwire_hook",
-  "base": "minecraft:mace",
-  "addition": "minecraft:iron_chain",
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " T ",
+    "CNC",
+    " C "
+  ],
+  "key": {
+    "T": "minecraft:tripwire_hook",
+    "N": "minecraft:heavy_core",
+    "C": "minecraft:iron_chain"
+  },
   "result": {
-    "id": "minecraft:mace",
-    "components": {
-      "minecraft:custom_name": {
-        "text": "Gancho",
-        "italic": false,
-        "color": "dark_aqua"
-      },
-      "minecraft:lore": [
-        {
-          "text": "Golpea cayendo como un mazo",
-          "italic": false,
-          "color": "gray"
-        },
-        {
-          "text": "Clic derecho: lanza las cadenas y te impulsa",
-          "italic": false,
-          "color": "gray"
-        },
-        {
-          "text": "Agáchate para soltarlas",
-          "italic": false,
-          "color": "dark_gray"
-        }
-      ],
-      "minecraft:item_model": "minecraft:tripwire_hook",
-      "minecraft:use_cooldown": {
-        "seconds": 2.0,
-        "cooldown_group": "diesirae:gancho"
-      },
-      "minecraft:custom_data": {
-        "diesirae_arma": "gancho"
-      }
-    }
+    "id": "diesirae:gancho",
+    "count": 1
   }
 }

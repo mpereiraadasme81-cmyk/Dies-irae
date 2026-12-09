@@ -1,0 +1,7 @@
+{
+  "item.diesirae.gancho": "Grappling Hook",
+  "item.diesirae.gancho.desc1": "Hits harder when falling, like a mace",
+  "item.diesirae.gancho.desc2": "Right click: throw the chains to pull yourself",
+  "item.diesirae.gancho.desc3": "Right click again or sneak to let go",
+  "entity.diesirae.cadena_gancho": "Hook Chain"
+}

@@ -1,9 +1,12 @@
 package net.diesirae.armas;
 
-import net.diesirae.armas.armas.Gancho;
+import net.diesirae.armas.gancho.ArmasRegistro;
 import net.diesirae.armas.config.ArmasConfig;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -24,7 +27,8 @@ public class DiesIraeArmas implements ModInitializer {
     @Override
     public void onInitialize() {
         config = ArmasConfig.load();
-        Gancho.register();
+        ArmasRegistro.register();
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(e -> e.accept(ArmasRegistro.GANCHO));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             LOGGER.info("Dies Irae - Armas activas");
             if (System.getenv("DIESIRAE_AUDIT") != null) auditarYSalir(server);
@@ -39,6 +43,10 @@ public class DiesIraeArmas implements ModInitializer {
                 if (server.getRecipeManager().byKey(clave).isEmpty())
                     throw new IllegalStateException("no se cargo la receta " + receta);
             }
+            if (!BuiltInRegistries.ITEM.containsKey(ArmasRegistro.GANCHO_ID.identifier()))
+                throw new IllegalStateException("no se registro el gancho");
+            if (!BuiltInRegistries.ENTITY_TYPE.containsKey(ArmasRegistro.CADENA_ID.identifier()))
+                throw new IllegalStateException("no se registro la cadena");
             LOGGER.info("DIESIRAE_AUDIT OK (armas)");
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {

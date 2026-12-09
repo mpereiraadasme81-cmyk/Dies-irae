@@ -1,0 +1,61 @@
+package net.diesirae.armas.gancho;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MaceItem;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.Weapon;
+
+import java.util.List;
+
+/** Objetos y entidades propios del mod (necesitan el mod tambien en el cliente). */
+public final class ArmasRegistro {
+    public static final String NS = "diesirae";
+
+    public static final ResourceKey<Item> GANCHO_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "gancho"));
+    public static final ResourceKey<EntityType<?>> CADENA_ID =
+        ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(NS, "cadena_gancho"));
+
+    public static Item GANCHO;
+    public static EntityType<CadenaGancho> CADENA;
+
+    private ArmasRegistro() {}
+
+    public static void register() {
+        // Mismas stats que el mazo vanilla: el bonus por caida lo hereda de MaceItem.
+        Item.Properties props = new Item.Properties()
+            .rarity(Rarity.EPIC)
+            .durability(500)
+            .component(DataComponents.TOOL, MaceItem.createToolProperties())
+            .repairable(Items.IRON_INGOT)
+            .attributes(MaceItem.createAttributes())
+            .enchantable(15)
+            .component(DataComponents.WEAPON, new Weapon(1))
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.gancho.desc1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.gancho.desc2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.gancho.desc3").withStyle(ChatFormatting.DARK_GRAY))))
+            .setId(GANCHO_ID);
+        GANCHO = Registry.register(BuiltInRegistries.ITEM, GANCHO_ID, new GanchoItem(props));
+
+        CADENA = Registry.register(BuiltInRegistries.ENTITY_TYPE, CADENA_ID,
+            EntityType.Builder.<CadenaGancho>of(CadenaGancho::new, MobCategory.MISC)
+                .sized(0.25f, 0.25f)
+                .noSave()
+                .noSummon()
+                .clientTrackingRange(8)
+                .updateInterval(1)
+                .build(CADENA_ID));
+    }
+}
