@@ -31,7 +31,7 @@ Receta (mesa de crafteo):
 
 ## Perla infinita
 
-- Se lanza igual que una perla de ender (mismo tiro, mismo teletransporte y mismo daño al caer), pero no se gasta. Tiene el brillo de encantado.
+- Se lanza igual que una perla de ender (mismo tiro, mismo teletransporte y mismo daño al caer), pero no se gasta. Es dorada y tiene el brillo de encantado.
 - Cooldown de 1 s, como la vanilla.
 - Receta: 8 perlas de ender alrededor de una estrella del Nether. `/give @s diesirae:perla_infinita`.
 

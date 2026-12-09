@@ -26,10 +26,9 @@ jobs:
       - name: Comprobar texturas vanilla usadas
         run: |
           MC=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged.jar" | head -1)
-          for t in textures/block/iron_chain.png textures/item/ender_pearl.png; do
+          for t in textures/block/iron_chain.png; do
             unzip -l "$MC" "assets/minecraft/$t" > /dev/null || { echo "Falta $t en Minecraft"; exit 1; }
           done
-          unzip -p "$MC" assets/minecraft/textures/item/ender_pearl.png | base64 -w0 | sed 's/^/PEARL_B64=/'; echo
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-armas
