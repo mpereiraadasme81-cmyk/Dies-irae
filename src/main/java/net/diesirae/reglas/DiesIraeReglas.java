@@ -23,6 +23,10 @@ public class DiesIraeReglas implements ModInitializer {
         return config;
     }
 
+    public static void recargarConfig() {
+        config = ReglasConfig.load();
+    }
+
     @Override
     public void onInitialize() {
         config = ReglasConfig.load();
@@ -35,6 +39,8 @@ public class DiesIraeReglas implements ModInitializer {
         ClanComandos.register();
         PvpGlow.register();
         CabezaAlMorir.register();
+        net.diesirae.reglas.afk.Afk.register();
+        net.diesirae.reglas.afk.AfkComandos.register();
         compartir();
     }
 
@@ -63,7 +69,17 @@ public class DiesIraeReglas implements ModInitializer {
             if (!(share.get("dies-irae:en_combate") instanceof java.util.function.Predicate<?>)
                 || !(share.get("dies-irae:son_aliados") instanceof java.util.function.BiPredicate<?, ?>))
                 throw new IllegalStateException("ObjectShare en_combate / son_aliados");
-            LOGGER.info("DIESIRAE_AUDIT OK (shared flags id {})", id);
+            var nivel = server.overworld();
+            if (!net.diesirae.reglas.afk.Afk.atraviesa(nivel.damageSources().outOfBorder())) throw new IllegalStateException("AFK: la tormenta deberia atravesar");
+            if (!net.diesirae.reglas.afk.Afk.atraviesa(nivel.damageSources().genericKill())) throw new IllegalStateException("AFK: /kill deberia atravesar");
+            if (net.diesirae.reglas.afk.Afk.atraviesa(nivel.damageSources().generic())) throw new IllegalStateException("AFK: el dano normal no deberia atravesar");
+            if (net.diesirae.reglas.afk.Afk.atraviesa(nivel.damageSources().lava())) throw new IllegalStateException("AFK: la lava no deberia atravesar");
+            if (!(share.get("dies-irae:afk") instanceof java.util.function.Predicate<?>)) throw new IllegalStateException("ObjectShare dies-irae:afk");
+            if (net.diesirae.reglas.afk.Afk.sonAliados(java.util.UUID.randomUUID(), java.util.UUID.randomUUID()))
+                throw new IllegalStateException("AFK: dos jugadores sin clan no deberian ser aliados");
+            if (server.getCommands().getDispatcher().getRoot().getChild("afk") == null)
+                throw new IllegalStateException("no se registro /afk");
+            LOGGER.info("DIESIRAE_AUDIT OK (shared flags id {}, afk)", id);
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {
             LOGGER.error("DIESIRAE_AUDIT FALLO", t);

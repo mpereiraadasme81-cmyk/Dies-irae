@@ -1,6 +1,7 @@
-package net.diesirae.afk;
+package net.diesirae.reglas.afk;
 
-import net.diesirae.afk.config.AfkConfig;
+import net.diesirae.reglas.DiesIraeReglas;
+import net.diesirae.reglas.config.ReglasConfig;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -63,8 +64,8 @@ public final class Afk {
 
     private Afk() {}
 
-    static AfkConfig cfg() {
-        return DiesIraeAfk.config();
+    static ReglasConfig.Afk cfg() {
+        return DiesIraeReglas.config().afk;
     }
 
     public static void register() {
@@ -109,12 +110,12 @@ public final class Afk {
             (Predicate<Entity>) e -> e instanceof ServerPlayer p && estaAfk(p));
     }
 
-    static void recargarDanos() {
+    public static void recargarDanos() {
         List<ResourceKey<DamageType>> lista = new ArrayList<>();
         for (String s : cfg().danosQueAtraviesan) {
             Identifier id = s == null ? null : Identifier.tryParse(s);
             if (id == null) {
-                DiesIraeAfk.LOGGER.error("Tipo de daño no válido en danosQueAtraviesan: {}", s);
+                DiesIraeReglas.LOGGER.error("Tipo de daño no válido en danosQueAtraviesan: {}", s);
                 continue;
             }
             lista.add(ResourceKey.create(Registries.DAMAGE_TYPE, id));
@@ -122,7 +123,7 @@ public final class Afk {
         atraviesan = lista;
     }
 
-    static boolean atraviesa(DamageSource fuente) {
+    public static boolean atraviesa(DamageSource fuente) {
         for (ResourceKey<DamageType> k : atraviesan) if (fuente.is(k)) return true;
         return false;
     }
@@ -141,7 +142,7 @@ public final class Afk {
     // ---------------------------------------------------------------- comando
 
     /** /afk: entra (o sale si ya estaba). Devuelve el mensaje de error, o null si fue bien. */
-    static String alternar(ServerPlayer p) {
+    public static String alternar(ServerPlayer p) {
         if (ESTADOS.containsKey(p.getUUID())) {
             if (preparando(p)) cancelarPreparacion(p, null);
             else salir(p, "Has salido del modo AFK.");
@@ -314,7 +315,7 @@ public final class Afk {
 
     /** Mismo jugador o mismo clan. Sin el mod de reglas, nadie es aliado. */
     @SuppressWarnings("unchecked")
-    static boolean sonAliados(UUID a, UUID b) {
+    public static boolean sonAliados(UUID a, UUID b) {
         if (a.equals(b)) return true;
         Object o = FabricLoader.getInstance().getObjectShare().get("dies-irae:son_aliados");
         if (!(o instanceof BiPredicate<?, ?> bp)) return false;
@@ -326,7 +327,7 @@ public final class Afk {
     }
 
     /** El enemigo mas cercano dentro del radio (misma dimension, en supervivencia o aventura), o null. */
-    static ServerPlayer enemigoCerca(ServerPlayer p) {
+    public static ServerPlayer enemigoCerca(ServerPlayer p) {
         double r2 = cfg().radioEnemigos * cfg().radioEnemigos;
         ServerPlayer mejor = null;
         double mejorD = Double.MAX_VALUE;
