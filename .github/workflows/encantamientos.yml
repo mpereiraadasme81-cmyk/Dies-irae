@@ -44,7 +44,8 @@ jobs:
       # Con el mod de armas instalado, la auditoria comprueba tambien que los discos aceptan sus encantamientos.
       - uses: actions/checkout@v4
         with:
-          ref: claude/project-thread-142j44
+          # Ultimo commit verde del mod de armas (PR 5); actualizar cuando cambie el disco.
+          ref: c543614df6150993f064ac62c2b0abc6accb8d16
           path: armas-src
       - name: Compilar el mod de armas para la prueba
         working-directory: armas-src/dies-irae-armas
