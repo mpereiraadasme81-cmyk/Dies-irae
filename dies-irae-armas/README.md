@@ -7,6 +7,7 @@ Armas, objetos y pociones custom para el servidor Dies Irae (Minecraft 26.3, Fab
 - Pega como un mazo: daño extra por caída, golpe aplastante y encantamientos de mazo (Densidad, Brecha, Carga de viento) además de Irrompibilidad y Reparación. La poción Antimazo del mod de reglas también le afecta.
 - **Clic derecho**: lanza las cadenas en línea recta (30 bloques). Si tocan un bloque se clavan; si llegan al final se quedan flotando. Esperan 3 s al segundo clic y luego se recogen solas.
 - **Segundo clic derecho**: la cadena se para donde esté (aunque sea en el aire) y te arrastra hacia ella.
+- **Si la cadena toca a un jugador (o mob)**: lo engancha y lo arrastra hacia ti hasta tenerlo delante. Agacharte o otro clic lo suelta.
 - **Agacharse o clic derecho durante el tirón**: las suelta. Al soltarlas el gancho entra en cooldown 2 s.
 - Mientras las cadenas tiran no acumulas caída; al soltarlas sí, así que puedes subir con el gancho y caer encima de alguien para el golpe aplastante.
 - Cada tirón gasta 1 de durabilidad (500 en total, se repara con lingotes de hierro).
@@ -58,7 +59,7 @@ Receta (mesa de crafteo):
 
 Versión propia del arma anunciada por Mojang para la primera drop de 2027 (texturas y código nuestros, imitando el anuncio: anillo plano tipo chakram que vuela horizontal girando).
 - Cobre, hierro, oro, diamante y netherita (4 / 5 / 4 / 6 / 7 de daño; durabilidad 180 / 250 / 60 / 1000 / 1500).
-- **Clic derecho** (cualquier mano): sale de la mano volando recto, atraviesa a todos los enemigos, rebota en los bloques (hasta 3 veces) y vuelve solo a tu mano golpeando otra vez de vuelta. Se lo atrapa al tocarlo.
+- **Clic derecho** (cualquier mano): sale de la mano volando recto, atraviesa a todos los enemigos, rebota en los bloques (hasta 3 veces) y vuelve solo a tu mano golpeando otra vez de vuelta. Se lo atrapa al tocarlo. Con el encantamiento Abanico (mod de encantamientos) salen 2 discos extra a ±15° que no vuelven.
 - Cada golpe gasta 1 de durabilidad. Acepta Filo, Irrompibilidad y Reparación. Si mueres o te desconectas, el disco cae al suelo.
 - Receta: 4 del material en rombo (arriba, abajo, izquierda, derecha). Netherita: mejora en la mesa de herrería desde el de diamante.
 

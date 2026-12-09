@@ -49,6 +49,8 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
     private boolean entregado;
     private int rebotes;
     private int ticksVuelo;
+    /** Disco extra del encantamiento Abanico: no gasta, no se devuelve y desaparece al empezar a volver. */
+    private boolean copia;
     private final Set<Integer> golpeadosIda = new HashSet<>();
     private final Set<Integer> golpeadosVuelta = new HashSet<>();
 
@@ -66,6 +68,14 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
         this.origen = ojos;
         this.snapTo(ojos.x, ojos.y - 0.2, ojos.z, duenio.getYRot(), 0);
         this.setDeltaMovement(duenio.getViewVector(1.0f).scale(cfg().velocidad));
+    }
+
+    /** Disco extra (Abanico): misma salida pero girado {@code grados} en horizontal. */
+    public static DiscoEntity copia(ServerLevel level, Player duenio, ItemStack disco, InteractionHand mano, float grados) {
+        DiscoEntity d = new DiscoEntity(level, duenio, disco.copy(), mano);
+        d.copia = true;
+        d.setDeltaMovement(d.getDeltaMovement().yRot((float) Math.toRadians(grados)));
+        return d;
     }
 
     private static ArmasConfig.Disco cfg() {
@@ -103,6 +113,7 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
         }
         ticksVuelo++;
         if (!volviendo && (ticksVuelo > cfg().ticksIda || this.position().distanceTo(origen) > cfg().alcance)) volver();
+        if (this.isRemoved()) return;
 
         Vec3 pos = this.position();
         Vec3 vel;
@@ -130,6 +141,7 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
                 this.setDeltaMovement(vel);
                 nivel.playSound(null, p.x, p.y, p.z, SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 0.6f, 1.8f);
                 if (++rebotes > cfg().rebotesMaximos) volver();
+                if (this.isRemoved()) return;
                 golpear(nivel, duenio, pos, p);
                 return;
             }
@@ -143,6 +155,11 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
 
     private void volver() {
         if (volviendo) return;
+        if (copia) {
+            entregado = true;
+            this.discard();
+            return;
+        }
         volviendo = true;
         this.level().playSound(null, getX(), getY(), getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 0.6f, 1.6f);
     }
@@ -161,7 +178,7 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
                 Vec3 empuje = this.getDeltaMovement().normalize().scale(0.3);
                 ((LivingEntity) e).push(empuje.x, 0.1, empuje.z);
                 nivel.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 0.8f, 1.4f);
-                if (!duenio.getAbilities().instabuild) {
+                if (!copia && !duenio.getAbilities().instabuild) {
                     disco.hurtAndBreak(1, nivel, duenio instanceof net.minecraft.server.level.ServerPlayer sp ? sp : null, roto -> {});
                     if (disco.isEmpty()) {
                         nivel.playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8f, 1.0f);
@@ -179,6 +196,10 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
     private void entregar(Player duenio) {
         if (entregado) return;
         entregado = true;
+        if (copia) {
+            if (!this.isRemoved()) this.discard();
+            return;
+        }
         ItemStack disco = getItem().copy();
         if (!disco.isEmpty()) {
             if (duenio.getItemInHand(mano).isEmpty()) duenio.setItemInHand(mano, disco);
@@ -192,6 +213,10 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
     private void soltar() {
         if (entregado) return;
         entregado = true;
+        if (copia) {
+            if (!this.isRemoved()) this.discard();
+            return;
+        }
         ItemStack disco = getItem().copy();
         if (!disco.isEmpty()) this.level().addFreshEntity(new ItemEntity(this.level(), getX(), getY(), getZ(), disco));
         if (!this.isRemoved()) this.discard();

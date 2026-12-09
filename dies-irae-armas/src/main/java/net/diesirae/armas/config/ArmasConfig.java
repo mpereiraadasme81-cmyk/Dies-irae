@@ -93,6 +93,14 @@ public class ArmasConfig {
         public int ticksMaximos = 30;
         /** Ticks que la cadena espera clavada o flotando al segundo clic antes de recogerse sola (20 = 1 s). */
         public int ticksEsperaMaxima = 60;
+        /** Si la cadena toca a un jugador lo engancha y lo arrastra hacia ti. */
+        public boolean engancharJugadores = true;
+        /** Tambien engancha mobs (solo si engancharJugadores esta activo). */
+        public boolean engancharMobs = true;
+        /** Bloques por tick a los que arrastras al enganchado. */
+        public double fuerzaArrastre = 1.3;
+        /** Se suelta al enganchado cuando esta a esta distancia de ti. */
+        public double distanciaSoltarEnganchado = 2.5;
         /** Se sueltan al llegar a esta distancia del punto de enganche. */
         public double distanciaSoltar = 2.0;
         /** Segundos de espera tras soltar las cadenas (se ve en la barra como cualquier cooldown vanilla). */

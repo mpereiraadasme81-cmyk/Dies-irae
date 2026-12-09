@@ -21,6 +21,8 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -49,6 +51,9 @@ public class CadenaGancho extends Projectile {
     private boolean tirando;
     /** Ticks que lleva quieta (clavada o al final de su alcance) esperando el segundo clic. */
     private int ticksEsperando;
+    /** Ser vivo enganchado por la cadena: se le arrastra hacia el duenio. */
+    private LivingEntity enganchado;
+    private int ticksArrastrando;
 
     public CadenaGancho(EntityType<? extends CadenaGancho> type, Level level) {
         super(type, level);
@@ -111,8 +116,10 @@ public class CadenaGancho extends Projectile {
             return;
         }
 
-        if (tirando && duenio.isShiftKeyDown()) {
+        if ((tirando || enganchado != null) && duenio.isShiftKeyDown()) {
             terminar(true);
+        } else if (enganchado != null) {
+            arrastrar(duenio);
         } else if (tirando) {
             tirar(duenio);
         } else if (!clavada()) {
@@ -126,6 +133,26 @@ public class CadenaGancho extends Projectile {
         Vec3 pos = this.position();
         Vec3 siguiente = pos.add(this.getDeltaMovement());
         BlockHitResult golpe = this.level().clip(new ClipContext(pos, siguiente, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        // Si en el camino (antes que el bloque) hay un jugador o un mob, lo engancha.
+        Vec3 hastaBloque = golpe.getType() == HitResult.Type.BLOCK ? golpe.getLocation() : siguiente;
+        if (cfg().engancharJugadores) {
+            LivingEntity objetivo = null;
+            double mejor = Double.MAX_VALUE;
+            for (Entity e : this.level().getEntities(this, new AABB(pos, hastaBloque).inflate(0.4),
+                    x -> x instanceof LivingEntity v && v.isAlive() && x != duenio && !x.isSpectator()
+                        && (cfg().engancharMobs || x instanceof Player))) {
+                java.util.Optional<Vec3> toque = e.getBoundingBox().inflate(0.3).clip(pos, hastaBloque);
+                double d = toque.map(pos::distanceToSqr).orElse(e.getBoundingBox().inflate(0.3).contains(pos) ? 0.0 : Double.MAX_VALUE);
+                if (d < mejor) {
+                    mejor = d;
+                    objetivo = (LivingEntity) e;
+                }
+            }
+            if (objetivo != null) {
+                enganchar(duenio, objetivo);
+                return;
+            }
+        }
         if (golpe.getType() == HitResult.Type.BLOCK) {
             Vec3 punto = golpe.getLocation();
             this.setPos(punto.x, punto.y, punto.z);
@@ -145,12 +172,52 @@ public class CadenaGancho extends Projectile {
         }
     }
 
+    private void enganchar(Player duenio, LivingEntity objetivo) {
+        enganchado = objetivo;
+        this.setDeltaMovement(Vec3.ZERO);
+        this.entityData.set(CLAVADA, true);
+        this.setPos(objetivo.getX(), objetivo.getY(objetivo.getBbHeight() > 1 ? 0.6 : 0.5), objetivo.getZ());
+        ServerLevel nivel = (ServerLevel) this.level();
+        nivel.playSound(null, objetivo.getX(), objetivo.getY(), objetivo.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0f, 0.7f);
+        nivel.sendParticles(ParticleTypes.CRIT, objetivo.getX(), objetivo.getY(0.6), objetivo.getZ(), 10, 0.3, 0.3, 0.3, 0.1);
+        if (objetivo instanceof Player p) {
+            p.sendSystemMessage(net.minecraft.network.chat.Component.literal("⛓ " + duenio.getName().getString() + " te ha enganchado")
+                .withStyle(net.minecraft.ChatFormatting.RED), true);
+        }
+        if (cfg().durabilidadPorUso > 0 && !duenio.getAbilities().instabuild) {
+            duenio.getItemInHand(mano).hurtAndBreak(cfg().durabilidadPorUso, duenio, mano);
+        }
+    }
+
+    /** Arrastra al enganchado hacia el duenio hasta tenerlo delante. */
+    private void arrastrar(Player duenio) {
+        LivingEntity obj = enganchado;
+        if (!obj.isAlive() || obj.isRemoved() || obj.level() != this.level() || obj.isSpectator()
+            || ++ticksArrastrando > cfg().ticksMaximos) {
+            terminar(true);
+            return;
+        }
+        this.setPos(obj.getX(), obj.getY(obj.getBbHeight() > 1 ? 0.6 : 0.5), obj.getZ());
+        Vec3 hacia = duenio.position().subtract(obj.position());
+        double dist = hacia.length();
+        if (dist < cfg().distanciaSoltarEnganchado) {
+            terminar(true);
+            return;
+        }
+        double rapidez = Math.min(cfg().fuerzaArrastre, dist * 0.3 + 0.3);
+        Vec3 vel = hacia.normalize().scale(rapidez).add(0, 0.08, 0);
+        obj.setDeltaMovement(obj.getDeltaMovement().scale(0.2).add(vel.scale(0.8)));
+        obj.needsSync = true;
+        if (obj instanceof ServerPlayer sp) sp.connection.send(new ClientboundSetEntityMotionPacket(sp));
+        obj.resetFallDistance();
+    }
+
     /**
      * Segundo clic derecho: la cadena se queda donde este (clavada, flotando o aun volando)
      * y empieza a arrastrar al duenio hacia ese punto.
      */
     public void empezarTiron(Player duenio) {
-        if (tirando) {
+        if (tirando || enganchado != null) {
             terminar(true);
             return;
         }
