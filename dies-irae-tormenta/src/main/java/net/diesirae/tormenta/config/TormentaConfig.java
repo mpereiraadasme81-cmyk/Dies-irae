@@ -131,7 +131,7 @@ public class TormentaConfig {
     public double centroX = 0;
     public double centroZ = 0;
     /** Radio de la zona segura cuando se activa la tormenta sin otro valor. */
-    public double radioInicial = 3000;
+    public double radioInicial = 10000;
     /** Radio minimo al que puede llegar (para que no se cierre del todo por error). */
     public double radioMinimo = 25;
     /** Dimensiones con tormenta. */
@@ -143,14 +143,14 @@ public class TormentaConfig {
 
     /**
      * Plan por episodio (con el mod dies-irae-episodios). Sin ese mod se ignora y la tormenta se maneja con /tormenta.
-     * Los episodios 1 y 2 no tienen tormenta. El 3 la trae y la cierra poco a poco de 3000 a 1000 de radio;
-     * el 4 sigue de 1000 a 100. Pon en "cierre" lo que dure cada episodio. Se pueden poner varias oleadas
+     * Los episodios 1 y 2 no tienen tormenta. El 3 la trae y la cierra poco a poco de 10000 a 3000 de radio;
+     * el 4 sigue de 3000 a 100. Pon en "cierre" lo que dure cada episodio. Se pueden poner varias oleadas
      * (espera + cierre) para que se cierre a tramos.
      */
     public List<PlanEpisodio> porEpisodio = new ArrayList<>(List.of(
         new PlanEpisodio(1, false, 0, List.of()),
         new PlanEpisodio(2, false, 0, List.of()),
-        new PlanEpisodio(3, true, 3000, List.of(new Oleada("0", 1000, "1d"))),
+        new PlanEpisodio(3, true, 10000, List.of(new Oleada("0", 3000, "1d"))),
         new PlanEpisodio(4, true, 0, List.of(new Oleada("0", 100, "1d")))
     ));
 

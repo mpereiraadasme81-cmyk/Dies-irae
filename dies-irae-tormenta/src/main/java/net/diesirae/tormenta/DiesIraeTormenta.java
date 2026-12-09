@@ -54,10 +54,10 @@ public class DiesIraeTormenta implements ModInitializer {
 
             var nivel = server.overworld();
             Tormenta.aplicarEpisodio(3);
-            if (Tormenta.radio() != 3000) throw new IllegalStateException("plan del episodio 3: " + Tormenta.radio());
-            if (Tormenta.enTormenta(nivel, 100, 100) || !Tormenta.enTormenta(nivel, 5000, 0))
+            if (Tormenta.radio() != 10000) throw new IllegalStateException("plan del episodio 3: " + Tormenta.radio());
+            if (Tormenta.enTormenta(nivel, 100, 100) || !Tormenta.enTormenta(nivel, 15000, 0))
                 throw new IllegalStateException("dentro/fuera de la tormenta");
-            if (Tormenta.enTormenta(server.getLevel(net.minecraft.world.level.Level.NETHER), 5000, 0))
+            if (Tormenta.enTormenta(server.getLevel(net.minecraft.world.level.Level.NETHER), 15000, 0))
                 throw new IllegalStateException("el Nether no deberia tener tormenta");
             Tormenta.aplicarEpisodio(1);
             if (Tormenta.radio() != -1) throw new IllegalStateException("el episodio 1 no tiene tormenta");
