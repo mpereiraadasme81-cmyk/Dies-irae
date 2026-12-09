@@ -46,7 +46,7 @@ public final class Engendros {
         RandomSource r = p.getRandom();
         if (r.nextDouble() >= c.probabilidad) return;
         int cerca = nivel.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(64),
-            m -> m.isAlive() && m.getTags().contains(ETIQUETA)).size();
+            m -> m.isAlive() && m.entityTags().contains(ETIQUETA)).size();
         if (cerca >= c.maximoPorJugador) return;
 
         String tipo = c.tipos.get(r.nextInt(c.tipos.size()));
@@ -136,7 +136,7 @@ public final class Engendros {
     static void limpiar(ServerLevel nivel) {
         List<Entity> quitar = new ArrayList<>();
         for (Entity e : nivel.getAllEntities()) {
-            if (e instanceof Mob m && m.getTags().contains(ETIQUETA) && nivel.getNearestPlayer(m, 64) == null) quitar.add(m);
+            if (e instanceof Mob m && m.entityTags().contains(ETIQUETA) && nivel.getNearestPlayer(m, 64) == null) quitar.add(m);
         }
         for (Entity e : quitar) e.discard();
     }

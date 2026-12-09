@@ -67,7 +67,7 @@ public class DiesIraeTormenta implements ModInitializer {
             double vida = m.getAttributeValue(Attributes.MAX_HEALTH);
             if (Math.abs(vida - 60) > 0.01 || m.getHealth() < 59.9)
                 throw new IllegalStateException("vida del engendro: " + vida);
-            if (!m.getTags().contains(Engendros.ETIQUETA)) throw new IllegalStateException("etiqueta");
+            if (!m.entityTags().contains(Engendros.ETIQUETA)) throw new IllegalStateException("etiqueta");
             if (m.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()) throw new IllegalStateException("casco");
             Object o = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:tormenta_radio");
             if (!(o instanceof java.util.function.DoubleSupplier)) throw new IllegalStateException("ObjectShare");
