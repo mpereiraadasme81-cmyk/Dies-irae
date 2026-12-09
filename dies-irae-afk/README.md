@@ -6,7 +6,7 @@ Mod de Fabric solo para el servidor (Minecraft 26.3). Añade `/afk`: te vuelves 
 - `/afk` → tienes que quedarte **5 s quieto** (sin moverte, sin recibir daño). Después eres inmortal.
 - **No se puede usar** si estás en combate (marca de 15 s del mod de reglas), si hay un **enemigo a 50 bloques o menos** (jugador de otro clan o sin clan, en la misma dimensión, en supervivencia/aventura), dentro de la tormenta, en el aire, montado, planeando o en lava. Si pasa algo de eso durante los 5 s, se cancela.
 - **Mientras estás AFK**: no recibes daño de jugadores, mobs, caídas, fuego, hambre ni efectos; nadie te puede empujar ni tirar (vuelves a tu sitio). La tormenta, el vacío y `/kill` sí te afectan.
-- **Sales del AFK** al pulsar cualquier tecla de movimiento (andar, saltar, agacharte, correr), al pegar, usar un objeto, abrir un cofre o romper/poner bloques (esa acción no se hace), o con `/afk` otra vez. Al salir hay **30 s** de espera para volver a usarlo.
+- **Sales del AFK** al pulsar cualquier tecla de movimiento (andar o saltar; correr y agacharte no cuentan, porque con "alternar" en las opciones el cliente las manda siempre), al pegar, usar un objeto, abrir un cofre o romper/poner bloques (esa acción no se hace), o con `/afk` otra vez. Al salir hay **30 s** de espera para volver a usarlo.
 - Se avisa en el chat cuando alguien entra o sale del AFK. Al desconectarte se pierde.
 
 ## Config (`config/dies-irae-afk.json`, `/afk recargar`)

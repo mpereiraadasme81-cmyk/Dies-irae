@@ -282,10 +282,13 @@ public final class Afk {
         ESPERA.values().removeIf(t -> t <= ahora);
     }
 
-    /** Teclas de movimiento, salto, agacharse o correr (lo que manda el cliente). */
+    /**
+     * Teclas de movimiento o salto (lo que manda el cliente). Correr y agacharse no cuentan: con "correr/agacharse
+     * por alternancia" activado en las opciones el cliente las manda siempre pulsadas aunque estes quieto.
+     */
     private static boolean pulsaTeclas(ServerPlayer p) {
         Input in = p.getLastClientInput();
-        return in.forward() || in.backward() || in.left() || in.right() || in.jump() || in.shift() || in.sprint();
+        return in.forward() || in.backward() || in.left() || in.right() || in.jump();
     }
 
     // ---------------------------------------------------------------- otros mods (ObjectShare)
