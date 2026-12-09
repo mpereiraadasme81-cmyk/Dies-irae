@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-encantamientos",
+  "version": "${version}",
+  "name": "Dies Irae - Encantamientos",
+  "description": "Encantamientos custom orientados a PvP para el survival hardcore Dies Irae. Hay que instalarlo en el servidor y en el cliente.",
+  "authors": [
+    "Martín"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.diesirae.encantamientos.DiesIraeEncantamientos"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
