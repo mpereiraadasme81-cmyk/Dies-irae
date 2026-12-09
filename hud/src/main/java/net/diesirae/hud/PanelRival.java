@@ -67,13 +67,10 @@ public final class PanelRival {
         g.text(font, armadura, cx, cy, 0xFF7FD4FF, true);
         cy += 10;
 
-        // Equipo: casco, peto, pantalones, botas, mano, otra mano (con barra de durabilidad)
+        // Equipo: casco, peto, pantalones, botas, mano, otra mano (sin durabilidad)
         int ix = cx;
         for (ItemStack item : s.equipo()) {
-            if (!item.isEmpty()) {
-                g.item(item, ix, cy);
-                g.itemDecorations(font, item, ix, cy);
-            }
+            if (!item.isEmpty()) g.item(item, ix, cy);
             ix += 18;
             if (ix == cx + 18 * 4) ix += 6; // separar la armadura de las manos
         }

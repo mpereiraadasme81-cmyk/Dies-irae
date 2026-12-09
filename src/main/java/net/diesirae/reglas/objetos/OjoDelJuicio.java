@@ -137,7 +137,12 @@ public final class OjoDelJuicio {
 
     private static StatsRivalPayload stats(ServerPlayer jugador, ServerPlayer objetivo) {
         List<ItemStack> equipo = new ArrayList<>(HUECOS.length);
-        for (EquipmentSlot hueco : HUECOS) equipo.add(objetivo.getItemBySlot(hueco).copy());
+        for (EquipmentSlot hueco : HUECOS) {
+            // Sin durabilidad: no se manda el desgaste del rival.
+            ItemStack copia = objetivo.getItemBySlot(hueco).copy();
+            copia.remove(DataComponents.DAMAGE);
+            equipo.add(copia);
+        }
         List<StatsRivalPayload.Efecto> efectos = new ArrayList<>();
         if (cfg().mostrarEfectos) {
             for (MobEffectInstance e : objetivo.getActiveEffects()) {

@@ -17,7 +17,7 @@ Mod de Fabric para el servidor (solo servidor) con las reglas del survival hardc
   - Para añadir otra: receta en `src/main/resources/data/diesirae/recipe/` con su id en `custom_data.diesirae_pocion`, y su efecto en `pociones/`.
 
 - **Ojo del Juicio**: catalejo especial que se craftea con **catalejo en el centro, ojo de ender arriba y 3 diamantes** (izquierda, derecha y abajo). Mientras lo lleves en cualquier hueco del inventario ves las stats del jugador al que miras (32 bloques, no atraviesa paredes ni muestra invisibles). Si no miras a nadie, sigue mostrando a tu último rival PvP 10 s. Sección `ojoDelJuicio` de la config.
-  - **Con el mod de cliente `dies-irae-hud`**: panel arriba a la izquierda con nombre (rojo enemigo, verde de tu clan), distancia, barra de vida y absorción, armadura y dureza, su equipo con la durabilidad, y sus efectos con nivel y tiempo restante.
+  - **Con el mod de cliente `dies-irae-hud`**: panel arriba a la izquierda con nombre (rojo enemigo, verde de tu clan), distancia, barra de vida y absorción, armadura y dureza, su equipo (sin durabilidad), y sus efectos con nivel y tiempo restante.
   - **Sin el mod**: una barra de jefe que solo ves tú, con vida, armadura, tótem y efectos.
 
 ## Mod de cliente (dies-irae-hud)
