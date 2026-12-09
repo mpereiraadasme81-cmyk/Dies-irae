@@ -28,6 +28,12 @@ public final class CombatLog {
     /** UUID del jugador -> tick del servidor en que deja de estar en combate. */
     private static final Map<UUID, Long> EN_COMBATE = new HashMap<>();
     private static boolean servidorParando = false;
+    /** true mientras se mata a alguien por combat log (para que esa muerte cuente como PvP). */
+    private static boolean castigandoCombatLog = false;
+
+    public static boolean muertePorCombatLog() {
+        return castigandoCombatLog;
+    }
     private static MinecraftServer servidor;
 
     private CombatLog() {}
@@ -109,7 +115,12 @@ public final class CombatLog {
         DiesIraeReglas.LOGGER.info("{} se desconecto en combate", player.getName().getString());
 
         // genericKill ignora invulnerabilidad y totems: muere seguro y suelta el inventario.
-        player.kill((ServerLevel) player.level());
+        castigandoCombatLog = true;
+        try {
+            player.kill((ServerLevel) player.level());
+        } finally {
+            castigandoCombatLog = false;
+        }
 
         if (cfg().anunciar) {
             server.getPlayerList().broadcastSystemMessage(
