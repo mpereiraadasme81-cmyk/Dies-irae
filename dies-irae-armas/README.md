@@ -62,6 +62,7 @@ Receta (mesa de crafteo):
 Versión propia del arma anunciada por Mojang para la primera drop de 2027 (texturas y código nuestros, imitando el anuncio: anillo plano tipo chakram que vuela horizontal girando).
 - Cobre, hierro, oro, diamante y netherita (4 / 5 / 4 / 6 / 7 de daño; durabilidad 180 / 250 / 60 / 1000 / 1500).
 - **Clic derecho** (cualquier mano): sale de la mano volando recto, atraviesa a todos los enemigos, rebota en los bloques (hasta 3 veces) y vuelve solo a tu mano golpeando otra vez de vuelta. Se lo atrapa al tocarlo. Con el encantamiento Abanico (mod de encantamientos) salen 2 discos extra a ±15° que no vuelven.
+- **Encantamiento Rebote** (I-III, del mod de encantamientos): cuando el disco le pega a alguien rebota en él, se separa un poco y vuelve a pegarle, 1 golpe extra por nivel (Rebote III = 4 golpes al mismo objetivo). Cada golpe extra ignora la invulnerabilidad tras el golpe anterior y gasta 1 de durabilidad. Luego el disco sigue su camino.
 - Cada golpe gasta 1 de durabilidad. Acepta Filo, Irrompibilidad y Reparación. Si mueres o te desconectas, el disco cae al suelo.
 - Receta: 4 del material en rombo (arriba, abajo, izquierda, derecha). Netherita: mejora en la mesa de herrería desde el de diamante.
 

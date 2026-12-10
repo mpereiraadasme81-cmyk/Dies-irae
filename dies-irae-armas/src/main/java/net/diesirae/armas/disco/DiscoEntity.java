@@ -53,6 +53,16 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
     private boolean copia;
     private final Set<Integer> golpeadosIda = new HashSet<>();
     private final Set<Integer> golpeadosVuelta = new HashSet<>();
+    /** Encantamiento Rebote: el disco rebota en el objetivo y vuelve a pegarle una vez extra por nivel. */
+    private static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> REBOTE =
+        net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT,
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", "rebote"));
+    /** Ticks que el disco se aleja del objetivo tras cada golpe antes de volver a por el. */
+    private static final int TICKS_ALEJARSE = 3;
+    private LivingEntity objetivoRebote;
+    private int rebotesRestantes;
+    private int ticksRebote;
+    private Vec3 velGuardada = Vec3.ZERO;
 
     public DiscoEntity(EntityType<? extends DiscoEntity> type, Level level) {
         super(type, level);
@@ -109,6 +119,10 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
         Player duenio = duenio();
         if (duenio == null || !duenio.isAlive() || duenio.level() != nivel) {
             soltar();
+            return;
+        }
+        if (objetivoRebote != null) {
+            rebotar(nivel, duenio);
             return;
         }
         ticksVuelo++;
@@ -172,24 +186,83 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
         Set<Integer> golpeados = volviendo ? golpeadosVuelta : golpeadosIda;
         for (Entity e : nivel.getEntities(this, zona, x -> x instanceof LivingEntity v && v.isAlive() && x != duenio && !x.isSpectator())) {
             if (!golpeados.add(e.getId())) continue;
-            DamageSource fuente = nivel.damageSources().thrown(this, duenio);
-            float dano = EnchantmentHelper.modifyDamage(nivel, disco, e, fuente, tipo.dano);
-            if (e.hurtServer(nivel, fuente, dano)) {
-                Vec3 empuje = this.getDeltaMovement().normalize().scale(0.3);
-                ((LivingEntity) e).push(empuje.x, 0.1, empuje.z);
-                nivel.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 0.8f, 1.4f);
-                if (!copia && !duenio.getAbilities().instabuild) {
-                    disco.hurtAndBreak(1, nivel, duenio instanceof net.minecraft.server.level.ServerPlayer sp ? sp : null, roto -> {});
-                    if (disco.isEmpty()) {
-                        nivel.playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8f, 1.0f);
-                        entregado = true;
-                        this.discard();
-                        return;
-                    }
-                    this.entityData.set(ITEM, disco.copy());
+            Vec3 velActual = volviendo ? hasta.subtract(desde) : this.getDeltaMovement();
+            if (danar(nivel, duenio, (LivingEntity) e, velActual)) {
+                if (this.isRemoved()) return;
+                int nivelRebote = nivel.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(REBOTE)
+                    .map(h -> EnchantmentHelper.getItemEnchantmentLevel(h, getItem())).orElse(0);
+                if (nivelRebote > 0) {
+                    // Rebote: se separa del objetivo y vuelve a por el una vez por nivel; luego sigue su camino.
+                    objetivoRebote = (LivingEntity) e;
+                    rebotesRestantes = nivelRebote;
+                    ticksRebote = 0;
+                    velGuardada = velActual;
+                    return;
                 }
             }
+            if (this.isRemoved()) return;
         }
+    }
+
+    /** Aplica el dano del disco. true si le hizo dano. Si el disco se rompe, la entidad se quita. */
+    private boolean danar(ServerLevel nivel, Player duenio, LivingEntity e, Vec3 direccion) {
+        ItemStack disco = getItem();
+        if (!(disco.getItem() instanceof DiscoItem tipo)) return false;
+        DamageSource fuente = nivel.damageSources().thrown(this, duenio);
+        float dano = EnchantmentHelper.modifyDamage(nivel, disco, e, fuente, tipo.dano);
+        if (!e.hurtServer(nivel, fuente, dano)) return false;
+        Vec3 empuje = direccion.lengthSqr() > 1.0E-6 ? direccion.normalize().scale(0.3) : Vec3.ZERO;
+        e.push(empuje.x, 0.1, empuje.z);
+        nivel.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 0.8f, 1.4f);
+        if (!copia && !duenio.getAbilities().instabuild) {
+            disco.hurtAndBreak(1, nivel, duenio instanceof net.minecraft.server.level.ServerPlayer sp ? sp : null, roto -> {});
+            if (disco.isEmpty()) {
+                nivel.playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8f, 1.0f);
+                entregado = true;
+                this.discard();
+                return true;
+            }
+            this.entityData.set(ITEM, disco.copy());
+        }
+        return true;
+    }
+
+    /** Encantamiento Rebote: se aleja unos ticks del objetivo, vuelve a por el y le pega otra vez. */
+    private void rebotar(ServerLevel nivel, Player duenio) {
+        LivingEntity obj = objetivoRebote;
+        if (!obj.isAlive() || obj.isRemoved() || obj.level() != nivel || ++ticksRebote > 30) {
+            terminarRebote();
+            return;
+        }
+        Vec3 pos = this.position();
+        Vec3 centro = obj.position().add(0, obj.getBbHeight() * 0.5, 0);
+        Vec3 vel;
+        if (ticksRebote <= TICKS_ALEJARSE) {
+            Vec3 fuera = pos.subtract(centro);
+            if (fuera.lengthSqr() < 1.0E-4) fuera = velGuardada.scale(-1);
+            vel = fuera.normalize().scale(0.45).add(0, 0.05, 0);
+        } else {
+            Vec3 hacia = centro.subtract(pos);
+            if (hacia.length() < 0.9) {
+                obj.invulnerableTime = 0; // si no, el golpe extra se lo comeria la invulnerabilidad tras el anterior
+                if (danar(nivel, duenio, obj, hacia) && this.isRemoved()) return;
+                ((ServerLevel) nivel).sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
+                    centro.x, centro.y, centro.z, 6, 0.2, 0.2, 0.2, 0.1);
+                if (--rebotesRestantes > 0) ticksRebote = 0;
+                else terminarRebote();
+                return;
+            }
+            vel = hacia.normalize().scale(Math.min(cfg().velocidad, hacia.length()));
+        }
+        this.setDeltaMovement(vel);
+        Vec3 sig = pos.add(vel);
+        this.setPos(sig.x, sig.y, sig.z);
+    }
+
+    private void terminarRebote() {
+        objetivoRebote = null;
+        // Sigue su camino como iba (a la vuelta el tick ya lo redirige al duenio).
+        this.setDeltaMovement(velGuardada.lengthSqr() > 1.0E-6 ? velGuardada.normalize().scale(cfg().velocidad) : Vec3.ZERO);
     }
 
     /** El duenio atrapa el disco: a la misma mano si esta libre, si no al inventario, si no al suelo. */
