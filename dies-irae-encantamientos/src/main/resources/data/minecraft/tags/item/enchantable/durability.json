@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#diesirae:enchantable/disco"
+    "#diesirae:enchantable/disco",
+    "#diesirae:enchantable/gancho"
   ]
 }

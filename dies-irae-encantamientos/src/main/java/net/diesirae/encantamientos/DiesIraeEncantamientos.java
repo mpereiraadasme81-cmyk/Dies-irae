@@ -63,6 +63,18 @@ public class DiesIraeEncantamientos implements ModInitializer {
                         throw new IllegalStateException("el disco no acepta " + c.identifier());
                 LOGGER.info("Discos encantables OK");
             } else LOGGER.info("Mod de armas no instalado: no compruebo los discos");
+            var gancho = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", "gancho"));
+            if (gancho.isPresent()) {
+                var stack = new net.minecraft.world.item.ItemStack(gancho.get());
+                for (var c : java.util.List.of(Encantamientos.ALCANCE, Encantamientos.RETRACCION, Encantamientos.DOBLE_CADENA,
+                        net.minecraft.world.item.enchantment.Enchantments.DENSITY, net.minecraft.world.item.enchantment.Enchantments.BREACH,
+                        net.minecraft.world.item.enchantment.Enchantments.WIND_BURST,
+                        net.minecraft.world.item.enchantment.Enchantments.UNBREAKING, net.minecraft.world.item.enchantment.Enchantments.MENDING))
+                    if (!registro.getOrThrow(c).value().canEnchant(stack))
+                        throw new IllegalStateException("el gancho no acepta " + c.identifier());
+                LOGGER.info("Gancho encantable OK");
+            }
             boolean mixin = java.util.Arrays.stream(net.minecraft.world.entity.LivingEntity.class.getDeclaredMethods())
                 .anyMatch(m -> m.getName().contains("desangrado"));
             if (!mixin) throw new IllegalStateException("el mixin de curacion no se aplico");

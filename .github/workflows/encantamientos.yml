@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Ultimo commit verde del mod de armas (PR 5); actualizar cuando cambie el disco.
-          ref: a35430776fcceee09472565f4df12913a5f06e63
+          ref: dfbcaebd67a8a158c0f106927b16b68b0894cd6d
           path: armas-src
       - name: Compilar el mod de armas para la prueba
         working-directory: armas-src/dies-irae-armas
@@ -63,3 +63,4 @@ jobs:
           timeout 900 gradle runServer --args="nogui" 2>&1 | tee server.log || true
           grep -q "DIESIRAE_AUDIT OK (encantamientos)" server.log
           grep -q "Discos encantables OK" server.log
+          grep -q "Gancho encantable OK" server.log
