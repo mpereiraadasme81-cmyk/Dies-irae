@@ -56,11 +56,13 @@ public class DiesIraeEncantamientos implements ModInitializer {
                 net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", "disco_hierro"));
             if (disco.isPresent()) {
                 var stack = new net.minecraft.world.item.ItemStack(disco.get());
-                for (var c : java.util.List.of(Encantamientos.ESCARCHA, Encantamientos.IMAN, Encantamientos.ABANICO,
+                for (var c : java.util.List.of(Encantamientos.ESCARCHA, Encantamientos.IMAN, Encantamientos.ABANICO, Encantamientos.REBOTE,
                         net.minecraft.world.item.enchantment.Enchantments.SHARPNESS, net.minecraft.world.item.enchantment.Enchantments.FIRE_ASPECT,
                         net.minecraft.world.item.enchantment.Enchantments.UNBREAKING, net.minecraft.world.item.enchantment.Enchantments.MENDING))
                     if (!registro.getOrThrow(c).value().canEnchant(stack))
                         throw new IllegalStateException("el disco no acepta " + c.identifier());
+                if (registro.getOrThrow(Encantamientos.REBOTE).value().exclusiveSet().stream().noneMatch(h -> h.is(Encantamientos.ABANICO)))
+                    throw new IllegalStateException("Rebote deberia ser incompatible con Abanico");
                 LOGGER.info("Discos encantables OK");
             } else LOGGER.info("Mod de armas no instalado: no compruebo los discos");
             var gancho = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(

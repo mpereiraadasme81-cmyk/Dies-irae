@@ -17,5 +17,6 @@
   "slots": [
     "mainhand",
     "offhand"
-  ]
+  ],
+  "exclusive_set": "#diesirae:exclusive_set/disco_multiple"
 }

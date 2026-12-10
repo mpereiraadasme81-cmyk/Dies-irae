@@ -24,13 +24,15 @@ public final class Encantamientos {
     public static final ResourceKey<Enchantment> IMAN = clave("iman");
     /** La logica de Abanico esta en el disco del mod de armas (lee este encantamiento por su id). */
     public static final ResourceKey<Enchantment> ABANICO = clave("abanico");
+    /** Golpes extra del disco sobre cada objetivo: logica en el disco del mod de armas. */
+    public static final ResourceKey<Enchantment> REBOTE = clave("rebote");
 
     /** Encantamientos del gancho: su logica esta en el gancho del mod de armas (los lee por su id). */
     public static final ResourceKey<Enchantment> ALCANCE = clave("alcance");
     public static final ResourceKey<Enchantment> RETRACCION = clave("retraccion");
     public static final ResourceKey<Enchantment> DOBLE_CADENA = clave("doble_cadena");
 
-    public static final List<ResourceKey<Enchantment>> TODOS = List.of(VAMPIRISMO, DESANGRADO, ESCARCHA, IMAN, ABANICO,
+    public static final List<ResourceKey<Enchantment>> TODOS = List.of(VAMPIRISMO, DESANGRADO, ESCARCHA, IMAN, ABANICO, REBOTE,
         ALCANCE, RETRACCION, DOBLE_CADENA);
 
     private Encantamientos() {}

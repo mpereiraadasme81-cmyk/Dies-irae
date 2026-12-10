@@ -14,6 +14,7 @@ Encantamientos custom orientados a PvP. Mod de cliente y servidor (`"environment
 | Escarcha | discos | I-III | lentitud al golpeado, 2 s por nivel |
 | Imán | discos | I-II | tira al golpeado hacia quien lanzó el disco |
 | Abanico | discos | I | lanza 2 discos copia extra (lógica en el mod de armas) |
+| Rebote | discos | I-III | 1 golpe extra por nivel a cada objetivo (lógica en el mod de armas); incompatible con Abanico |
 | Alcance | gancho | I-III | la cadena llega más lejos (lógica en el mod de armas) |
 | Retracción | gancho | I-III | menos espera entre lanzamientos (lógica en el mod de armas) |
 | Doble cadena | gancho | I | segunda cadena mientras vas colgado (lógica en el mod de armas) |
