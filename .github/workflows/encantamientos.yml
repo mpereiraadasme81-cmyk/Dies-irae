@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Ultimo commit verde del mod de armas (PR 5); actualizar cuando cambie el disco.
-          ref: dfbcaebd67a8a158c0f106927b16b68b0894cd6d
+          ref: cf91892bcb08ebcbfa13d23aaf2e3219617c759c
           path: armas-src
       - name: Compilar el mod de armas para la prueba
         working-directory: armas-src/dies-irae-armas
