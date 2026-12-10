@@ -19,6 +19,9 @@ public class EncantamientosConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("dies-irae-encantamientos.json");
 
+    /** false = activos desde el dia 1. true = apagados mientras Episodios desactive los objetos custom (ep. 1 y 2). */
+    public boolean bloquearConEpisodios = false;
+
     public Vampirismo vampirismo = new Vampirismo();
     public Desangrado desangrado = new Desangrado();
     public Escarcha escarcha = new Escarcha();

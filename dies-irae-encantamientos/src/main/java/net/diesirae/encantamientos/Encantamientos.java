@@ -41,8 +41,12 @@ public final class Encantamientos {
         return ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath("diesirae", nombre));
     }
 
-    /** False si el mod de Episodios ha desactivado lo custom (episodios 1 y 2). Sin ese mod, siempre activos. */
+    /**
+     * Los encantamientos custom estan activos desde el dia 1 (Martin, 2026-12-10). Solo si en la config
+     * bloquearConEpisodios = true se apagan mientras el mod de Episodios desactive los objetos custom (episodios 1 y 2).
+     */
     public static boolean activos() {
+        if (!DiesIraeEncantamientos.config().bloquearConEpisodios) return true;
         Object v = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:items_custom_activos");
         return !(v instanceof java.util.function.BooleanSupplier s) || s.getAsBoolean();
     }
