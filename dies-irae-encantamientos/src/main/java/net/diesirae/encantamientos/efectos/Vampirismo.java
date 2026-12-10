@@ -20,7 +20,7 @@ public final class Vampirismo {
             if (cfg.soloContraJugadores && !(victima instanceof Player)) return;
             int nivel = Encantamientos.nivel(atacante, EquipmentSlot.MAINHAND, Encantamientos.VAMPIRISMO);
             if (nivel <= 0) return;
-            atacante.heal((float) (dano * cfg.porcentajePorNivel * nivel));
+            atacante.heal((float) (dano * cfg.porcentajeCuracion));
         });
     }
 }

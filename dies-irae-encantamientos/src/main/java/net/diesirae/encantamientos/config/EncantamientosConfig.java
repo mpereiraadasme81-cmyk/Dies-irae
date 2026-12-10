@@ -54,8 +54,8 @@ public class EncantamientosConfig {
 
     public static class Vampirismo {
         public boolean activado = true;
-        /** Parte del dano hecho que te curas por nivel (0.05 = 5 %; nivel III = 15 %). */
-        public double porcentajePorNivel = 0.05;
+        /** Parte del dano hecho que te curas (0.5 = 50 %). Nivel unico. */
+        public double porcentajeCuracion = 0.5;
         /** true = solo cura al pegar a jugadores. */
         public boolean soloContraJugadores = true;
     }
