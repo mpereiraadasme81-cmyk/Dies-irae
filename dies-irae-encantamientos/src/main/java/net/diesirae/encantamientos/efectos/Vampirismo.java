@@ -35,8 +35,8 @@ public final class Vampirismo {
                 jugador.connection.send(new ClientboundSetActionBarTextPacket(
                     Component.literal("\u2764 +" + corazones).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
                         .append(Component.literal("  Vampirismo").withStyle(ChatFormatting.RED))));
-                if (jugador.level() instanceof ServerLevel nivel)
-                    nivel.sendParticles(jugador, ParticleTypes.HEART, false, false,
+                if (jugador.level() instanceof ServerLevel mundo)
+                    mundo.sendParticles(jugador, ParticleTypes.HEART, false, false,
                         jugador.getX(), jugador.getY() + jugador.getBbHeight() + 0.3, jugador.getZ(), 1, 0.2, 0.1, 0.2, 0);
             }
         });
