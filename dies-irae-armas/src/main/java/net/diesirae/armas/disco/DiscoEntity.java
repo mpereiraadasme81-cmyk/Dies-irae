@@ -244,7 +244,7 @@ public class DiscoEntity extends Projectile implements ItemSupplier {
         } else {
             Vec3 hacia = centro.subtract(pos);
             if (hacia.length() < 0.9) {
-                obj.invulnerableTime = 0; // si no, el golpe extra se lo comeria la invulnerabilidad tras el anterior
+                ((net.diesirae.armas.mixin.EntityInvulnerabilidadAccessor) obj).diesirae$setInvulnerableTime(0); // si no, el golpe extra se lo comeria la invulnerabilidad tras el anterior
                 if (danar(nivel, duenio, obj, hacia) && this.isRemoved()) return;
                 ((ServerLevel) nivel).sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
                     centro.x, centro.y, centro.z, 6, 0.2, 0.2, 0.2, 0.1);
