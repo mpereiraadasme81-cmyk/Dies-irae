@@ -41,8 +41,18 @@ public class GanchoItem extends MaceItem {
         if (level instanceof ServerLevel serverLevel) {
             CadenaGancho activa = CadenaGancho.activa(player);
             if (activa != null) {
-                // Segundo clic: te arrastra hacia la cadena, este donde este. Tercer clic: la suelta.
-                activa.empezarTiron(player);
+                if (activa.esSegundaEnVuelo()) {
+                    // Con dos cadenas fuera, otro clic las suelta todas.
+                    activa.terminar(true);
+                } else if (activa.admiteSegunda(player)) {
+                    // Doble cadena: mientras la primera tira de ti, lanza la segunda; al clavarse, el tiron sigue hacia ella.
+                    serverLevel.addFreshEntity(new CadenaGancho(serverLevel, player, hand, activa));
+                    level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.8f, 1.6f);
+                } else {
+                    // Segundo clic: te arrastra hacia la cadena, este donde este. Tercer clic: la suelta.
+                    activa.empezarTiron(player);
+                }
                 return InteractionResult.SUCCESS;
             }
             if (!DiesIraeArmas.config().gancho.activado || !ArmasRegistro.itemsCustomActivos()) return InteractionResult.FAIL;

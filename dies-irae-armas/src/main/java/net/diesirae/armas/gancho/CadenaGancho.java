@@ -54,14 +54,43 @@ public class CadenaGancho extends Projectile {
     /** Ser vivo enganchado por la cadena: se le arrastra hacia el duenio. */
     private LivingEntity enganchado;
     private int ticksArrastrando;
+    /** Con Doble cadena: la cadena anterior, que sigue tirando de ti mientras esta vuela. Se suelta al clavarse esta. */
+    private CadenaGancho anterior;
+    /** Alcance y cooldown de esta cadena, ya con Alcance y Retraccion aplicados. */
+    private double alcance = 30.0;
+    private double segundosCooldown = 2.0;
 
     public CadenaGancho(EntityType<? extends CadenaGancho> type, Level level) {
         super(type, level);
         this.noPhysics = true;
     }
 
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> ALCANCE = encantamiento("alcance");
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> RETRACCION = encantamiento("retraccion");
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> DOBLE_CADENA = encantamiento("doble_cadena");
+
+    private static net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> encantamiento(String id) {
+        return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT,
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", id));
+    }
+
+    /** Nivel de un encantamiento del mod de encantamientos; 0 si ese mod no esta o el gancho no lo tiene. */
+    public static int nivel(Level level, ItemStack gancho,
+                            net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> clave) {
+        return level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(clave)
+            .map(h -> net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(h, gancho)).orElse(0);
+    }
+
     public CadenaGancho(ServerLevel level, Player duenio, InteractionHand mano) {
+        this(level, duenio, mano, null);
+    }
+
+    public CadenaGancho(ServerLevel level, Player duenio, InteractionHand mano, CadenaGancho anterior) {
         this(ArmasRegistro.CADENA, level);
+        this.anterior = anterior;
+        ItemStack gancho = duenio.getItemInHand(mano);
+        this.alcance = cfg().alcance + 8.0 * nivel(level, gancho, ALCANCE);
+        this.segundosCooldown = Math.max(0, cfg().segundosCooldown * (1.0 - 0.25 * nivel(level, gancho, RETRACCION)));
         this.setOwner(duenio);
         this.mano = mano;
         Vec3 ojos = duenio.getEyePosition();
@@ -69,7 +98,7 @@ public class CadenaGancho extends Projectile {
         this.snapTo(ojos.x, ojos.y - 0.1, ojos.z, duenio.getYRot(), duenio.getXRot());
         this.setDeltaMovement(duenio.getViewVector(1.0f).scale(Math.max(0.5, cfg().velocidadCadena)));
         CadenaGancho vieja = ACTIVAS.put(duenio.getUUID(), this);
-        if (vieja != null && vieja != this) vieja.discard();
+        if (vieja != null && vieja != this && vieja != anterior) vieja.discard();
     }
 
     private static ArmasConfig.Gancho cfg() {
@@ -116,7 +145,11 @@ public class CadenaGancho extends Projectile {
             return;
         }
 
+        if (anterior != null && anterior.isRemoved()) anterior = null;
         if ((tirando || enganchado != null) && duenio.isShiftKeyDown()) {
+            // Agacharse suelta todas las cadenas (tambien la segunda si va volando).
+            CadenaGancho ultima = ACTIVAS.get(duenio.getUUID());
+            if (ultima != null && ultima != this) ultima.terminar(true);
             terminar(true);
         } else if (enganchado != null) {
             arrastrar(duenio);
@@ -149,6 +182,7 @@ public class CadenaGancho extends Projectile {
                 }
             }
             if (objetivo != null) {
+                soltarAnterior();
                 enganchar(duenio, objetivo);
                 return;
             }
@@ -162,14 +196,42 @@ public class CadenaGancho extends Projectile {
             nivel.playSound(null, punto.x, punto.y, punto.z, SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0f, 0.8f);
             nivel.playSound(null, duenio.getX(), duenio.getY(), duenio.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.8f, 0.8f);
             nivel.sendParticles(ParticleTypes.CRIT, punto.x, punto.y, punto.z, 8, 0.15, 0.15, 0.15, 0.1);
+            encadenar(duenio);
             return;
         }
         this.setPos(siguiente.x, siguiente.y, siguiente.z);
-        if (siguiente.distanceTo(origen) > cfg().alcance) {
+        if (siguiente.distanceTo(origen) > alcance) {
             // Al final de su alcance se queda flotando, esperando el segundo clic.
             this.setDeltaMovement(Vec3.ZERO);
             this.entityData.set(CLAVADA, true);
+            encadenar(duenio);
         }
+    }
+
+    /** Doble cadena: al clavarse la segunda se suelta la primera y el tiron sigue hacia esta, sin parar. */
+    private void encadenar(Player duenio) {
+        if (anterior == null) return;
+        soltarAnterior();
+        empezarTiron(duenio);
+    }
+
+    private void soltarAnterior() {
+        if (anterior != null) {
+            CadenaGancho a = anterior;
+            anterior = null;
+            a.terminar(false);
+        }
+    }
+
+    /** true si esta cadena es la segunda y aun va volando (la primera sigue tirando). */
+    public boolean esSegundaEnVuelo() {
+        return anterior != null && !anterior.isRemoved();
+    }
+
+    /** true si se puede lanzar una segunda cadena ahora: la primera esta tirando de ti y el gancho tiene Doble cadena. */
+    public boolean admiteSegunda(Player duenio) {
+        return tirando && enganchado == null && anterior == null
+            && nivel(this.level(), duenio.getItemInHand(mano), DOBLE_CADENA) > 0;
     }
 
     private void enganchar(Player duenio, LivingEntity objetivo) {
@@ -291,13 +353,19 @@ public class CadenaGancho extends Projectile {
         Player duenio = duenio();
         if (duenio != null) {
             ACTIVAS.remove(duenio.getUUID(), this);
+            // Si queda otra cadena del mismo jugador (Doble cadena), el cooldown espera a que se suelten todas.
+            CadenaGancho otra = ACTIVAS.get(duenio.getUUID());
+            if (otra != null && !otra.isRemoved()) cooldown = false;
             if (cooldown) {
                 this.level().playSound(null, duenio.getX(), duenio.getY(), duenio.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.6f, 1.4f);
-                int ticks = (int) Math.round(cfg().segundosCooldown * 20);
+                int ticks = (int) Math.round(segundosCooldown * 20);
                 if (ticks > 0) duenio.getCooldowns().addCooldown(new ItemStack(ArmasRegistro.GANCHO), ticks);
             }
         }
+        CadenaGancho a = anterior;
+        anterior = null;
         this.discard();
+        if (a != null) a.terminar(false);
     }
 
     @Override

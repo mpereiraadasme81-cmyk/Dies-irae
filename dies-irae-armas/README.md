@@ -9,6 +9,7 @@ Armas, objetos y pociones custom para el servidor Dies Irae (Minecraft 26.3, Fab
 - **Segundo clic derecho**: la cadena se para donde esté (aunque sea en el aire) y te arrastra hacia ella.
 - **Si la cadena toca a un jugador (o mob)**: lo engancha y lo arrastra hacia ti hasta tenerlo delante. Agacharte o otro clic lo suelta.
 - **El enganchado puede cortar la cadena** dando un golpe (clic izquierdo, aunque sea al aire) con un arma con filo en la mano principal: espada, hacha, lanza o la propia hoz. Gasta 1 de durabilidad del arma y el dueño del gancho se queda con el cooldown (config `cortarConArmaConFilo`, `durabilidadAlCortar`).
+- **Encantamientos del gancho** (vienen del mod dies-irae-encantamientos; sin ese mod no hacen nada): **Alcance** I-III (+8 bloques de cadena por nivel), **Retracción** I-III (-25 % de cooldown por nivel) y **Doble cadena**: mientras la primera cadena tira de ti, clic derecho lanza una segunda; al clavarse, la primera se suelta y el tirón sigue hacia la nueva sin parar (para encadenar balanceos). Con la segunda en el aire otro clic suelta todo; agacharse también. El cooldown solo empieza cuando no queda ninguna cadena.
 - **Agacharse o clic derecho durante el tirón**: las suelta. Al soltarlas el gancho entra en cooldown 2 s.
 - Mientras las cadenas tiran no acumulas caída; al soltarlas sí, así que puedes subir con el gancho y caer encima de alguien para el golpe aplastante.
 - Cada tirón gasta 1 de durabilidad (500 en total, se repara con lingotes de hierro).
