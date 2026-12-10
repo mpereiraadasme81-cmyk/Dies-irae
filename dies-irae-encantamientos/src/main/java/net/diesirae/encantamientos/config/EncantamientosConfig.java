@@ -56,6 +56,8 @@ public class EncantamientosConfig {
         public boolean activado = true;
         /** Parte del dano hecho que te curas (0.5 = 50 %). Nivel unico. */
         public double porcentajeCuracion = 0.5;
+        /** Muestra encima de la hotbar la vida robada en cada golpe. */
+        public boolean mostrarIndicador = true;
         /** true = solo cura al pegar a jugadores. */
         public boolean soloContraJugadores = true;
     }

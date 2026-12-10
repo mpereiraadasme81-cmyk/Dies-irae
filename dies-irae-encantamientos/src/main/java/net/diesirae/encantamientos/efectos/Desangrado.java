@@ -57,12 +57,29 @@ public final class Desangrado {
             }
             e.setValue(new Sangrado(s.nivel(), s.ticksRestantes() - 1));
             if (!(entidad.level() instanceof ServerLevel nivel)) continue;
-            if (reloj % 5 == 0)
-                nivel.sendParticles(ParticleTypes.DAMAGE_INDICATOR, entidad.getX(), entidad.getY() + entidad.getBbHeight() * 0.6, entidad.getZ(), 1, 0.25, 0.3, 0.25, 0);
+            animar(nivel, entidad);
             if (toca && cfg.danoSangrado > 0)
                 entidad.hurtServer(nivel, nivel.damageSources().magic(), (float) cfg.danoSangrado);
         }
     }
+
+    /** Sangre que gotea del cuerpo mientras dura el Desangrado (la ven todos, tambien el propio sangrante en tercera persona). */
+    private static void animar(ServerLevel nivel, LivingEntity entidad) {
+        double alto = entidad.getBbHeight();
+        if (reloj % 2 == 0)
+            nivel.sendParticles(SANGRE, entidad.getX(), entidad.getY() + alto * 0.55, entidad.getZ(), 3, 0.22, alto * 0.25, 0.22, 0.0);
+        if (reloj % 6 == 0)
+            nivel.sendParticles(ParticleTypes.DRIPPING_LAVA, entidad.getX(), entidad.getY() + alto * 0.5, entidad.getZ(), 2, 0.2, 0.2, 0.2, 0.0);
+        if (reloj % 10 == 0)
+            nivel.sendParticles(ParticleTypes.DAMAGE_INDICATOR, entidad.getX(), entidad.getY() + alto * 0.6, entidad.getZ(), 1, 0.25, 0.3, 0.25, 0.0);
+        if (reloj % 20 == 0 && entidad instanceof net.minecraft.server.level.ServerPlayer jugador)
+            jugador.connection.send(new net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket(
+                net.minecraft.network.chat.Component.literal("Desangrando").withStyle(net.minecraft.ChatFormatting.DARK_RED)));
+    }
+
+    /** Particulas de bloque de redstone: parecen salpicones de sangre. */
+    private static final net.minecraft.core.particles.BlockParticleOption SANGRE = new net.minecraft.core.particles.BlockParticleOption(
+        ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState());
 
     /** Llamado desde el mixin de LivingEntity.heal: devuelve la curacion reducida si la entidad esta sangrando. */
     public static float reducirCuracion(LivingEntity entidad, float cantidad) {
