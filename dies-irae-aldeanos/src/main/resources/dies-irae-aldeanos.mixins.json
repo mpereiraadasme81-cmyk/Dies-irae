@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.diesirae.aldeanos.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AbstractVillagerAccessor",
+    "MerchantMenuAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

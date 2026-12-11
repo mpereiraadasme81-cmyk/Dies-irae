@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-aldeanos",
+  "version": "${version}",
+  "name": "Dies Irae - Aldeanos",
+  "description": "Boton 'Cambiar tradeos' en la pantalla de comercio: regenera los tradeos de un aldeano con el que nadie ha comerciado, sin romper ni volver a poner su bloque de trabajo. Hay que instalarlo en el servidor y en el cliente.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.diesirae.aldeanos.DiesIraeAldeanos"],
+    "client": ["net.diesirae.aldeanos.cliente.DiesIraeAldeanosCliente"]
+  },
+  "mixins": ["dies-irae-aldeanos.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
