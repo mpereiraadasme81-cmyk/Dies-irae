@@ -20,7 +20,7 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.6.0'
+          gradle-version: '9.8.0'
       - name: Build
         run: gradle build --stacktrace
       - name: Comprobar texturas vanilla usadas
@@ -46,7 +46,7 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.6.0'
+          gradle-version: '9.8.0'
       - name: Arrancar servidor y auditar
         env:
           DIESIRAE_AUDIT: '1'

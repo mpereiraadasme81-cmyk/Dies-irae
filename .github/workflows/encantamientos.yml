@@ -20,7 +20,7 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.6.0'
+          gradle-version: '9.8.0'
       - name: Build
         run: gradle build --stacktrace
       - uses: actions/upload-artifact@v4
@@ -40,15 +40,10 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.6.0'
+          gradle-version: '9.8.0'
       # Con el mod de armas instalado, la auditoria comprueba tambien que los discos aceptan sus encantamientos.
-      - uses: actions/checkout@v4
-        with:
-          # Ultimo commit verde del mod de armas (PR 5); actualizar cuando cambie el disco.
-          ref: 0e6754af4bec4569874c3492cefdc0799d49d93e
-          path: armas-src
       - name: Compilar el mod de armas para la prueba
-        working-directory: armas-src/dies-irae-armas
+        working-directory: dies-irae-armas
         run: |
           gradle build --stacktrace
           mkdir -p $GITHUB_WORKSPACE/dies-irae-encantamientos/run/mods
