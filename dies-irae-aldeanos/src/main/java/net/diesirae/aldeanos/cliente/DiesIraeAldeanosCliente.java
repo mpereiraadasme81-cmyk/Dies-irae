@@ -31,8 +31,6 @@ public class DiesIraeAldeanosCliente implements ClientModInitializer {
             // Sin el mod en el servidor el boton no haria nada.
             if (!ClientPlayNetworking.canSend(CambiarTradeosPayload.TYPE)) return;
             MerchantMenu menu = comercio.getMenu();
-            // Los comerciantes errantes no tienen barra de experiencia ni profesion: no se tocan.
-            if (!menu.showProgressBar()) return;
 
             int izquierda = (ancho - ANCHO_GUI) / 2;
             int arriba = (alto - ALTO_GUI) / 2;
@@ -41,8 +39,14 @@ public class DiesIraeAldeanosCliente implements ClientModInitializer {
                 .bounds(izquierda + ANCHO_GUI - ANCHO_BOTON, arriba - 22, ANCHO_BOTON, 20)
                 .tooltip(AYUDA)
                 .build();
+            // La lista de tradeos (y si es aldeano o comerciante errante) llega en un paquete DESPUES de abrir
+            // la pantalla, asi que el boton se crea oculto y se muestra en cuanto se sabe que es un aldeano.
+            boton.visible = menu.showProgressBar();
             Screens.getWidgets(pantalla).add(boton);
-            ScreenEvents.afterTick(pantalla).register(p -> boton.setTooltip(yaComercio(menu) ? FIJOS : AYUDA));
+            ScreenEvents.afterTick(pantalla).register(p -> {
+                boton.visible = menu.showProgressBar();
+                boton.setTooltip(yaComercio(menu) ? FIJOS : AYUDA);
+            });
         });
     }
 
