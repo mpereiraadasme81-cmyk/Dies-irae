@@ -58,7 +58,7 @@ public class GanchoItem extends MaceItem {
             if (!DiesIraeArmas.config().gancho.activado || !ArmasRegistro.itemsCustomActivos()) return InteractionResult.FAIL;
             serverLevel.addFreshEntity(new CadenaGancho(serverLevel, player, hand));
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0f, 0.6f);
+                SonidosCadena.PLACE, SoundSource.PLAYERS, 1.0f, 0.6f);
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.8f, 1.4f);
         }

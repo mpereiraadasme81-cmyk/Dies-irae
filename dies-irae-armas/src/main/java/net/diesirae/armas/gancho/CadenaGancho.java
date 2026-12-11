@@ -193,8 +193,8 @@ public class CadenaGancho extends Projectile {
             this.setDeltaMovement(Vec3.ZERO);
             this.entityData.set(CLAVADA, true);
             ServerLevel nivel = (ServerLevel) this.level();
-            nivel.playSound(null, punto.x, punto.y, punto.z, SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0f, 0.8f);
-            nivel.playSound(null, duenio.getX(), duenio.getY(), duenio.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.8f, 0.8f);
+            nivel.playSound(null, punto.x, punto.y, punto.z, SonidosCadena.HIT, SoundSource.PLAYERS, 1.0f, 0.8f);
+            nivel.playSound(null, duenio.getX(), duenio.getY(), duenio.getZ(), SonidosCadena.HIT, SoundSource.PLAYERS, 0.8f, 0.8f);
             nivel.sendParticles(ParticleTypes.CRIT, punto.x, punto.y, punto.z, 8, 0.15, 0.15, 0.15, 0.1);
             encadenar(duenio);
             return;
@@ -240,7 +240,7 @@ public class CadenaGancho extends Projectile {
         this.entityData.set(CLAVADA, true);
         this.setPos(objetivo.getX(), objetivo.getY(objetivo.getBbHeight() > 1 ? 0.6 : 0.5), objetivo.getZ());
         ServerLevel nivel = (ServerLevel) this.level();
-        nivel.playSound(null, objetivo.getX(), objetivo.getY(), objetivo.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0f, 0.7f);
+        nivel.playSound(null, objetivo.getX(), objetivo.getY(), objetivo.getZ(), SonidosCadena.HIT, SoundSource.PLAYERS, 1.0f, 0.7f);
         nivel.sendParticles(ParticleTypes.CRIT, objetivo.getX(), objetivo.getY(0.6), objetivo.getZ(), 10, 0.3, 0.3, 0.3, 0.1);
         if (objetivo instanceof ServerPlayer p) {
             p.sendSystemMessage(net.minecraft.network.chat.Component.literal("⛓ " + duenio.getName().getString() + " te ha enganchado")
@@ -287,7 +287,7 @@ public class CadenaGancho extends Projectile {
         this.setDeltaMovement(Vec3.ZERO);
         this.entityData.set(CLAVADA, true);
         ServerLevel nivel = (ServerLevel) this.level();
-        nivel.playSound(null, duenio.getX(), duenio.getY(), duenio.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0f, 0.6f);
+        nivel.playSound(null, duenio.getX(), duenio.getY(), duenio.getZ(), SonidosCadena.HIT, SoundSource.PLAYERS, 1.0f, 0.6f);
         if (cfg().durabilidadPorUso > 0 && !duenio.getAbilities().instabuild) {
             duenio.getItemInHand(mano).hurtAndBreak(cfg().durabilidadPorUso, duenio, mano);
         }
@@ -332,7 +332,7 @@ public class CadenaGancho extends Projectile {
         }
         if (cortada == null) return;
         ServerLevel nivel = (ServerLevel) cortada.level();
-        nivel.playSound(null, jugador.getX(), jugador.getY(), jugador.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0f, 0.8f);
+        nivel.playSound(null, jugador.getX(), jugador.getY(), jugador.getZ(), SonidosCadena.BREAK, SoundSource.PLAYERS, 1.0f, 0.8f);
         nivel.playSound(null, jugador.getX(), jugador.getY(), jugador.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8f, 1.2f);
         nivel.sendParticles(ParticleTypes.CRIT, cortada.getX(), cortada.getY(), cortada.getZ(), 12, 0.3, 0.3, 0.3, 0.2);
         if (cfg().durabilidadAlCortar > 0 && !jugador.getAbilities().instabuild) {
@@ -357,7 +357,7 @@ public class CadenaGancho extends Projectile {
             CadenaGancho otra = ACTIVAS.get(duenio.getUUID());
             if (otra != null && !otra.isRemoved()) cooldown = false;
             if (cooldown) {
-                this.level().playSound(null, duenio.getX(), duenio.getY(), duenio.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.6f, 1.4f);
+                this.level().playSound(null, duenio.getX(), duenio.getY(), duenio.getZ(), SonidosCadena.BREAK, SoundSource.PLAYERS, 0.6f, 1.4f);
                 int ticks = (int) Math.round(segundosCooldown * 20);
                 if (ticks > 0) duenio.getCooldowns().addCooldown(new ItemStack(ArmasRegistro.GANCHO), ticks);
             }

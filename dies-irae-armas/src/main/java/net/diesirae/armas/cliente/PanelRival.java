@@ -1,7 +1,6 @@
 package net.diesirae.armas.cliente;
 
 import net.diesirae.armas.ojo.StatsRivalPayload;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -26,7 +25,7 @@ public final class PanelRival {
         recibido = System.currentTimeMillis();
     }
 
-    static void dibujar(GuiGraphicsExtractor g, DeltaTracker delta) {
+    static void dibujar(GuiGraphicsExtractor g) {
         StatsRivalPayload s = stats;
         if (!s.visible() || System.currentTimeMillis() - recibido > CADUCA_MS) return;
         Minecraft mc = Minecraft.getInstance();
