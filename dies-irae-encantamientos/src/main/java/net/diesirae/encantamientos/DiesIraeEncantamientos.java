@@ -1,0 +1,90 @@
+package net.diesirae.encantamientos;
+
+import net.diesirae.encantamientos.config.EncantamientosConfig;
+import net.diesirae.encantamientos.efectos.Desangrado;
+import net.diesirae.encantamientos.efectos.Discos;
+import net.diesirae.encantamientos.efectos.Vampirismo;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.EnchantmentTags;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class DiesIraeEncantamientos implements ModInitializer {
+    public static final String MOD_ID = "dies-irae-encantamientos";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    private static EncantamientosConfig config;
+
+    public static EncantamientosConfig config() {
+        return config;
+    }
+
+    @Override
+    public void onInitialize() {
+        config = EncantamientosConfig.load();
+        Vampirismo.register();
+        Desangrado.register();
+        Discos.register();
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> LOGGER.info("Dies Irae - Encantamientos activos"));
+        // La auditoria va en SERVER_STARTING (registros y tags ya cargados) para correr antes que la de otros
+        // mods Dies Irae instalados en la misma prueba, que cierran el servidor en SERVER_STARTED.
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            if (System.getenv("DIESIRAE_AUDIT") != null) auditarYSalir(server);
+        });
+    }
+
+    /** Solo en CI: comprueba que cada encantamiento cargo del datapack y sale en la mesa, y cierra el servidor. */
+    private static void auditarYSalir(MinecraftServer server) {
+        try {
+            var registro = server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+            for (var clave : Encantamientos.TODOS) {
+                var holder = registro.get(clave)
+                    .orElseThrow(() -> new IllegalStateException("no se cargo el encantamiento " + clave.identifier()));
+                if (!holder.is(EnchantmentTags.IN_ENCHANTING_TABLE))
+                    throw new IllegalStateException(clave.identifier() + " no sale en la mesa de encantamientos");
+                if ((clave == Encantamientos.VAMPIRISMO || clave == Encantamientos.DESANGRADO)
+                    && (!holder.value().exclusiveSet().stream().anyMatch(h -> h.is(Encantamientos.VAMPIRISMO))
+                    || !holder.value().exclusiveSet().stream().anyMatch(h -> h.is(Encantamientos.DESANGRADO))))
+                    throw new IllegalStateException(clave.identifier() + " no es incompatible con el otro encantamiento de sangre");
+                LOGGER.info("Encantamiento {} OK (nivel max {})", clave.identifier(), holder.value().getMaxLevel());
+            }
+            // Si el mod de armas esta instalado, los discos aceptan los encantamientos de disco y Afilado.
+            var disco = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", "disco_hierro"));
+            if (disco.isPresent()) {
+                var stack = new net.minecraft.world.item.ItemStack(disco.get());
+                for (var c : java.util.List.of(Encantamientos.ESCARCHA, Encantamientos.IMAN, Encantamientos.ABANICO, Encantamientos.REBOTE,
+                        net.minecraft.world.item.enchantment.Enchantments.SHARPNESS, net.minecraft.world.item.enchantment.Enchantments.FIRE_ASPECT,
+                        net.minecraft.world.item.enchantment.Enchantments.UNBREAKING, net.minecraft.world.item.enchantment.Enchantments.MENDING))
+                    if (!registro.getOrThrow(c).value().canEnchant(stack))
+                        throw new IllegalStateException("el disco no acepta " + c.identifier());
+                if (registro.getOrThrow(Encantamientos.REBOTE).value().exclusiveSet().stream().noneMatch(h -> h.is(Encantamientos.ABANICO)))
+                    throw new IllegalStateException("Rebote deberia ser incompatible con Abanico");
+                LOGGER.info("Discos encantables OK");
+            } else LOGGER.info("Mod de armas no instalado: no compruebo los discos");
+            var gancho = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", "gancho"));
+            if (gancho.isPresent()) {
+                var stack = new net.minecraft.world.item.ItemStack(gancho.get());
+                for (var c : java.util.List.of(Encantamientos.ALCANCE, Encantamientos.RETRACCION, Encantamientos.DOBLE_CADENA,
+                        net.minecraft.world.item.enchantment.Enchantments.DENSITY, net.minecraft.world.item.enchantment.Enchantments.BREACH,
+                        net.minecraft.world.item.enchantment.Enchantments.WIND_BURST,
+                        net.minecraft.world.item.enchantment.Enchantments.UNBREAKING, net.minecraft.world.item.enchantment.Enchantments.MENDING))
+                    if (!registro.getOrThrow(c).value().canEnchant(stack))
+                        throw new IllegalStateException("el gancho no acepta " + c.identifier());
+                LOGGER.info("Gancho encantable OK");
+            }
+            boolean mixin = java.util.Arrays.stream(net.minecraft.world.entity.LivingEntity.class.getDeclaredMethods())
+                .anyMatch(m -> m.getName().contains("desangrado"));
+            if (!mixin) throw new IllegalStateException("el mixin de curacion no se aplico");
+            LOGGER.info("DIESIRAE_AUDIT OK (encantamientos)");
+            Runtime.getRuntime().halt(0);
+        } catch (Throwable t) {
+            LOGGER.error("DIESIRAE_AUDIT FALLO", t);
+            Runtime.getRuntime().halt(1);
+        }
+    }
+}

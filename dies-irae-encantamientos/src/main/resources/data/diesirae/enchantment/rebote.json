@@ -1,0 +1,22 @@
+{
+  "description": {
+    "translate": "enchantment.diesirae.rebote"
+  },
+  "supported_items": "#diesirae:enchantable/disco",
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand",
+    "offhand"
+  ],
+  "exclusive_set": "#diesirae:exclusive_set/disco_multiple",
+  "weight": 2,
+  "max_level": 3,
+  "min_cost": {
+    "base": 12,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 62,
+    "per_level_above_first": 10
+  }
+}

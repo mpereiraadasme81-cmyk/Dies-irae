@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.diesirae.doble_cadena"
+  },
+  "supported_items": "#diesirae:enchantable/gancho",
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 20,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 70,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand",
+    "offhand"
+  ]
+}

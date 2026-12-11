@@ -1,0 +1,22 @@
+{
+  "description": {
+    "translate": "enchantment.diesirae.vampirismo"
+  },
+  "exclusive_set": "#diesirae:exclusive_set/sangre",
+  "supported_items": "#diesirae:enchantable/cuerpo_a_cuerpo",
+  "primary_items": "#minecraft:enchantable/melee_weapon",
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 20,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 70,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ]
+}
