@@ -1,7 +1,7 @@
 package net.diesirae.reglas.clanes;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.diesirae.reglas.DiesIraeReglas;
@@ -38,20 +38,20 @@ public final class ClanComandos {
         d.register(Commands.literal("clan")
             .executes(ctx -> info(ctx))
             .then(Commands.literal("crear")
-                .then(Commands.argument("nombre", StringArgumentType.word()).executes(ClanComandos::crear)))
+                .then(Commands.argument("nombre", StringArgument.word()).executes(ClanComandos::crear)))
             .then(Commands.literal("invitar")
                 .then(Commands.argument("jugador", EntityArgument.player()).executes(ClanComandos::invitar)))
             .then(Commands.literal("aceptar").executes(ClanComandos::aceptar))
             .then(Commands.literal("salir").executes(ClanComandos::salir))
             .then(Commands.literal("expulsar")
-                .then(Commands.argument("jugador", StringArgumentType.word()).executes(ClanComandos::expulsar)))
+                .then(Commands.argument("jugador", StringArgument.word()).executes(ClanComandos::expulsar)))
             .then(Commands.literal("disolver").executes(ClanComandos::disolver))
             .then(Commands.literal("info").executes(ClanComandos::info)));
     }
 
     private static int crear(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer p = ctx.getSource().getPlayerOrException();
-        String nombre = StringArgumentType.getString(ctx, "nombre");
+        String nombre = StringArgument.getString(ctx, "nombre");
         if (Clanes.clanDe(p) != null) return error(ctx, "Ya estás en un clan. Usa /clan salir primero.");
         if (!NOMBRE_VALIDO.matcher(nombre).matches())
             return error(ctx, "El nombre debe tener de 3 a 16 letras, números o _.");
@@ -104,7 +104,7 @@ public final class ClanComandos {
 
     private static int expulsar(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer p = ctx.getSource().getPlayerOrException();
-        String nombre = StringArgumentType.getString(ctx, "jugador");
+        String nombre = StringArgument.getString(ctx, "jugador");
         Clanes.Clan c = Clanes.clanDe(p);
         if (c == null) return error(ctx, "No estás en ningún clan.");
         if (!c.lider.equals(p.getUUID())) return error(ctx, "Solo el líder puede expulsar.");

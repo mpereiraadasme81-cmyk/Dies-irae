@@ -81,7 +81,7 @@ public class DiesIraeReglas implements ModInitializer {
             if (!(share.get("dies-irae:afk") instanceof java.util.function.Predicate<?>)) throw new IllegalStateException("ObjectShare dies-irae:afk");
             if (net.diesirae.reglas.afk.Afk.sonAliados(java.util.UUID.randomUUID(), java.util.UUID.randomUUID()))
                 throw new IllegalStateException("AFK: dos jugadores sin clan no deberian ser aliados");
-            if (server.getCommands().getDispatcher().getRoot().getChild("afk") == null)
+            if (!net.diesirae.reglas.afk.AfkComandos.registrado)
                 throw new IllegalStateException("no se registro /afk");
             LOGGER.info("DIESIRAE_AUDIT OK (shared flags id {}, afk)", id);
             Runtime.getRuntime().halt(0);

@@ -1,9 +1,9 @@
 package net.diesirae.tormenta;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.diesirae.tormenta.config.TormentaConfig;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -35,7 +35,7 @@ public final class TormentaComandos {
     }
 
     private static void registrar(CommandDispatcher<CommandSourceStack> d) {
-        Predicate<CommandSourceStack> admin = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
+        net.minecraft.server.permissions.PermissionProviderCheck<CommandSourceStack> admin = Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS);
         d.register(Commands.literal("tormenta")
             .executes(TormentaComandos::info)
             .then(Commands.literal("activar").requires(admin)
@@ -43,8 +43,8 @@ public final class TormentaComandos {
                     Tormenta.activar(0);
                     return ok(ctx, "Tormenta activada con radio " + (int) Tormenta.radio() + ".");
                 })
-                .then(Commands.argument("radio", DoubleArgumentType.doubleArg(1)).executes(ctx -> {
-                    Tormenta.activar(DoubleArgumentType.getDouble(ctx, "radio"));
+                .then(Commands.argument("radio", DoubleArgument.doubleArg(1)).executes(ctx -> {
+                    Tormenta.activar(DoubleArgument.getDouble(ctx, "radio"));
                     return ok(ctx, "Tormenta activada con radio " + (int) Tormenta.radio() + ".");
                 })))
             .then(Commands.literal("desactivar").requires(admin).executes(ctx -> {
@@ -52,22 +52,22 @@ public final class TormentaComandos {
                 return ok(ctx, "Tormenta desactivada.");
             }))
             .then(Commands.literal("radio").requires(admin)
-                .then(Commands.argument("bloques", DoubleArgumentType.doubleArg(1))
+                .then(Commands.argument("bloques", DoubleArgument.doubleArg(1))
                     .executes(ctx -> mover(ctx, ""))
-                    .then(Commands.argument("tiempo", StringArgumentType.greedyString())
-                        .executes(ctx -> mover(ctx, StringArgumentType.getString(ctx, "tiempo"))))))
+                    .then(Commands.argument("tiempo", StringArgument.greedyString())
+                        .executes(ctx -> mover(ctx, StringArgument.getString(ctx, "tiempo"))))))
             .then(Commands.literal("centro").requires(admin)
-                .then(Commands.argument("x", DoubleArgumentType.doubleArg())
-                    .then(Commands.argument("z", DoubleArgumentType.doubleArg()).executes(ctx -> {
+                .then(Commands.argument("x", DoubleArgument.doubleArg())
+                    .then(Commands.argument("z", DoubleArgument.doubleArg()).executes(ctx -> {
                         TormentaConfig c = DiesIraeTormenta.config();
-                        c.centroX = DoubleArgumentType.getDouble(ctx, "x");
-                        c.centroZ = DoubleArgumentType.getDouble(ctx, "z");
+                        c.centroX = DoubleArgument.getDouble(ctx, "x");
+                        c.centroZ = DoubleArgument.getDouble(ctx, "z");
                         c.save();
                         return ok(ctx, "Centro de la zona segura: " + (int) c.centroX + ", " + (int) c.centroZ + ".");
                     }))))
             .then(Commands.literal("episodio").requires(admin)
-                .then(Commands.argument("numero", IntegerArgumentType.integer(0)).executes(ctx -> {
-                    int n = IntegerArgumentType.getInteger(ctx, "numero");
+                .then(Commands.argument("numero", IntegerArgument.integer(0)).executes(ctx -> {
+                    int n = IntegerArgument.getInteger(ctx, "numero");
                     if (!Tormenta.aplicarEpisodio(n)) return error(ctx, "La config no tiene plan para el episodio " + n + ".");
                     return ok(ctx, "Aplicado el plan de la tormenta del episodio " + n + ".");
                 })))
@@ -92,7 +92,7 @@ public final class TormentaComandos {
     }
 
     private static int mover(CommandContext<CommandSourceStack> ctx, String tiempo) {
-        double radio = DoubleArgumentType.getDouble(ctx, "bloques");
+        double radio = DoubleArgument.getDouble(ctx, "bloques");
         long ms = TormentaConfig.parsearDuracion(tiempo);
         if (ms < 0) return error(ctx, "Tiempo no válido. Ejemplos: 30m, 2h, 1d12h, 45s.");
         Tormenta.moverA(radio, ms);

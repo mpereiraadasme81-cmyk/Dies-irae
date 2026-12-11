@@ -1,8 +1,8 @@
 package net.diesirae.episodios;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.diesirae.episodios.config.EpisodiosConfig;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -29,7 +29,7 @@ public final class EpisodioComandos {
     }
 
     private static void registrar(CommandDispatcher<CommandSourceStack> d) {
-        java.util.function.Predicate<CommandSourceStack> admin = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
+        net.minecraft.server.permissions.PermissionProviderCheck<CommandSourceStack> admin = Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS);
         d.register(Commands.literal("episodio")
             .executes(EpisodioComandos::info)
             .then(Commands.literal("iniciar").requires(admin).executes(ctx -> {
@@ -43,18 +43,18 @@ public final class EpisodioComandos {
                 return ok(ctx, "Empieza " + Episodios.actual().nombre + ".");
             }))
             .then(Commands.literal("ir").requires(admin)
-                .then(Commands.argument("numero", IntegerArgumentType.integer(1)).executes(ctx -> {
-                    int n = IntegerArgumentType.getInteger(ctx, "numero");
+                .then(Commands.argument("numero", IntegerArgument.integer(1)).executes(ctx -> {
+                    int n = IntegerArgument.getInteger(ctx, "numero");
                     if (n > DiesIraeEpisodios.config().episodios.size())
                         return error(ctx, "Solo hay " + DiesIraeEpisodios.config().episodios.size() + " episodios.");
                     Episodios.irA(n - 1);
                     return ok(ctx, "Empieza " + Episodios.actual().nombre + ".");
                 })))
             .then(Commands.literal("restante").requires(admin)
-                .then(Commands.argument("tiempo", StringArgumentType.greedyString()).executes(ctx -> {
+                .then(Commands.argument("tiempo", StringArgument.greedyString()).executes(ctx -> {
                     if (!Episodios.estado().iniciado) return error(ctx, "Primero usa /episodio iniciar.");
                     if (Episodios.actual().duracionMs() <= 0) return error(ctx, "Este episodio no tiene límite de tiempo.");
-                    long ms = EpisodiosConfig.parsearDuracion(StringArgumentType.getString(ctx, "tiempo"));
+                    long ms = EpisodiosConfig.parsearDuracion(StringArgument.getString(ctx, "tiempo"));
                     if (ms < 0) return error(ctx, "Tiempo no válido. Ejemplos: 30m, 2h, 1d12h, 45s.");
                     Episodios.fijarRestante(ms);
                     return ok(ctx, "Quedan " + Episodios.formatear(Episodios.msRestantes()) + " de " + Episodios.actual().nombre + ".");
@@ -68,13 +68,13 @@ public final class EpisodioComandos {
                 return ok(ctx, "Reloj del episodio en marcha.");
             }))
             .then(Commands.literal("revivir").requires(admin)
-                .then(Commands.argument("jugador", StringArgumentType.word())
-                    .suggests((ctx, b) -> {
+                .then(Commands.argument("jugador", StringArgument.word())
+                    .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, ctx, b) -> {
                         for (String n : Episodios.estado().muertos.values()) b.suggest(n);
                         return b.buildFuture();
-                    })
+                    }))
                     .executes(ctx -> {
-                        String nombre = StringArgumentType.getString(ctx, "jugador");
+                        String nombre = StringArgument.getString(ctx, "jugador");
                         if (!Reglas.revivir(ctx.getSource().getServer(), nombre))
                             return error(ctx, nombre + " no está en la lista de muertos.");
                         return ok(ctx, nombre + " revivido (si estaba conectado, ya está en supervivencia; muévelo con /tp si hace falta).");

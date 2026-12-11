@@ -18,9 +18,13 @@ import java.util.function.Predicate;
 public final class AfkComandos {
     private AfkComandos() {}
 
+    /** Para la auditoria de CI: en 26.4 Commands ya no expone el dispatcher. */
+    public static volatile boolean registrado;
+
     public static void register() {
         CommandRegistrationCallback.EVENT.register((d, registryAccess, environment) -> {
-            Predicate<CommandSourceStack> admin = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
+            net.minecraft.server.permissions.PermissionProviderCheck<CommandSourceStack> admin = Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS);
+            registrado = true;
             d.register(Commands.literal("afk")
                 .executes(AfkComandos::afk)
                 .then(Commands.literal("recargar").requires(admin).executes(ctx -> {

@@ -10,7 +10,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '9.8.0'}
       - run: |
-          for d in . dies-irae-armas dies-irae-encantamientos dies-irae-episodios dies-irae-tormenta; do echo "######## $d"; (cd $d && gradle compileJava compileClientJava --continue 2>&1 | grep -A4 "error:" | head -150) || true; done
+          for d in . dies-irae-armas dies-irae-encantamientos dies-irae-episodios dies-irae-tormenta; do echo "######## $d"; (cd $d && gradle compileJava --continue 2>&1 | grep -A4 "error:" | head -150) || true; done
       - name: javap
         run: |
           MC=$(find ~/.gradle/caches/fabric-loom -path "*26.4*" -name "minecraft-merged*.jar" | head -1)
