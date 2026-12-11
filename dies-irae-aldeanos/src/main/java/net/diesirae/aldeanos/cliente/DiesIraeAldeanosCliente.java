@@ -41,7 +41,7 @@ public class DiesIraeAldeanosCliente implements ClientModInitializer {
                 .bounds(izquierda + ANCHO_GUI - ANCHO_BOTON, arriba - 22, ANCHO_BOTON, 20)
                 .tooltip(AYUDA)
                 .build();
-            Screens.getButtons(pantalla).add(boton);
+            Screens.getWidgets(pantalla).add(boton);
             ScreenEvents.afterTick(pantalla).register(p -> boton.setTooltip(yaComercio(menu) ? FIJOS : AYUDA));
         });
     }

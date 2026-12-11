@@ -6,11 +6,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.trading.MerchantOffer;
@@ -46,8 +44,11 @@ public class DiesIraeAldeanos implements ModInitializer {
         try {
             MixinEnvironment.getCurrentEnvironment().audit();
             ServerLevel nivel = server.overworld();
-            Villager aldeano = EntityType.VILLAGER.create(nivel, EntitySpawnReason.COMMAND);
-            if (aldeano == null) throw new IllegalStateException("no se creo el aldeano");
+            // 26.4 movio las constantes de EntityType: se busca en el registro.
+            var tipo = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(
+                net.minecraft.resources.Identifier.withDefaultNamespace("villager"));
+            if (!(tipo.create(nivel, EntitySpawnReason.COMMAND) instanceof Villager aldeano))
+                throw new IllegalStateException("no se creo el aldeano");
             aldeano.setPos(0.5, 100, 0.5);
             aldeano.setVillagerData(aldeano.getVillagerData().withProfession(nivel.registryAccess(), VillagerProfession.LIBRARIAN));
             nivel.addFreshEntity(aldeano);
