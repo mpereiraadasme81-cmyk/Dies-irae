@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:leather_boots",
+    "minecraft:copper_block"
+  ],
+  "result": {
+    "id": "diesirae:botas_antiradiacion",
+    "count": 1
+  }
+}

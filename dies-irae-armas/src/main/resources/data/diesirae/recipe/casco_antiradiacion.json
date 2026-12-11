@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:leather_helmet",
+    "minecraft:copper_block"
+  ],
+  "result": {
+    "id": "diesirae:casco_antiradiacion",
+    "count": 1
+  }
+}

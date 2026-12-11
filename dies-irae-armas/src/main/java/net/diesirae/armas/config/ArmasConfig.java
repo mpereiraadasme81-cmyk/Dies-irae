@@ -1,0 +1,149 @@
+package net.diesirae.armas.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.diesirae.armas.DiesIraeArmas;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** Se guarda en config/dies-irae-armas.json. Cada arma tiene su propia seccion. */
+public class ArmasConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("dies-irae-armas.json");
+
+    public Gancho gancho = new Gancho();
+    public BolsaArmadura bolsaArmadura = new BolsaArmadura();
+    public PerlaInfinita perlaInfinita = new PerlaInfinita();
+    public Antiradiacion antiradiacion = new Antiradiacion();
+    public Antimazo antimazo = new Antimazo();
+    public Disco disco = new Disco();
+
+    public static class Disco {
+        public boolean activado = true;
+        /** Bloques por tick que vuela (20 ticks = 1 s). */
+        public double velocidad = 1.4;
+        /** Bloques que se aleja antes de volver. */
+        public double alcance = 18.0;
+        /** Ticks maximos de ida antes de volver. */
+        public int ticksIda = 20;
+        /** Rebotes en bloques antes de volver. */
+        public int rebotesMaximos = 3;
+    }
+    public OjoDelJuicio ojoDelJuicio = new OjoDelJuicio();
+
+    public static class Antimazo {
+        /** Efecto Antimazo. Si se desactiva, las pociones se pueden hacer y beber pero no hacen nada. */
+        public boolean activado = true;
+        /** "bonus" = quita el dano extra por caida del mazo (pega como arma normal). "total" = el golpe aplastante no hace dano. */
+        public String modo = "bonus";
+        /** Solo en modo "bonus": parte del bonus que quita (1.0 = todo, 0.5 = la mitad). */
+        public double reduccion = 1.0;
+    }
+
+    public static class OjoDelJuicio {
+        /** Llevar el Ojo del Juicio en el inventario muestra las stats del jugador al que miras. */
+        public boolean activado = true;
+        /** Bloques de alcance. */
+        public double alcance = 32.0;
+        /** Si no miras a nadie, segundos que se sigue mostrando a tu ultimo rival PvP. */
+        public int segundosRecordarRival = 10;
+        /** false = no muestra jugadores invisibles (la pocion de invisibilidad sigue sirviendo). */
+        public boolean verInvisibles = false;
+        public boolean mostrarEfectos = true;
+        public int maxEfectos = 6;
+    }
+
+    public static class Antiradiacion {
+        /** Si se desactiva, el traje es solo una armadura normal (no protege de la tormenta). */
+        public boolean activado = true;
+        /** Dentro de la tormenta, cada pieza pierde 1 de durabilidad cada estos ticks (20 = 1 s). */
+        public int ticksPorPuntoDurabilidad = 20;
+    }
+
+    public static class PerlaInfinita {
+        public boolean activado = true;
+        /** Segundos de espera entre lanzamientos (la perla vanilla tiene 1 s). */
+        public double segundosCooldown = 1.0;
+    }
+
+    public static class BolsaArmadura {
+        /** Si se desactiva, la bolsa guarda piezas pero el clic derecho no cambia la armadura. */
+        public boolean activado = true;
+        /** Segundos de espera entre cambios de armadura. 0 = sin espera. */
+        public double segundosCooldown = 0.0;
+    }
+
+    public static class Gancho {
+        /** Si se desactiva, el gancho sigue pegando como un mazo pero las cadenas no salen. */
+        public boolean activado = true;
+        /** Bloques que alcanzan las cadenas. */
+        public double alcance = 30.0;
+        /** Bloques por tick que vuela la cadena al lanzarla (20 ticks = 1 s). */
+        public double velocidadCadena = 2.5;
+        /** Bloques por tick a los que te arrastran las cadenas (1.0 = 20 bloques/s). */
+        public double fuerzaTiron = 1.6;
+        /** Empujon extra hacia arriba al empezar el tiron, para despegar del suelo. */
+        public double impulsoVertical = 0.35;
+        /** Ticks maximos que tiran las cadenas antes de soltarse solas (20 = 1 s). */
+        public int ticksMaximos = 30;
+        /** Ticks que la cadena espera clavada o flotando al segundo clic antes de recogerse sola (20 = 1 s). */
+        public int ticksEsperaMaxima = 60;
+        /** Si la cadena toca a un jugador lo engancha y lo arrastra hacia ti. */
+        public boolean engancharJugadores = true;
+        /** Tambien engancha mobs (solo si engancharJugadores esta activo). */
+        public boolean engancharMobs = true;
+        /** Bloques por tick a los que arrastras al enganchado. */
+        public double fuerzaArrastre = 1.3;
+        /** Se suelta al enganchado cuando esta a esta distancia de ti. */
+        public double distanciaSoltarEnganchado = 2.5;
+        /** El enganchado puede cortar la cadena dando un golpe (clic izquierdo) con un arma con filo (espada, hacha...). */
+        public boolean cortarConArmaConFilo = true;
+        /** Durabilidad que gasta el arma con la que se corta la cadena. */
+        public int durabilidadAlCortar = 1;
+        /** Se sueltan al llegar a esta distancia del punto de enganche. */
+        public double distanciaSoltar = 2.0;
+        /** Segundos de espera tras soltar las cadenas (se ve en la barra como cualquier cooldown vanilla). */
+        public double segundosCooldown = 2.0;
+        /** Durabilidad que gasta cada tiron (segundo clic). 0 = no gasta. */
+        public int durabilidadPorUso = 1;
+        /** Mientras tiran las cadenas no acumulas caida (no te matas si te enganchas cayendo). */
+        public boolean anularCaidaAlTirar = true;
+    }
+
+    public static ArmasConfig load() {
+        ArmasConfig config = new ArmasConfig();
+        if (Files.exists(PATH)) {
+            try (Reader reader = Files.newBufferedReader(PATH)) {
+                ArmasConfig leido = GSON.fromJson(reader, ArmasConfig.class);
+                if (leido != null) config = leido;
+            } catch (Exception e) {
+                DiesIraeArmas.LOGGER.error("No se pudo leer {}, se usan valores por defecto", PATH, e);
+            }
+        }
+        if (config.gancho == null) config.gancho = new Gancho();
+        if (config.bolsaArmadura == null) config.bolsaArmadura = new BolsaArmadura();
+        if (config.perlaInfinita == null) config.perlaInfinita = new PerlaInfinita();
+        if (config.antiradiacion == null) config.antiradiacion = new Antiradiacion();
+        if (config.antimazo == null) config.antimazo = new Antimazo();
+        if (config.disco == null) config.disco = new Disco();
+        if (config.ojoDelJuicio == null) config.ojoDelJuicio = new OjoDelJuicio();
+        config.save();
+        return config;
+    }
+
+    public void save() {
+        try {
+            Files.createDirectories(PATH.getParent());
+            try (Writer writer = Files.newBufferedWriter(PATH)) {
+                GSON.toJson(this, writer);
+            }
+        } catch (IOException e) {
+            DiesIraeArmas.LOGGER.error("No se pudo guardar {}", PATH, e);
+        }
+    }
+}

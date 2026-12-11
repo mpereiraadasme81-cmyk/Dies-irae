@@ -1,0 +1,171 @@
+package net.diesirae.armas.gancho;
+
+import net.diesirae.armas.antiradiacion.Antiradiacion;
+import net.diesirae.armas.bolsa.BolsaArmaduraItem;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.diesirae.armas.perla.PerlaInfinitaItem;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MaceItem;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.Weapon;
+
+import java.util.List;
+
+/** Objetos y entidades propios del mod (necesitan el mod tambien en el cliente). */
+public final class ArmasRegistro {
+    public static final String NS = "diesirae";
+
+    public static final ResourceKey<Item> GANCHO_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "gancho"));
+    public static final ResourceKey<EntityType<?>> CADENA_ID =
+        ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(NS, "cadena_gancho"));
+
+    public static final ResourceKey<Item> BOLSA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "bolsa_armadura"));
+
+    public static final ResourceKey<Item> PERLA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "perla_infinita"));
+
+    public static final ResourceKey<Item> OJO_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "ojo_del_juicio"));
+
+    public static Item GANCHO;
+    public static Item OJO_DEL_JUICIO;
+    public static final java.util.List<Item> ANTIRADIACION = new java.util.ArrayList<>();
+    public static Item PERLA_INFINITA;
+    public static Item BOLSA_ARMADURA;
+    public static EntityType<CadenaGancho> CADENA;
+    public static EntityType<net.diesirae.armas.disco.DiscoEntity> DISCO;
+    public static final java.util.List<Item> DISCOS = new java.util.ArrayList<>();
+
+    private ArmasRegistro() {}
+
+    private static CompoundTag marca(String id) {
+        return marca("diesirae_arma", id);
+    }
+
+    private static CompoundTag marca(String clave, String id) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString(clave, id);
+        return tag;
+    }
+
+    /** False si otro mod (Episodios) ha desactivado los objetos custom. Sin ese mod, siempre activos. */
+    public static boolean itemsCustomActivos() {
+        Object v = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:items_custom_activos");
+        return !(v instanceof java.util.function.BooleanSupplier s) || s.getAsBoolean();
+    }
+
+    public static void register() {
+        // Mismas stats que el mazo vanilla: el bonus por caida lo hereda de MaceItem.
+        Item.Properties props = new Item.Properties()
+            .rarity(Rarity.EPIC)
+            .durability(500)
+            .component(DataComponents.TOOL, MaceItem.createToolProperties())
+            .repairable(Items.IRON_INGOT)
+            .attributes(MaceItem.createAttributes())
+            .enchantable(15)
+            .component(DataComponents.WEAPON, new Weapon(1))
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.gancho.desc1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.gancho.desc2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.gancho.desc3").withStyle(ChatFormatting.DARK_GRAY))))
+            // Marca comun de los objetos custom de Dies Irae (el mod de episodios los bloquea por esta clave).
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("gancho")))
+            .setId(GANCHO_ID);
+        GANCHO = Registry.register(BuiltInRegistries.ITEM, GANCHO_ID, new GanchoItem(props));
+
+        BOLSA_ARMADURA = Registry.register(BuiltInRegistries.ITEM, BOLSA_ID, new BolsaArmaduraItem(new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.UNCOMMON)
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.bolsa_armadura.desc1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.bolsa_armadura.desc2").withStyle(ChatFormatting.DARK_GRAY))))
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "bolsa_armadura")))
+            .setId(BOLSA_ID)));
+
+        PERLA_INFINITA = Registry.register(BuiltInRegistries.ITEM, PERLA_ID, new PerlaInfinitaItem(new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.EPIC)
+            .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.perla_infinita.desc1").withStyle(ChatFormatting.GRAY))))
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "perla_infinita")))
+            .setId(PERLA_ID)));
+
+        String[][] piezas = {{"casco", "HELMET"}, {"pechera", "CHESTPLATE"}, {"pantalones", "LEGGINGS"}, {"botas", "BOOTS"}};
+        for (String[] pz : piezas) {
+            ResourceKey<Item> id = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, pz[0] + "_antiradiacion"));
+            Item item = new Item(new Item.Properties()
+                .humanoidArmor(Antiradiacion.MATERIAL, ArmorType.valueOf(pz[1]))
+                .component(DataComponents.LORE, new ItemLore(List.of(
+                    Component.translatable("item.diesirae.antiradiacion.desc1").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("item.diesirae.antiradiacion.desc2").withStyle(ChatFormatting.DARK_GRAY))))
+                .component(DataComponents.CUSTOM_DATA, Antiradiacion.marca())
+                .setId(id));
+            ANTIRADIACION.add(Registry.register(BuiltInRegistries.ITEM, id, item));
+        }
+
+        OJO_DEL_JUICIO = Registry.register(BuiltInRegistries.ITEM, OJO_ID, new Item(new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.EPIC)
+            .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.ojo_del_juicio.desc1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.ojo_del_juicio.desc2").withStyle(ChatFormatting.GRAY))))
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "ojo_del_juicio")))
+            .setId(OJO_ID)));
+
+        // Discos arrojadizos: material, dano, durabilidad, encantabilidad.
+        Object[][] discos = {
+            {"cobre", 4.0f, 180, 13, Items.COPPER_INGOT, false},
+            {"hierro", 5.0f, 250, 14, Items.IRON_INGOT, false},
+            {"oro", 4.0f, 60, 22, Items.GOLD_INGOT, false},
+            {"diamante", 6.0f, 1000, 10, Items.DIAMOND, false},
+            {"netherita", 7.0f, 1500, 15, Items.NETHERITE_INGOT, true},
+        };
+        for (Object[] d : discos) {
+            ResourceKey<Item> id = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "disco_" + d[0]));
+            Item.Properties p = new Item.Properties()
+                .durability((Integer) d[2])
+                .enchantable((Integer) d[3])
+                .repairable((Item) d[4])
+                .component(DataComponents.LORE, new ItemLore(List.of(
+                    Component.translatable("item.diesirae.disco.desc1").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("item.diesirae.disco.desc2", d[1]).withStyle(ChatFormatting.DARK_GREEN))))
+                .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("disco")))
+                .setId(id);
+            if ((Boolean) d[5]) p = p.fireResistant();
+            DISCOS.add(Registry.register(BuiltInRegistries.ITEM, id, new net.diesirae.armas.disco.DiscoItem(p, (Float) d[1])));
+        }
+
+        ResourceKey<EntityType<?>> discoId = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(NS, "disco"));
+        DISCO = Registry.register(BuiltInRegistries.ENTITY_TYPE, discoId,
+            EntityType.Builder.<net.diesirae.armas.disco.DiscoEntity>of(net.diesirae.armas.disco.DiscoEntity::new, MobCategory.MISC)
+                .sized(0.5f, 0.25f)
+                .noSave()
+                .noSummon()
+                .clientTrackingRange(6)
+                .updateInterval(1)
+                .build(discoId));
+
+        CADENA = Registry.register(BuiltInRegistries.ENTITY_TYPE, CADENA_ID,
+            EntityType.Builder.<CadenaGancho>of(CadenaGancho::new, MobCategory.MISC)
+                .sized(0.25f, 0.25f)
+                .noSave()
+                .noSummon()
+                .clientTrackingRange(8)
+                .updateInterval(1)
+                .build(CADENA_ID));
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:bundle",
+    "minecraft:armor_stand"
+  ],
+  "result": {
+    "id": "diesirae:bolsa_armadura",
+    "count": 1
+  }
+}
