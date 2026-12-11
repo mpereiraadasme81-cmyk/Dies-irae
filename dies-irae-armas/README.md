@@ -1,6 +1,6 @@
 # Dies Irae - Armas
 
-Armas, objetos y pociones custom para el servidor Dies Irae (Minecraft 26.3, Fabric). **Hay que instalarlo en el servidor y en el cliente de cada jugador** (junto con Fabric API), porque añade objetos y entidades nuevos.
+Armas, objetos y pociones custom para el servidor Dies Irae (Minecraft 26.4, Fabric). **Hay que instalarlo en el servidor y en el cliente de cada jugador** (junto con Fabric API), porque añade objetos y entidades nuevos.
 
 ## Gancho
 

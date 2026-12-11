@@ -1,6 +1,6 @@
 # Dies Irae - Episodios
 
-Mod de servidor (Fabric, Minecraft 26.3) que divide la partida en episodios con reglas distintas.
+Mod de servidor (Fabric, Minecraft 26.4) que divide la partida en episodios con reglas distintas.
 Los jugadores no necesitan instalar nada.
 
 ## Episodios por defecto

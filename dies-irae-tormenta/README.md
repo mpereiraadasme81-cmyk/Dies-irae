@@ -1,6 +1,6 @@
 # Dies Irae - Tormenta
 
-Mod de servidor (Fabric, Minecraft 26.3): una tormenta que hace de borde del mapa, al estilo battle royale.
+Mod de servidor (Fabric, Minecraft 26.4): una tormenta que hace de borde del mapa, al estilo battle royale.
 Los jugadores no necesitan instalar nada (todo lo visual va por paquetes vanilla).
 
 - **Zona segura**: un círculo (centro + radio). Fuera de él está la tormenta. Se puede entrar, pero:

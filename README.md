@@ -2,7 +2,7 @@
 
 Mod de Fabric de **cliente y servidor** (como dies-irae-armas): se pone en la carpeta `mods` del servidor y de los jugadores, y también funciona en un mundo local (por ejemplo con Essential). La parte visual va en `cliente/` (entrypoint `client`); las reglas en sí corren en el servidor o en el mundo local.
 
-- Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.169.0+26.3, Loom 1.17, Java 25
+- Minecraft 26.4, Fabric Loader 0.20.1, Fabric API 0.169.3+26.4, Loom 1.19, Java 25
 - Configuracion: `config/dies-irae-reglas.json`
 
 ## Qué hace
