@@ -38,13 +38,14 @@ public class DiesIraeAldeanosCliente implements ClientModInitializer {
                 .tooltip(AYUDA)
                 .build();
             // La pantalla se abre ANTES de que llegue el paquete con los tradeos, asi que al iniciar
-            // showProgressBar() todavia es false. Se decide en cada tick si el boton se muestra.
-            boton.visible = false;
-            Screens.getWidgets(pantalla).add(boton);
+            // showProgressBar() todavia es false. Se comprueba en cada tick y se pone el boton cuando toca.
             ScreenEvents.afterTick(pantalla).register(p -> {
+                var widgets = Screens.getWidgets(p);
                 // Sin el mod en el servidor el boton no haria nada.
                 // Los comerciantes errantes no tienen barra de experiencia ni profesion: no se tocan.
-                boton.visible = ClientPlayNetworking.canSend(CambiarTradeosPayload.TYPE) && menu.showProgressBar();
+                boolean mostrar = ClientPlayNetworking.canSend(CambiarTradeosPayload.TYPE) && menu.showProgressBar();
+                if (mostrar && !widgets.contains(boton)) widgets.add(boton);
+                else if (!mostrar && widgets.contains(boton)) widgets.remove(boton);
                 boton.setTooltip(yaComercio(menu) ? FIJOS : AYUDA);
             });
         });
