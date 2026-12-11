@@ -58,7 +58,7 @@ public final class CambiarTradeos {
         Item coste = objetoCoste(config);
         boolean paga = coste != null && !(config.creativoGratis && jugador.isCreative());
         if (paga && contar(jugador.getInventory(), coste) < config.costeCantidad) {
-            aviso(jugador, "Necesitas " + config.costeCantidad + " x " + coste.getName().getString() + " para cambiar los tradeos.");
+            aviso(jugador, "Necesitas " + config.costeCantidad + " x " + coste.getDefaultInstance().getHoverName().getString() + " para cambiar los tradeos.");
             return;
         }
         if (paga) quitar(jugador.getInventory(), coste, config.costeCantidad);

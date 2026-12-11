@@ -29,15 +29,11 @@ jobs:
         if: failure()
         run: |
           JAR=$(find ~/.gradle/caches -name 'minecraft-merged*26.4*.jar' | grep -v sources | head -1)
-          echo "JAR=$JAR"
-          unzip -l "$JAR" | grep -iE 'Villager\.class|AbstractVillager|VillagerProfession\.class|MerchantMenu|MerchantScreen|VillagerData\.class' || true
-          for c in $(unzip -l "$JAR" | grep -oE 'net/minecraft/[A-Za-z/]*(AbstractVillager|/Villager|VillagerData|VillagerProfession|MerchantMenu|MerchantScreen)\.class' | sed 's/\.class$//;s#/#.#g'); do
-            javap -p -cp "$JAR" "$c" | grep -iE 'offer|xp|level|profession|trad|progress|restock|class|NONE|NITWIT|LIBRARIAN' || true
-          done
-          javap -cp "$JAR" net.minecraft.world.entity.player.Player | grep -iE 'merchant|systemmessage|clientmessage' || true
-          javap -cp "$JAR" net.minecraft.server.level.ServerPlayer | grep -iE 'merchant|systemmessage|clientmessage' || true
-          FAPI=$(find ~/.gradle/caches -name 'fabric-screen-api*.jar' | head -1); echo "FAPI=$FAPI"
-          [ -n "$FAPI" ] && unzip -l "$FAPI" | grep api/ || true
+          for f in $(unzip -l "$JAR" | grep -oE 'net/minecraft/world/entity/EntityType[A-Za-z]*\.class'); do c=${f%.class}; javap -cp "$JAR" ${c//\//.} | grep -i 'VILLAGER' || true; done
+          javap -cp "$JAR" net.minecraft.world.item.Item | grep -iE 'getName|Description' || true
+          javap -c -cp "$JAR" net.minecraft.world.entity.npc.villager.AbstractVillager | sed -n '/public net.minecraft.world.item.trading.MerchantOffers getOffers/,/^$/p' | head -40
+          FAPI=$(find ~/.gradle/caches -name 'fabric-screen-api*.jar' | head -1)
+          javap -cp "$FAPI" net.fabricmc.fabric.api.client.screen.v1.Screens net.fabricmc.fabric.api.client.screen.v1.ScreenEvents || true
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-aldeanos
