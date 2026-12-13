@@ -28,6 +28,7 @@ public class DiesIraeEncantamientos implements ModInitializer {
         Vampirismo.register();
         Desangrado.register();
         Discos.register();
+        net.diesirae.encantamientos.mesa.MesaEncantamientos.register();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> LOGGER.info("Dies Irae - Encantamientos activos"));
         // La auditoria va en SERVER_STARTING (registros y tags ya cargados) para correr antes que la de otros
         // mods Dies Irae instalados en la misma prueba, que cierran el servidor en SERVER_STARTED.
@@ -80,6 +81,25 @@ public class DiesIraeEncantamientos implements ModInitializer {
             boolean mixin = java.util.Arrays.stream(net.minecraft.world.entity.LivingEntity.class.getDeclaredMethods())
                 .anyMatch(m -> m.getName().contains("desangrado"));
             if (!mixin) throw new IllegalStateException("el mixin de curacion no se aplico");
+            // Mesa tipo catalogo: una espada de diamante ve Afilado y Vampirismo, con su coste.
+            var espada = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+            var opciones = net.diesirae.encantamientos.mesa.Catalogo.opciones(server.registryAccess(), espada);
+            for (var c : java.util.List.of(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS, Encantamientos.VAMPIRISMO))
+                if (opciones.stream().noneMatch(o -> o.encantamiento().is(c)))
+                    throw new IllegalStateException("la mesa no ofrece " + c.identifier() + " para la espada");
+            var afilado = registro.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
+            var coste = net.diesirae.encantamientos.mesa.Catalogo.coste(afilado.value(), 0, 5);
+            var conVamp = net.diesirae.encantamientos.mesa.Catalogo.aplicar(espada, registro.getOrThrow(Encantamientos.VAMPIRISMO), 1);
+            if (net.diesirae.encantamientos.mesa.Catalogo.opciones(server.registryAccess(), conVamp).stream()
+                    .noneMatch(o -> o.encantamiento().is(Encantamientos.DESANGRADO) && o.estado() == net.diesirae.encantamientos.mesa.Catalogo.Estado.INCOMPATIBLE))
+                throw new IllegalStateException("la mesa deberia marcar Desangrado como incompatible con Vampirismo");
+            var libro = net.diesirae.encantamientos.mesa.Catalogo.aplicar(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOK),
+                afilado, 3);
+            if (!libro.is(net.minecraft.world.item.Items.ENCHANTED_BOOK) || net.minecraft.world.item.enchantment.EnchantmentHelper
+                    .getEnchantmentsForCrafting(libro).getLevel(afilado) != 3)
+                throw new IllegalStateException("la mesa no convierte el libro en libro encantado");
+            LOGGER.info("Mesa catalogo OK: {} opciones para espada, Afilado I-V cuesta {} niveles + {} lapislazuli",
+                opciones.size(), coste.niveles(), coste.lapis());
             LOGGER.info("DIESIRAE_AUDIT OK (encantamientos)");
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {

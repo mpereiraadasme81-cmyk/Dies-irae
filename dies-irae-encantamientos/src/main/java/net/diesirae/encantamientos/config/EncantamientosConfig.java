@@ -26,6 +26,28 @@ public class EncantamientosConfig {
     public Desangrado desangrado = new Desangrado();
     public Escarcha escarcha = new Escarcha();
     public Iman iman = new Iman();
+    public Mesa mesa = new Mesa();
+
+    /** Mesa de encantamientos tipo catalogo: eliges encantamiento y nivel exactos. */
+    public static class Mesa {
+        /** false = vuelve la mesa vanilla. */
+        public boolean activado = true;
+        /** Niveles de experiencia por nivel del encantamiento, segun rareza. Subir a nivel N cuesta N veces esto. */
+        public NivelesPorRareza nivelesPorNivel = new NivelesPorRareza();
+        /** Lapislazuli por nivel: subir a nivel N cuesta N veces esto. */
+        public int lapisPorNivel = 1;
+        /** Permite encantar libros (sirve para combinar en el yunque). */
+        public boolean encantarLibros = true;
+        /** true = tambien ofrece encantamientos de tesoro (Reparacion, Escarcha de hielo...). Las maldiciones nunca. */
+        public boolean incluirTesoro = false;
+    }
+
+    public static class NivelesPorRareza {
+        public int comun = 2;
+        public int pocoComun = 3;
+        public int raro = 5;
+        public int muyRaro = 8;
+    }
 
     public static class Escarcha {
         public boolean activado = true;
@@ -76,6 +98,8 @@ public class EncantamientosConfig {
         if (cfg.desangrado == null) cfg.desangrado = new Desangrado();
         if (cfg.escarcha == null) cfg.escarcha = new Escarcha();
         if (cfg.iman == null) cfg.iman = new Iman();
+        if (cfg.mesa == null) cfg.mesa = new Mesa();
+        if (cfg.mesa.nivelesPorNivel == null) cfg.mesa.nivelesPorNivel = new NivelesPorRareza();
         try {
             Files.createDirectories(PATH.getParent());
             try (Writer w = Files.newBufferedWriter(PATH)) { GSON.toJson(cfg, w); }
