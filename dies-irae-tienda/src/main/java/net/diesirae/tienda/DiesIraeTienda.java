@@ -27,7 +27,7 @@ public class DiesIraeTienda implements ModInitializer {
             .test(p.createCommandSourceStack());
     }
 
-    static void recargarConfig() {
+    public static void recargarConfig() {
         config = TiendaConfig.load();
         Tienda.limpiarCache();
     }
