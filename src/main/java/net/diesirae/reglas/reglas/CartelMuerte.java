@@ -119,8 +119,11 @@ public final class CartelMuerte {
     }
 
     private static ChatFormatting color(String nombre, ChatFormatting porDefecto) {
-        ChatFormatting f = nombre == null ? null : ChatFormatting.getByName(nombre);
-        return f != null && f.isColor() ? f : porDefecto;
+        if (nombre == null) return porDefecto;
+        for (ChatFormatting f : ChatFormatting.values()) {
+            if (f.getColor() != null && f.getName().equalsIgnoreCase(nombre.trim())) return f;
+        }
+        return porDefecto;
     }
 
     private static void sonar(MinecraftServer server) {
