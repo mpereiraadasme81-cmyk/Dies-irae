@@ -28,7 +28,8 @@ jobs:
       - name: Sonda teclas
         run: |
           MC=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged*26.4*.jar" | grep -v sources | head -1)
-          javap -cp "$MC" -c -p net.minecraft.client.KeyMapping | sed -n '/void setAll()/,/^$/p' | head -60
+          javap -cp "$MC" -c -p net.minecraft.client.KeyMapping | sed -n '/shouldSetOnIngameFocus()/,/^$/p;/KeyMapping(java.lang.String, int, net/,/^$/p' | head -80
+          javap -cp "$MC" -c -p com.mojang.blaze3d.platform.InputConstants | sed -n '/static {}/,/^$/p;/boolean isKeyDown(int)/,/^$/p' | grep -v "^\s*[0-9]*: \(ldc\|bipush\|sipush\)" | head -80
           javap -cp "$MC" -p 'com.mojang.blaze3d.platform.InputConstants' | grep -i "unknown\|Key \|Type\|isKeyDown"
           javap -cp "$MC" -p 'com.mojang.blaze3d.platform.InputConstants$Type' | head -20
       - name: Jar en base64 (para descargarlo desde el log)
