@@ -1,5 +1,5 @@
 MC=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged*26.4*.jar" | grep -v sources | head -1)
-echo "MC=$MC"
-FAPI=$(find ~/.gradle/caches -name "fabric-key-binding-api*.jar" | grep -v sources | head -1)
-for c in net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.components.EditBox net.minecraft.client.gui.components.Button 'net.minecraft.client.gui.components.Button$Builder' net.minecraft.client.gui.components.StringWidget net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.components.Tooltip net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' net.minecraft.client.gui.components.events.ContainerEventHandler net.minecraft.client.gui.components.events.GuiEventListener net.minecraft.network.codec.ByteBufCodecs net.minecraft.client.gui.components.MultiLineTextWidget net.minecraft.client.gui.components.AbstractStringWidget net.minecraft.client.input.MouseButtonEvent net.minecraft.client.input.KeyEvent; do echo "=== $c"; javap -cp "$MC" -public "$c" 2>&1 | head -150; done
-echo "=== FAPI $FAPI"; [ -n "$FAPI" ] && unzip -l "$FAPI" | grep class
+javap -cp "$MC" -p net.minecraft.client.Minecraft | grep -i "screen\|gui"
+javap -cp "$MC" -p net.minecraft.client.gui.screens.Screen | grep -v "lambda"
+javap -cp "$MC" -p net.minecraft.client.gui.components.AbstractWidget | grep -i "active\|visible"
+javap -cp "$MC" -p 'net.minecraft.client.gui.components.StringWidget$TextOverflow'
