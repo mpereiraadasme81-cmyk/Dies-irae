@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 /**
  * Mesa arcana: bloque propio (la mesa vanilla sigue igual). Clic derecho con el objeto en la mano
@@ -44,12 +45,14 @@ public final class MesaEncantamientos {
             .lightLevel(estado -> 7)
             .strength(5.0f, 1200.0f)
             .noOcclusion()
+            .pushReaction(PushReaction.BLOCK)
             .setId(claveBloque)));
         ResourceKey<Item> claveItem = ResourceKey.create(Registries.ITEM, ID);
         MESA_ITEM = Registry.register(BuiltInRegistries.ITEM, claveItem, new BlockItem(MESA, new Item.Properties()
             .rarity(Rarity.EPIC)
             .useBlockDescriptionPrefix()
             .setId(claveItem)));
+        EstrellaMesa.register();
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(e -> e.accept(MESA_ITEM));
 
         UseBlockCallback.EVENT.register((jugador, nivel, mano, golpe) -> {
@@ -62,6 +65,7 @@ public final class MesaEncantamientos {
             // En el cliente no se hace nada: la interfaz la abre el servidor.
             if (!(jugador instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
 
+            EstrellaMesa.asegurar(nivel, pos);
             var objeto = sp.getMainHandItem();
             if (objeto.isEmpty()) {
                 aviso(sp, "Sostén en la mano el objeto que quieres encantar.");
