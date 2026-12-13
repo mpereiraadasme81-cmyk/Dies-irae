@@ -121,7 +121,15 @@ public class PruebaMenuConfig implements FabricClientGameTest {
         return new double[] {(w.getX() + w.getWidth() / 2.0) * escala, (w.getY() + w.getHeight() / 2.0) * escala};
     }
 
-    private static Object leer(String clase, String seccion, String campo) throws Exception {
+    private static Object leer(String clase, String seccion, String campo) {
+        try {
+            return leerConReflexion(clase, seccion, campo);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static Object leerConReflexion(String clase, String seccion, String campo) throws ReflectiveOperationException {
         Field f = Class.forName(clase).getDeclaredField("config");
         f.setAccessible(true);
         Object cfg = f.get(null);
