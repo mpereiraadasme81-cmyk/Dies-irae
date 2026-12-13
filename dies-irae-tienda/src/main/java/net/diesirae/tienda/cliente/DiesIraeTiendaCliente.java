@@ -9,8 +9,8 @@ public class DiesIraeTiendaCliente implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(DatosTiendaPayload.TYPE, (datos, ctx) -> {
-            var mc = ctx.client();
-            if (mc.screen instanceof PantallaTienda p) {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.screen() instanceof PantallaTienda p) {
                 p.actualizar(datos);
             } else if (datos.abrir()) {
                 mc.setScreen(new PantallaTienda(datos));
