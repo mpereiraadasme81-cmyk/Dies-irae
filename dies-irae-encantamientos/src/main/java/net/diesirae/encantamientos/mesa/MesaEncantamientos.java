@@ -2,12 +2,14 @@ package net.diesirae.encantamientos.mesa;
 
 import net.diesirae.encantamientos.DiesIraeEncantamientos;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.SimpleMenuProvider;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
@@ -35,6 +37,7 @@ public final class MesaEncantamientos {
     public static final Identifier ID = Identifier.fromNamespaceAndPath("diesirae", "mesa_arcana");
     public static Block MESA;
     public static Item MESA_ITEM;
+    public static final MenuType<MesaArcanaMenu> MENU = new MenuType<>(MesaArcanaMenu::new, FeatureFlags.VANILLA_SET);
 
     public static void register() {
         ResourceKey<Block> claveBloque = ResourceKey.create(Registries.BLOCK, ID);
@@ -52,6 +55,7 @@ public final class MesaEncantamientos {
             .rarity(Rarity.EPIC)
             .useBlockDescriptionPrefix()
             .setId(claveItem)));
+        Registry.register(BuiltInRegistries.MENU, ID, MENU);
         EstrellaMesa.register();
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(e -> e.accept(MESA_ITEM));
 
@@ -66,22 +70,10 @@ public final class MesaEncantamientos {
             if (!(jugador instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
 
             EstrellaMesa.asegurar(nivel, pos);
-            var objeto = sp.getMainHandItem();
-            if (objeto.isEmpty()) {
-                aviso(sp, "Sostén en la mano el objeto que quieres encantar.");
-                return InteractionResult.SUCCESS;
-            }
-            if (Catalogo.opciones(sp.level().registryAccess(), objeto).isEmpty()) {
-                aviso(sp, "Este objeto no se puede encantar.");
-                return InteractionResult.SUCCESS;
-            }
-            sp.openMenu(new SimpleMenuProvider((id, inventario, p) -> new MesaMenu(id, inventario, sp, pos),
+            sp.openMenu(new SimpleMenuProvider((id, inventario, p) -> new MesaArcanaMenu(id, inventario, ContainerLevelAccess.create(nivel, pos)),
                 Component.literal("Mesa arcana")));
             return InteractionResult.SUCCESS;
         });
     }
 
-    private static void aviso(ServerPlayer p, String texto) {
-        p.sendSystemMessage(Component.literal(texto).withStyle(ChatFormatting.YELLOW), true);
-    }
 }

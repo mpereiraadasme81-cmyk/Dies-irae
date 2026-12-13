@@ -34,6 +34,18 @@ public final class Catalogo {
 
     public record Coste(int niveles, int lapis) {}
 
+    /**
+     * Precios y reglas de la mesa. En el servidor salen de la config; el cliente los recibe del menu
+     * (asi la pantalla muestra los precios del servidor aunque la config local sea otra).
+     */
+    public record Precios(int comun, int pocoComun, int raro, int muyRaro, int lapisPorNivel, boolean encantarLibros, boolean incluirTesoro) {
+        public static Precios desdeConfig() {
+            var c = cfg();
+            return new Precios(c.nivelesPorNivel.comun, c.nivelesPorNivel.pocoComun, c.nivelesPorNivel.raro,
+                c.nivelesPorNivel.muyRaro, c.lapisPorNivel, c.encantarLibros, c.incluirTesoro);
+        }
+    }
+
     static EncantamientosConfig.Mesa cfg() {
         return DiesIraeEncantamientos.config().mesa;
     }
@@ -44,14 +56,18 @@ public final class Catalogo {
 
     /** Todos los encantamientos de la mesa (vanilla + custom) que admite el objeto, ordenados por nombre. */
     public static List<Opcion> opciones(RegistryAccess registros, ItemStack objeto) {
+        return opciones(registros, objeto, Precios.desdeConfig());
+    }
+
+    public static List<Opcion> opciones(RegistryAccess registros, ItemStack objeto, Precios precios) {
         List<Opcion> lista = new ArrayList<>();
         if (objeto.isEmpty()) return lista;
-        if (esLibro(objeto) && !cfg().encantarLibros) return lista;
+        if (esLibro(objeto) && !precios.encantarLibros()) return lista;
         HolderLookup.RegistryLookup<Enchantment> registro = registros.lookupOrThrow(Registries.ENCHANTMENT);
         ItemEnchantments actuales = EnchantmentHelper.getEnchantmentsForCrafting(objeto);
         boolean libro = esLibro(objeto);
         registro.listElements()
-            .filter(h -> h.is(EnchantmentTags.IN_ENCHANTING_TABLE) || (cfg().incluirTesoro && !h.is(EnchantmentTags.CURSE)))
+            .filter(h -> h.is(EnchantmentTags.IN_ENCHANTING_TABLE) || (precios.incluirTesoro() && !h.is(EnchantmentTags.CURSE)))
             .filter(h -> libro || h.value().canEnchant(objeto))
             .forEach(h -> {
                 int nivel = actuales.getLevel(h);
@@ -68,13 +84,12 @@ public final class Catalogo {
     }
 
     /** Niveles de experiencia por cada nivel del encantamiento, segun su rareza (peso). */
-    public static int nivelesPorNivel(Enchantment e) {
+    public static int nivelesPorNivel(Enchantment e, Precios p) {
         int peso = e.getWeight();
-        var c = cfg().nivelesPorNivel;
-        if (peso >= 10) return c.comun;
-        if (peso >= 5) return c.pocoComun;
-        if (peso >= 2) return c.raro;
-        return c.muyRaro;
+        if (peso >= 10) return p.comun();
+        if (peso >= 5) return p.pocoComun();
+        if (peso >= 2) return p.raro();
+        return p.muyRaro();
     }
 
     public static String rareza(Enchantment e) {
@@ -87,10 +102,14 @@ public final class Catalogo {
 
     /** Coste de subir de (desde) a (hasta), sumando cada nivel intermedio. */
     public static Coste coste(Enchantment e, int desde, int hasta) {
+        return coste(e, desde, hasta, Precios.desdeConfig());
+    }
+
+    public static Coste coste(Enchantment e, int desde, int hasta, Precios p) {
         int niveles = 0, lapis = 0;
         for (int n = desde + 1; n <= hasta; n++) {
-            niveles += nivelesPorNivel(e) * n;
-            lapis += cfg().lapisPorNivel * n;
+            niveles += nivelesPorNivel(e, p) * n;
+            lapis += p.lapisPorNivel() * n;
         }
         return new Coste(niveles, lapis);
     }

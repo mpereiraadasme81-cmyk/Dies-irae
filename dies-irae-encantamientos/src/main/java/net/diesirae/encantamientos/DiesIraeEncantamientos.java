@@ -113,6 +113,8 @@ public class DiesIraeEncantamientos implements ModInitializer {
             if (!mixin) throw new IllegalStateException("el mixin de curacion no se aplico");
             if (net.diesirae.encantamientos.mesa.MesaEncantamientos.MESA.asItem() != net.diesirae.encantamientos.mesa.MesaEncantamientos.MESA_ITEM)
                 throw new IllegalStateException("la mesa arcana no tiene su objeto");
+            if (net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(net.diesirae.encantamientos.mesa.MesaEncantamientos.MENU) == null)
+                throw new IllegalStateException("el menu de la mesa arcana no esta registrado");
             // Mesa tipo catalogo: una espada de diamante ve Afilado y Vampirismo, con su coste.
             var espada = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
             var opciones = net.diesirae.encantamientos.mesa.Catalogo.opciones(server.registryAccess(), espada);
