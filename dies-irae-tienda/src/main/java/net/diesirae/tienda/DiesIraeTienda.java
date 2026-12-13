@@ -38,7 +38,7 @@ public class DiesIraeTienda implements ModInitializer {
         Puntos.register();
         TiendaComandos.register();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            if (System.getenv("DIESIRAE_AUDIT") != null) auditarYSalir(server);
+            if (System.getenv("DIESIRAE_AUDIT") != null || System.getenv("DIESIRAE_AUDIT_TIENDA") != null) auditarYSalir(server);
         });
     }
 
