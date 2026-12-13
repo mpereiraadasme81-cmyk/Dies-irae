@@ -70,6 +70,7 @@ public class PantallaConfig extends Screen {
     private boolean confirmarSalir;
     private List<Fila> filas = new ArrayList<>();
     private int visibles;
+    private boolean iniciada;
 
     public PantallaConfig(JsonObject datos) {
         super(Component.literal("Dies Irae · Configuración"));
@@ -111,7 +112,7 @@ public class PantallaConfig extends Screen {
             mensaje = Component.literal(datos.get("mensaje").getAsString())
                 .withStyle(ok ? ChatFormatting.GREEN : ChatFormatting.RED);
         }
-        if (this.minecraft != null) rebuildWidgets();
+        if (iniciada) rebuildWidgets();
     }
 
     private ModMenu mod() {
@@ -233,6 +234,7 @@ public class PantallaConfig extends Screen {
 
     @Override
     protected void init() {
+        iniciada = true;
         ModMenu m = mod();
 
 

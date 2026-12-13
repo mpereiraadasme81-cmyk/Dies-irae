@@ -45,8 +45,8 @@ public class DiesIraeConfigCliente implements ClientModInitializer {
                 return;
             }
             Minecraft mc = Minecraft.getInstance();
-            if (mc.screen instanceof PantallaConfig abierta) abierta.recibir(datos);
-            else if (!datos.has("guardado")) mc.setScreen(new PantallaConfig(datos));
+            if (mc.gui.screen() instanceof PantallaConfig abierta) abierta.recibir(datos);
+            else if (!datos.has("guardado")) mc.gui.setScreen(new PantallaConfig(datos));
         });
     }
 }
