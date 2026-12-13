@@ -38,11 +38,10 @@ public final class Catalogo {
      * Precios y reglas de la mesa. En el servidor salen de la config; el cliente los recibe del menu
      * (asi la pantalla muestra los precios del servidor aunque la config local sea otra).
      */
-    public record Precios(int comun, int pocoComun, int raro, int muyRaro, int lapisPorNivel, boolean encantarLibros, boolean incluirTesoro) {
+    public record Precios(int niveles, int lapis, boolean encantarLibros, boolean incluirTesoro) {
         public static Precios desdeConfig() {
             var c = cfg();
-            return new Precios(c.nivelesPorNivel.comun, c.nivelesPorNivel.pocoComun, c.nivelesPorNivel.raro,
-                c.nivelesPorNivel.muyRaro, c.lapisPorNivel, c.encantarLibros, c.incluirTesoro);
+            return new Precios(Math.max(0, c.nivelesPorEncantamiento), Math.max(0, c.lapisPorEncantamiento), c.encantarLibros, c.incluirTesoro);
         }
     }
 
@@ -83,15 +82,6 @@ public final class Catalogo {
         return lista;
     }
 
-    /** Niveles de experiencia por cada nivel del encantamiento, segun su rareza (peso). */
-    public static int nivelesPorNivel(Enchantment e, Precios p) {
-        int peso = e.getWeight();
-        if (peso >= 10) return p.comun();
-        if (peso >= 5) return p.pocoComun();
-        if (peso >= 2) return p.raro();
-        return p.muyRaro();
-    }
-
     public static String rareza(Enchantment e) {
         int peso = e.getWeight();
         if (peso >= 10) return "Común";
@@ -105,13 +95,9 @@ public final class Catalogo {
         return coste(e, desde, hasta, Precios.desdeConfig());
     }
 
+    /** Cada encantamiento cuesta lo mismo, se suba al nivel que se suba. */
     public static Coste coste(Enchantment e, int desde, int hasta, Precios p) {
-        int niveles = 0, lapis = 0;
-        for (int n = desde + 1; n <= hasta; n++) {
-            niveles += nivelesPorNivel(e, p) * n;
-            lapis += p.lapisPorNivel() * n;
-        }
-        return new Coste(niveles, lapis);
+        return hasta > desde ? new Coste(p.niveles(), p.lapis()) : new Coste(0, 0);
     }
 
     public static int lapisDe(Player jugador) {

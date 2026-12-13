@@ -18,16 +18,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pantalla de la Mesa arcana. Todo dibujado con fill/outline (sin texturas), con la misma paleta que la tienda:
- * fondo #1A0F0F, paneles #261616, barra roja #8B1A1A con borde dorado #C9A227, texto crema/gris,
+ * Pantalla de la Mesa arcana. Todo dibujado con fill/outline (sin texturas), paleta celeste:
+ * fondo #0C1822, paneles #12263A, barra #1F6E9C con borde celeste #8FDCFF, texto blanco azulado/gris,
  * niveles de XP en verde y lapislazuli en azul.
  */
 public class MesaArcanaScreen extends AbstractContainerScreen<MesaArcanaMenu> {
-    private static final int FONDO = 0xFF1A0F0F, PANEL = 0xFF261616, PANEL_SEL = 0xFF331C1C, OSCURO = 0xFF140B0B;
-    private static final int ROJO = 0xFF8B1A1A, DORADO = 0xFFC9A227, MARRON = 0xFF5A3C28;
-    private static final int CREMA = 0xFFE8DCC0, GRIS = 0xFF8C7D6E, ROJO_TXT = 0xFFE04848, ROJO_MAL = 0xFFB04040;
-    private static final int VERDE = 0xFF7FD14F, VERDE_F = 0xFF1E3016, AZUL = 0xFF4A78E0, AZUL_F = 0xFF16203A;
-    private static final int MORADO = 0xFFC878DC, MORADO_F = 0xFF3A102A;
+    // Paleta celeste (Martin, 2026-12-13). Los nombres de las constantes indican su papel, no el color.
+    private static final int FONDO = 0xFF0C1822, PANEL = 0xFF12263A, PANEL_SEL = 0xFF1A3850, OSCURO = 0xFF08121A;
+    private static final int ROJO = 0xFF1F6E9C, DORADO = 0xFF8FDCFF, MARRON = 0xFF2C4C66;
+    private static final int CREMA = 0xFFE6F4FB, GRIS = 0xFF7F9BAE, ROJO_TXT = 0xFFFF7A7A, ROJO_MAL = 0xFFE05A5A;
+    private static final int VERDE = 0xFF7FD14F, VERDE_F = 0xFF15301E, AZUL = 0xFF6F9BFF, AZUL_F = 0xFF14204A;
+    private static final int MORADO = 0xFF5BD0F5, MORADO_F = 0xFF0F3A52;
 
     private static final int LISTA_X = 182, LISTA_Y = 42, LISTA_W = 170, FILA_H = 20, FILAS = 10;
     private static final int DET_X = 360, DET_W = 94;
@@ -120,11 +121,14 @@ public class MesaArcanaScreen extends AbstractContainerScreen<MesaArcanaMenu> {
         g.fill(leftPos + 1, topPos + 1, leftPos + W - 1, topPos + 19, ROJO);
         g.fill(leftPos + 1, topPos + 19, leftPos + W - 1, topPos + 20, DORADO);
         texto(g, "☩ MESA ARCANA · DIES IRAE", 8, 6, DORADO);
+        boolean pideLapis = menu.precios().lapis() > 0;
         String lap = "◆ " + lapis() + " lapislázuli";
         String xp = "✦ " + jugador.experienceLevel + " niveles";
-        int lapW = font.width(lap) + 10, xpW = font.width(xp) + 10;
-        caja(g, W - 6 - lapW, 4, lapW, 13, AZUL_F, AZUL);
-        texto(g, lap, W - 1 - lapW, 7, AZUL);
+        int lapW = pideLapis ? font.width(lap) + 10 : -6, xpW = font.width(xp) + 10;
+        if (pideLapis) {
+            caja(g, W - 6 - lapW, 4, lapW, 13, AZUL_F, AZUL);
+            texto(g, lap, W - 1 - lapW, 7, AZUL);
+        }
         caja(g, W - 12 - lapW - xpW, 4, xpW, 13, VERDE_F, VERDE);
         texto(g, xp, W - 7 - lapW - xpW, 7, VERDE);
 
@@ -259,9 +263,9 @@ public class MesaArcanaScreen extends AbstractContainerScreen<MesaArcanaMenu> {
             boolean infinito = jugador.hasInfiniteMaterials();
             boolean xpOk = infinito || jugador.experienceLevel >= c.niveles();
             boolean lapOk = infinito || lapis() >= c.lapis();
-            texto(g, "✦ " + c.niveles() + " niveles", DET_X + 4, y, xpOk ? VERDE : ROJO_MAL);
+            texto(g, "✦ " + c.niveles() + (c.niveles() == 1 ? " nivel" : " niveles"), DET_X + 4, y, xpOk ? VERDE : ROJO_MAL);
             y += 11;
-            texto(g, "◆ " + c.lapis() + " lapislázuli", DET_X + 4, y, lapOk ? AZUL : ROJO_MAL);
+            if (c.lapis() > 0) texto(g, "◆ " + c.lapis() + " lapislázuli", DET_X + 4, y, lapOk ? AZUL : ROJO_MAL);
             puede = xpOk && lapOk;
             estado = puede ? "Tienes suficiente" : (!xpOk ? "Te faltan niveles" : "Te falta lapislázuli");
             colorEstado = puede ? VERDE : ROJO_MAL;
@@ -358,7 +362,7 @@ public class MesaArcanaScreen extends AbstractContainerScreen<MesaArcanaMenu> {
 
     private void clic() {
         minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-            net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1f));
+            net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK));
     }
 
     @Override

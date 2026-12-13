@@ -26,7 +26,7 @@ public class MesaArcanaMenu extends AbstractContainerMenu {
     /** Tamano de la pantalla y posicion de las casillas (la pantalla del cliente usa los mismos valores). */
     public static final int ANCHO = 460, ALTO = 248;
     public static final int CASILLA_X = 83, CASILLA_Y = 36;
-    public static final int INV_X = 10, INV_Y = 166, HOTBAR_Y = 226;
+    public static final int INV_X = 10, INV_Y = 166, HOTBAR_Y = 224;
 
     private final Container entrada;
     private final ContainerLevelAccess acceso;
@@ -34,7 +34,7 @@ public class MesaArcanaMenu extends AbstractContainerMenu {
 
     /** Cliente. */
     public MesaArcanaMenu(int id, Inventory inventario) {
-        this(id, inventario, ContainerLevelAccess.NULL, new SimpleContainerData(7));
+        this(id, inventario, ContainerLevelAccess.NULL, new SimpleContainerData(4));
     }
 
     /** Servidor. */
@@ -53,37 +53,38 @@ public class MesaArcanaMenu extends AbstractContainerMenu {
                 MesaArcanaMenu.this.slotsChanged(this);
             }
         };
-        addSlot(new Slot(entrada, 0, CASILLA_X, CASILLA_Y) {
+        addSlot(new Slot(entrada, 0, CASILLA_X, CASILLA_Y, seccionEntrada()) {
             @Override
             public int getMaxStackSize() {
                 return 1;
             }
         });
-        for (int fila = 0; fila < 3; fila++)
-            for (int col = 0; col < 9; col++)
-                addSlot(new Slot(inventario, col + fila * 9 + 9, INV_X + col * 18, INV_Y + fila * 18));
-        for (int col = 0; col < 9; col++)
-            addSlot(new Slot(inventario, col, INV_X + col * 18, HOTBAR_Y));
+        addStandardInventorySlots(inventario, INV_X, INV_Y);
         addDataSlots(datos);
+    }
+
+    /** La seccion de la casilla del objeto (la que no es del inventario del jugador). */
+    private static Slot.Section seccionEntrada() {
+        for (Slot.Section s : Slot.Section.values()) {
+            String n = s.name();
+            if (!n.contains("PLAYER") && !n.contains("HOTBAR") && !n.contains("INVENTORY")) return s;
+        }
+        return Slot.Section.values()[0];
     }
 
     private static ContainerData datosDesdeConfig() {
         Catalogo.Precios p = Catalogo.Precios.desdeConfig();
-        SimpleContainerData d = new SimpleContainerData(7);
-        d.set(0, p.comun());
-        d.set(1, p.pocoComun());
-        d.set(2, p.raro());
-        d.set(3, p.muyRaro());
-        d.set(4, p.lapisPorNivel());
-        d.set(5, p.encantarLibros() ? 1 : 0);
-        d.set(6, p.incluirTesoro() ? 1 : 0);
+        SimpleContainerData d = new SimpleContainerData(4);
+        d.set(0, p.niveles());
+        d.set(1, p.lapis());
+        d.set(2, p.encantarLibros() ? 1 : 0);
+        d.set(3, p.incluirTesoro() ? 1 : 0);
         return d;
     }
 
     /** Precios del servidor (en el cliente llegan sincronizados). */
     public Catalogo.Precios precios() {
-        return new Catalogo.Precios(datos.get(0), datos.get(1), datos.get(2), datos.get(3), datos.get(4),
-            datos.get(5) != 0, datos.get(6) != 0);
+        return new Catalogo.Precios(datos.get(0), datos.get(1), datos.get(2) != 0, datos.get(3) != 0);
     }
 
     public ItemStack objeto() {

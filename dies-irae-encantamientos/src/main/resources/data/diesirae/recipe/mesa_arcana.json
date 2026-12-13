@@ -2,13 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "OLO",
+    "OSO",
     "LML",
     "OLO"
   ],
   "key": {
     "O": "minecraft:crying_obsidian",
     "L": "minecraft:lapis_block",
+    "S": "minecraft:nether_star",
     "M": "minecraft:enchanting_table"
   },
   "result": {
