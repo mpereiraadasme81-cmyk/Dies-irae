@@ -12,6 +12,7 @@ Mod de Fabric de **cliente y servidor** (como dies-irae-armas): se pone en la ca
 
 - **Cabeza al morir**: donde muere un jugador aparece una valla de ladrillo del Nether con su cabeza encima. Busca un hueco libre cerca (nunca reemplaza cofres ni bloques, ni la pone en lava o en el vacío); si no hay sitio, la cabeza cae al suelo. Por defecto solo en muertes PvP (también si te tiran al vacío o a la lava tras pegarte, o si haces combat log); con `"soloPvp": false` en la sección `cabezaAlMorir` pasa en cualquier muerte.
 
+- **Cartel "Dies irae" al morir**: cuando muere un jugador, todos los conectados ven en grande **Dies irae** (rojo oscuro) con `<jugador> ha caído` debajo (`... a manos de <asesino>` si lo mató otro jugador), y suena el comienzo del canto gregoriano *Dies irae* tocado con el piano del juego y un bajo. Solo paquetes vanilla: no hace falta mod en el cliente. Sección `cartelMuerte`: textos, colores, duración, `soloPvp`, `musica`, `volumen`, `ticksPorNota`.
 
 - **/afk** (antes era el mod aparte dies-irae-afk): `/afk` → tienes que quedarte **5 s quieto** y después eres inmortal.
   - No se puede usar en combate, con un **enemigo a 50 bloques o menos** (de otro clan o sin clan), dentro de la tormenta, en el aire, montado, planeando o en lava.
