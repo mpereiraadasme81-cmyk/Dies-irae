@@ -54,7 +54,7 @@ public final class Tienda {
     public static ItemStack crear(HolderLookup.Provider registros, String texto, int cantidad) {
         ItemStack base = CACHE.computeIfAbsent(texto, t -> {
             try {
-                return new ItemParser(registros).parse(new StringReader(t)).createItemStack(1, false);
+                return new ItemParser(registros).parse(new StringReader(t)).createItemStack(1);
             } catch (Exception e) {
                 DiesIraeTienda.LOGGER.warn("Tienda: no se pudo crear el objeto {} ({})", t, e.getMessage());
                 return ItemStack.EMPTY;
@@ -208,7 +208,7 @@ public final class Tienda {
             }
             Component nombre = stack.getHoverName();
             int cantidad = stack.getCount();
-            jugador.getInventory().placeItemBackInInventory(stack); // si no cabe, lo suelta al suelo
+            jugador.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY); // si no cabe, lo suelta al suelo
             jugador.sendSystemMessage(Component.literal("Comprado: " + cantidad + "x ").withStyle(ChatFormatting.GREEN)
                 .append(nombre.copy()));
             jugador.level().playSound(null, jugador.getX(), jugador.getY(), jugador.getZ(),
