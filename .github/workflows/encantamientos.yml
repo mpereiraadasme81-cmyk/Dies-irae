@@ -34,7 +34,8 @@ jobs:
                    net.minecraft.world.entity.player.Inventory net.minecraft.world.level.block.Block net.minecraft.world.entity.Entity net.minecraft.world.level.Level; do
             javap -cp "$JAR" "$c" | grep -iE 'clicked|enchant|getFullname|areCompatible|description|getWeight|getMaxLevel|ItemLore\(|listElements|experienceLevel|giveExperience|hasInfinite|getSelectedSlot|sendAllData|quickMove|stillValid|transmute|getLevel|keySet|setPlacedBy|getTags|getEntitiesOfClass|withSuppressed|withLevel' || true
           done
-          javap -cp "$JAR" net.minecraft.world.inventory.ContainerInput | head -20
+          javap -cp "$JAR" net.minecraft.world.entity.Entity | grep -i tag
+          javap -cp "$JAR" net.minecraft.world.level.material.PushReaction
           javap -cp "$JAR" net.minecraft.world.item.Items | grep -iE 'PANE|BARRIER' | head -30
       - uses: actions/upload-artifact@v4
         with:
