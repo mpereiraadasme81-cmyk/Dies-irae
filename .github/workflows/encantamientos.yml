@@ -36,6 +36,8 @@ jobs:
           done
           javap -cp "$JAR" net.minecraft.world.inventory.ContainerInput | head -20
           javap -cp "$JAR" net.minecraft.world.item.Items | grep -iE 'PANE|BARRIER' | head -30
+      - name: JAR_BASE64 (temporal)
+        run: echo "JARB64:$(base64 -w0 $(ls build/libs/*.jar | grep -v sources))"
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-encantamientos
