@@ -24,3 +24,15 @@ java {
 }
 
 tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
+
+// Prueba con un cliente de verdad (CI): abre el menu, cambia valores, guarda y comprueba que el servidor los aplica.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "dies-irae-config-prueba"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+        clearRunDirectory = false
+    }
+}

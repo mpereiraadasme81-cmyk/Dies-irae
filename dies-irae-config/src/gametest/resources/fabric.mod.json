@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-config-prueba",
+  "version": "1.0.0",
+  "name": "Dies Irae - Configuración (prueba)",
+  "environment": "*",
+  "license": "All-Rights-Reserved",
+  "entrypoints": {
+    "fabric-client-gametest": ["net.diesirae.config.prueba.PruebaMenuConfig"]
+  }
+}

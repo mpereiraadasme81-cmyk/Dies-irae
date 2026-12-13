@@ -115,6 +115,11 @@ public class PantallaConfig extends Screen {
         if (iniciada) rebuildWidgets();
     }
 
+    /** El aviso de arriba (para la prueba automatica). */
+    public String mensaje() {
+        return mensaje.getString();
+    }
+
     private ModMenu mod() {
         return actual == null ? null : mods.get(actual);
     }
