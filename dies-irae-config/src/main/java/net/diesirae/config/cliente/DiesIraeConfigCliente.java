@@ -26,6 +26,13 @@ public class DiesIraeConfigCliente implements ClientModInitializer {
             InputConstants.UNKNOWN.getValue() /* sin tecla (en 26.4 es 0, no -1) */, categoria));
 
         ClientTickEvents.END_CLIENT_TICK.register(cliente -> {
+            // La version 0.1.0 creaba la tecla con -1, que en 26.4 crashea al entrar al mundo; si quedo guardada
+            // asi en options.txt, se deja sin asignar.
+            if (KeyMappingHelper.getBoundKeyOf(tecla).getValue() < 0) {
+                tecla.setKey(InputConstants.UNKNOWN);
+                KeyMapping.resetMapping();
+                cliente.options.save();
+            }
             while (tecla.consumeClick()) {
                 if (cliente.player == null) continue;
                 if (ClientPlayNetworking.canSend(Paquetes.PedirMenu.TYPE)) {
