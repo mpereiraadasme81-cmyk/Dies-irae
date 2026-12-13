@@ -60,7 +60,7 @@ public class PruebaMenuConfig implements FabricClientGameTest {
             ctx.waitTicks(20);
             abrirMenu(ctx);
             pulsar(ctx, "Reglas y AFK", 0);
-            pulsar(ctx, "▶ Afk", 0);
+            pulsar(ctx, "▶ AFK", 0);
             escribir(ctx, "Segundos preparacion", "9");
             pulsar(ctx, "Guardar y aplicar", 0);
             esperarGuardado(ctx);
