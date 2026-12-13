@@ -38,6 +38,16 @@ public final class Puntos {
         public String nombre = "";
         public int almas;
         public int esencia;
+        /** Estadisticas (no se gastan). */
+        public int kills;
+        public int muertes;
+        public int jefes;
+        public int almasGanadas;
+        public int esenciaGanada;
+
+        public String kd() {
+            return muertes == 0 ? String.valueOf(kills) : String.format(java.util.Locale.ROOT, "%.2f", kills / (double) muertes);
+        }
     }
 
     private static Map<String, Saldo> saldos = new HashMap<>();
@@ -55,6 +65,12 @@ public final class Puntos {
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> guardar());
         ServerTickEvents.END_SERVER_TICK.register(s -> {
             if (sucio && s.getTickCount() % 200 == 0) guardar();
+        });
+
+        // Que todos los que entran salgan en la tabla de posiciones aunque no tengan puntos.
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            saldo(handler.player);
+            sucio = true;
         });
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entidad, fuente, base, recibido, bloqueado) -> {
@@ -77,7 +93,11 @@ public final class Puntos {
     // ------------------------------------------------------------ ganar puntos
 
     private static void alMorirJugador(ServerPlayer victima) {
+        if (victima.isCreative() || victima.isSpectator()) return;
+        saldo(victima).muertes++;
+        sucio = true;
         if (!(victima.getKillCredit() instanceof ServerPlayer asesino) || asesino == victima) return;
+        saldo(asesino).kills++;
         var cfg = DiesIraeTienda.config();
         long ahora = System.currentTimeMillis();
         String clave = asesino.getUUID() + "|" + victima.getUUID();
@@ -90,7 +110,7 @@ public final class Puntos {
         }
         ULTIMAS_KILLS.put(clave, ahora);
         if (cfg.almasPorKill > 0) {
-            sumar(asesino, cfg.almasPorKill, 0);
+            ganar(asesino, cfg.almasPorKill, 0);
             avisar(asesino, "+" + cfg.almasPorKill + " Almas", ChatFormatting.RED);
         }
         if (cfg.almasQuePierdeLaVictima > 0) {
@@ -119,8 +139,10 @@ public final class Puntos {
                 if (p != null) premiados.add(p);
             }
         }
+        boolean especial = cfg.esenciaPorMob.containsKey(id);
         for (ServerPlayer p : premiados) {
-            sumar(p, 0, esencia);
+            if (especial) saldo(p).jefes++;
+            ganar(p, 0, esencia);
             avisar(p, "+" + esencia + " Esencia", ChatFormatting.AQUA);
         }
     }
@@ -152,23 +174,42 @@ public final class Puntos {
         sucio = true;
     }
 
-    /** Cobra el precio. modo 0 = solo Almas, 1 = solo Esencia, 2 = mezcla (primero Almas). false si no alcanza. */
-    public static boolean cobrar(ServerPlayer p, int precio, int modo) {
+    /** Puntos ganados (cuentan para las estadisticas). Los de /puntos dar y las ventas no cuentan como ganados en combate. */
+    public static void ganar(ServerPlayer p, int almas, int esencia) {
         Saldo s = saldo(p);
+        s.almasGanadas += Math.max(0, almas);
+        s.esenciaGanada += Math.max(0, esencia);
+        sumar(p, almas, esencia);
+    }
+
+    /** Valor total en Esencia (para ordenar). */
+    public static long valor(Saldo s) {
+        return (long) s.almas * DiesIraeTienda.config().esenciaPorAlma + s.esencia;
+    }
+
+    /**
+     * Cobra un precio en Almas. modo 0 = solo Almas, 1 = solo Esencia (precio * cambio), 2 = mezcla (primero Almas,
+     * lo que falta en Esencia al cambio). false si no alcanza.
+     */
+    public static boolean cobrar(ServerPlayer p, int precioAlmas, int modo) {
+        Saldo s = saldo(p);
+        int k = DiesIraeTienda.config().esenciaPorAlma;
+        long enEsencia = (long) precioAlmas * k;
         switch (modo) {
             case 0 -> {
-                if (s.almas < precio) return false;
-                s.almas -= precio;
+                if (s.almas < precioAlmas) return false;
+                s.almas -= precioAlmas;
             }
             case 1 -> {
-                if (s.esencia < precio) return false;
-                s.esencia -= precio;
+                if (s.esencia < enEsencia) return false;
+                s.esencia -= (int) enEsencia;
             }
             default -> {
-                if (s.almas + s.esencia < precio) return false;
-                int deAlmas = Math.min(s.almas, precio);
+                int deAlmas = Math.min(s.almas, precioAlmas);
+                long resto = (long) (precioAlmas - deAlmas) * k;
+                if (s.esencia < resto) return false;
                 s.almas -= deAlmas;
-                s.esencia -= precio - deAlmas;
+                s.esencia -= (int) resto;
             }
         }
         sucio = true;

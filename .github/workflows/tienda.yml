@@ -32,7 +32,7 @@ jobs:
           JAR=$(find ~/.gradle/caches -name 'minecraft-merged*26.4*.jar' | grep -v sources | head -1)
           echo "$JAR"
           for c in net.minecraft.world.inventory.AbstractContainerMenu net.minecraft.world.inventory.ChestMenu \
-                   net.minecraft.commands.arguments.item.ItemParser net.minecraft.commands.arguments.item.ItemInput net.minecraft.util.Prediction \
+                   net.minecraft.commands.arguments.item.ItemParser net.minecraft.world.item.component.ResolvableProfile \
                    net.minecraft.world.SimpleMenuProvider; do
             javap -cp "$JAR" "$c" || true
           done

@@ -19,13 +19,38 @@ import java.util.Map;
 /**
  * config/dies-irae-tienda.json. Se puede editar con el servidor encendido y aplicar con /tienda recargar.
  *
- * Dos monedas: Almas (se ganan matando jugadores) y Esencia (se ganan matando mobs). Cada objeto tiene un solo
- * precio y se puede pagar con cualquiera de las dos: clic izquierdo = Almas, clic derecho = Esencia,
- * shift+clic = mezcla (gasta primero Almas y el resto de Esencia).
+ * Dos monedas: Almas (se ganan matando jugadores) y Esencia (jefes y vender). Cada precio esta en Almas y se puede
+ * pagar tambien en Esencia al cambio esenciaPorAlma (1 Alma = 4 Esencia): clic izquierdo = Almas,
+ * clic derecho = Esencia, shift+clic = mezcla (gasta primero Almas y el resto en Esencia).
+ * Casi todo se cambia in-game con /tienda admin.
  */
 public class TiendaConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("dies-irae-tienda.json");
+
+    // ------------------------------------------------------------ cambio e interfaz
+
+    /** Cuanta Esencia vale 1 Alma. Un objeto de 10 Almas cuesta 10 * esto en Esencia. */
+    public int esenciaPorAlma = 4;
+
+    public static class Interfaz {
+        public String tituloTienda = "Tienda de Dies Irae";
+        public String tituloEstadisticas = "Tus estadísticas";
+        public String tituloRanking = "Tabla de posiciones";
+        /** Cristal (u otro objeto) que rellena los huecos vacios de las filas de botones. */
+        public String relleno = "minecraft:black_stained_glass_pane";
+        /** Boton de "tus puntos" arriba a la derecha de la tienda (abre las estadisticas). */
+        public String iconoPuntos = "minecraft:experience_bottle";
+        /** Boton de la tabla de posiciones en la tienda. */
+        public String iconoRanking = "minecraft:gold_block";
+        /** Iconos de las monedas en las estadisticas. */
+        public String iconoAlmas = "minecraft:soul_lantern";
+        public String iconoEsencia = "minecraft:amethyst_shard";
+        /** false = en la tienda solo se ve el precio en Almas (se puede seguir pagando con Esencia). */
+        public boolean mostrarPrecioEsencia = true;
+    }
+
+    public Interfaz interfaz = new Interfaz();
 
     // ------------------------------------------------------------ como se ganan los puntos
 
@@ -54,6 +79,7 @@ public class TiendaConfig {
         /** Objeto exacto (con nombre, encantamientos...) cuando se añade desde /tienda editar. Si esta, manda sobre "item". */
         public JsonObject objeto;
         public int cantidad = 1;
+        /** En Almas. En Esencia cuesta precio * esenciaPorAlma. En categorias de venta: lo que se recibe, en "moneda". */
         public int precio = 1;
         /** Solo en categorias de venta: que moneda recibe quien vende, "almas" o "esencia". */
         public String moneda = "esencia";
@@ -175,6 +201,8 @@ public class TiendaConfig {
         TiendaConfig def = new TiendaConfig();
         if (config.esenciaPorMob == null) config.esenciaPorMob = def.esenciaPorMob;
         if (config.categorias == null) config.categorias = def.categorias;
+        if (config.interfaz == null) config.interfaz = new Interfaz();
+        if (config.esenciaPorAlma < 1) config.esenciaPorAlma = 1;
         config.categorias.removeIf(c -> c == null);
         for (Categoria c : config.categorias) {
             if (c.articulos == null) c.articulos = new ArrayList<>();

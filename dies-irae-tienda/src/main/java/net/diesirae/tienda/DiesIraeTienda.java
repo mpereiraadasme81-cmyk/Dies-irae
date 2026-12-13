@@ -37,6 +37,7 @@ public class DiesIraeTienda implements ModInitializer {
         config = TiendaConfig.load();
         Puntos.register();
         TiendaComandos.register();
+        net.diesirae.tienda.gui.Entrada.register();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             if (System.getenv("DIESIRAE_AUDIT") != null || System.getenv("DIESIRAE_AUDIT_TIENDA") != null) auditarYSalir(server);
         });
@@ -80,6 +81,8 @@ public class DiesIraeTienda implements ModInitializer {
             if (config.esenciaDe("minecraft:zombie", true) != 0 || config.esenciaDe("minecraft:wither", true) != 100
                     || config.esenciaDe("minecraft:cow", false) != 0)
                 throw new IllegalStateException("tabla de Esencia");
+            // Cambio 1:4 y pago mezclado (sin jugador: se prueba la cuenta con un saldo de mentira no hace falta).
+            if (config.esenciaPorAlma != 4) throw new IllegalStateException("el cambio por defecto deberia ser 1:4");
             LOGGER.info("DIESIRAE_AUDIT OK (tienda)");
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {

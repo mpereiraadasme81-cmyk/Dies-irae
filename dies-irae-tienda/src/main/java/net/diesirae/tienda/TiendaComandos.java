@@ -28,7 +28,10 @@ import java.util.function.Function;
 /**
  * Jugadores:
  *   /tienda                       abre la tienda          /puntos [jugador]   saldo
+ *   /estadisticas [jugador] (/stats)   kills, muertes, jefes, Almas, Esencia
+ *   /ranking (/top)               tabla de posiciones de todos los jugadores
  * Admins (todo se guarda en config/dies-irae-tienda.json al momento):
+ *   /tienda admin                 menu de administracion (interfaz, categorias, puntos, cambio, mobs)
  *   /tienda editar                modo edición del cofre (añadir, precios, cantidades, quitar, mover)
  *   /tienda categoria crear|crear-venta <nombre> · borrar <n> · renombrar <n> <nombre> · icono <n> (objeto en la mano)
  *   /tienda ganar                 muestra cómo se ganan los puntos
@@ -56,6 +59,10 @@ public final class TiendaComandos {
                 Tienda.abrir(p, 0, false);
                 return 1;
             })
+            .then(Commands.literal("admin").requires(admin).executes(ctx -> {
+                net.diesirae.tienda.gui.AdminMenu.abrir(ctx.getSource().getPlayerOrException());
+                return 1;
+            }))
             .then(Commands.literal("editar").requires(admin).executes(ctx -> {
                 Tienda.abrir(ctx.getSource().getPlayerOrException(), 0, true);
                 return 1;
@@ -148,6 +155,37 @@ public final class TiendaComandos {
             puntos.then(lit.then(arg));
         }
         d.register(puntos);
+
+        // ---- estadisticas y tabla de posiciones
+        for (String nombre : new String[] {"estadisticas", "stats"}) {
+            d.register(Commands.literal(nombre)
+                .executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    net.diesirae.tienda.gui.EstadisticasMenu.abrir(p, p.getUUID());
+                    return 1;
+                })
+                .then(Commands.argument("jugador", StringArgument.word())
+                    .suggests(SuggestionProviders.serverOnly((server, ctx, b) -> {
+                        for (var s : Puntos.todos().values()) if (s.nombre != null) b.suggest(s.nombre);
+                        return b.buildFuture();
+                    }))
+                    .executes(ctx -> {
+                        String n = StringArgument.getString(ctx, "jugador");
+                        for (var e : Puntos.todos().entrySet()) {
+                            if (n.equalsIgnoreCase(e.getValue().nombre)) {
+                                net.diesirae.tienda.gui.EstadisticasMenu.abrir(ctx.getSource().getPlayerOrException(), java.util.UUID.fromString(e.getKey()));
+                                return 1;
+                            }
+                        }
+                        return error(ctx, "No conozco a " + n + ".");
+                    })));
+        }
+        for (String nombre : new String[] {"ranking", "top"}) {
+            d.register(Commands.literal(nombre).executes(ctx -> {
+                net.diesirae.tienda.gui.RankingMenu.abrir(ctx.getSource().getPlayerOrException());
+                return 1;
+            }));
+        }
     }
 
     private static void numero(LiteralArgumentBuilder<CommandSourceStack> padre, String nombre, String desc,
