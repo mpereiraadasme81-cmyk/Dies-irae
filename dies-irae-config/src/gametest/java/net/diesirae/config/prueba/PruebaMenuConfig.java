@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.KeyEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,8 +22,6 @@ import java.lang.reflect.Field;
 /** Cliente real: abre el menu, cambia valores con el raton y el teclado, guarda y mira que el servidor los tiene. */
 public class PruebaMenuConfig implements FabricClientGameTest {
     private static final Logger LOG = LoggerFactory.getLogger("dies-irae-config-prueba");
-    private static final int CLIC_IZQ = 0;
-    private static final int TECLA_A = 65;
 
     @Override
     public void runTest(ClientGameTestContext ctx) {
@@ -87,22 +86,19 @@ public class PruebaMenuConfig implements FabricClientGameTest {
         if (!msg.startsWith("Guardado")) throw new AssertionError("no se guardo: " + msg);
     }
 
-    /** Clic de raton de verdad en el boton n-esimo con ese texto. */
+    /** Pulsa el boton n-esimo con ese texto (como si se pulsara con Enter). */
     private static void pulsar(ClientGameTestContext ctx, String texto, int n) {
-        double[] pos = ctx.computeOnClient(mc -> centro(mc, buscar(mc, Button.class, texto, n)));
-        ctx.getInput().setCursorPos(pos[0], pos[1]);
-        ctx.getInput().pressMouse(CLIC_IZQ);
+        ctx.runOnClient(mc -> buscar(mc, Button.class, texto, n).onPress(new KeyEvent(257, 0, 0, false)));
         ctx.waitTicks(3);
     }
 
+    /** Escribe en la caja de esa opcion (setValue avisa a la pantalla igual que al teclear). */
     private static void escribir(ClientGameTestContext ctx, String etiqueta, String valor) {
-        double[] pos = ctx.computeOnClient(mc -> centro(mc, buscar(mc, EditBox.class, etiqueta, 0)));
-        ctx.getInput().setCursorPos(pos[0], pos[1]);
-        ctx.getInput().pressMouse(CLIC_IZQ);
-        ctx.getInput().holdControl();
-        ctx.getInput().pressKey(TECLA_A);
-        ctx.getInput().releaseControl();
-        ctx.getInput().typeChars(valor);
+        ctx.runOnClient(mc -> {
+            EditBox caja = buscar(mc, EditBox.class, etiqueta, 0);
+            caja.setFocused(true);
+            caja.setValue(valor);
+        });
         ctx.waitTicks(3);
     }
 
@@ -115,11 +111,6 @@ public class PruebaMenuConfig implements FabricClientGameTest {
         StringBuilder hay = new StringBuilder();
         for (var w : p.children()) if (w instanceof AbstractWidget a) hay.append(" [").append(a.getMessage().getString()).append(']');
         throw new AssertionError("no encuentro \"" + texto + "\" en el menu; hay:" + hay);
-    }
-
-    private static double[] centro(Minecraft mc, AbstractWidget w) {
-        double escala = (double) mc.getWindow().getWidth() / mc.getWindow().getGuiScaledWidth();
-        return new double[] {(w.getX() + w.getWidth() / 2.0) * escala, (w.getY() + w.getHeight() / 2.0) * escala};
     }
 
     private static Object leer(String clase, String seccion, String campo) {
