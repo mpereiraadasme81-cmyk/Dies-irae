@@ -27,20 +27,16 @@ jobs:
         run: gradle build --stacktrace
       # Si no compila, muestra las firmas reales de 26.4 de las clases que usa el mod.
       - name: Firmas de Minecraft 26.4
-        if: failure()
+        if: always()
         run: |
           JAR=$(find ~/.gradle/caches -name 'minecraft-merged*26.4*.jar' | grep -v sources | head -1)
-          echo "$JAR"
-          for c in net.minecraft.world.inventory.AbstractContainerMenu net.minecraft.world.inventory.ChestMenu \
-                   net.minecraft.commands.arguments.item.ItemParser net.minecraft.world.item.component.ResolvableProfile \
-                   net.minecraft.world.SimpleMenuProvider; do
-            javap -cp "$JAR" "$c" || true
+          for c in net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.GuiGraphicsExtractor \
+                   net.minecraft.client.gui.components.EditBox net.minecraft.client.input.MouseButtonEvent \
+                   net.minecraft.client.input.KeyEvent net.minecraft.client.input.CharacterEvent \
+                   net.minecraft.client.gui.components.events.GuiEventListener; do
+            echo "=== $c"; javap -cp "$JAR" "$c" || true
           done
-          javap -cp "$JAR" net.minecraft.world.entity.Entity | grep -i "tag\|getServer" || true
-          javap -cp "$JAR" net.minecraft.server.level.ServerPlayer net.minecraft.world.entity.player.Player | grep -i "message\|openMenu\|drop(" || true
-          javap -cp "$JAR" net.minecraft.world.entity.LivingEntity | grep -i "killcredit" || true
-          javap -cp "$JAR" net.minecraft.world.entity.player.Inventory | grep -i "add\|place" || true
-          unzip -l "$JAR" | grep -i "inventory/Click\|inventory/Container" || true
+          javap -cp "$JAR" net.minecraft.client.gui.components.events.ContainerEventHandler | grep -i mouse || true
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-tienda
