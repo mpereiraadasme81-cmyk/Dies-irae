@@ -24,11 +24,10 @@ import java.util.Locale;
  * Paleta compartida con la mesa de encantamientos.
  */
 public class PantallaTienda extends Screen {
-    // ---- paleta celeste, la misma que la mesa de encantamientos (Martin, 2026-12-13)
-    static final int FONDO = 0xFF0C1822, PANEL = 0xFF12263A, PANEL_SEL = 0xFF1A3850, ROJO = 0xFF1F6E9C, ORO = 0xFF8FDCFF,
-        MARRON = 0xFF2C4C66, CREMA = 0xFFE6F4FB, GRIS = 0xFF7F9BAE, ALMAS = 0xFFE04848, ESENCIA = 0xFF4FD1D9,
-        MEZCLA = 0xFFC878DC, OSCURO = 0xFF08121A, BLOQUEO = 0xFFE06060, VERDE = 0xFF7FD14F,
-        HOVER = 0xFF162E44, BORDE_HOVER = 0xFF5A8AAA, PISTA = 0xFF1A3044;
+    // ---- paleta Dies Irae
+    static final int FONDO = 0xFF1A0F0F, PANEL = 0xFF261616, PANEL_SEL = 0xFF371E1E, ROJO = 0xFF8B1A1A, ORO = 0xFFC9A227,
+        MARRON = 0xFF5A3C28, CREMA = 0xFFE8DCC0, GRIS = 0xFF8C7D6E, ALMAS = 0xFFE04848, ESENCIA = 0xFF4FD1D9,
+        MEZCLA = 0xFFC878DC, OSCURO = 0xFF0F0808, BLOQUEO = 0xFFAA3C3C, VERDE = 0xFF7FD14F;
 
     private static final int W = 360, H = 230, COLS = 3, FILAS = 4, CARD_W = 60, CARD_H = 41;
 
@@ -127,7 +126,7 @@ public class PantallaTienda extends Screen {
         g.text(font, "☩ " + recortar(datos.titulo().toUpperCase(Locale.ROOT), 150), x0 + 8, y0 + 8, ORO, true);
 
         // saldos y botones de arriba
-        caja(g, x0 + 168, y0 + 5, 58, 13, 0xFF2A1218, ALMAS);
+        caja(g, x0 + 168, y0 + 5, 58, 13, 0xFF3C0F0F, ORO);
         g.text(font, "☠ " + datos.almas(), x0 + 172, y0 + 8, ALMAS, true);
         caja(g, x0 + 230, y0 + 5, 66, 13, 0xFF0F282D, ESENCIA);
         g.text(font, "✦ " + datos.esencia(), x0 + 234, y0 + 8, ESENCIA, true);
@@ -165,7 +164,7 @@ public class PantallaTienda extends Screen {
             int cx = x0 + 80 + (n % COLS) * 63, cy = y0 + 43 + (n / COLS) * 44;
             boolean sel = idx == seleccion;
             boolean hover = dentro(mx, my, cx, cy, CARD_W, CARD_H);
-            caja(g, cx, cy, CARD_W, CARD_H, sel ? PANEL_SEL : hover ? HOVER : PANEL, sel ? ORO : hover ? BORDE_HOVER : MARRON);
+            caja(g, cx, cy, CARD_W, CARD_H, sel ? PANEL_SEL : hover ? 0xFF2E1A1A : PANEL, sel ? ORO : hover ? 0xFF8A6A40 : MARRON);
             g.item(a.objeto(), cx + 22, cy + 3);
             g.itemDecorations(font, a.objeto(), cx + 22, cy + 3);
             String nombre = recortar(a.objeto().getHoverName().getString(), CARD_W - 4);
@@ -178,7 +177,7 @@ public class PantallaTienda extends Screen {
         if (vis.isEmpty()) g.centeredText(font, busqueda.isBlank() ? "Nada por aquí" : "Sin resultados", x0 + 174, y0 + 120, GRIS);
 
         // barra de desplazamiento
-        g.fill(x0 + 270, y0 + 43, x0 + 273, y0 + 216, PISTA);
+        g.fill(x0 + 270, y0 + 43, x0 + 273, y0 + 216, 0xFF3C2323);
         if (filasTotales > FILAS) {
             int alto = Math.max(12, 173 * FILAS / filasTotales);
             int y = y0 + 43 + (173 - alto) * scroll / Math.max(1, filasTotales - FILAS);
