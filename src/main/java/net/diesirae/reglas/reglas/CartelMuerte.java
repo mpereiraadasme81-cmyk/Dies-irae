@@ -121,7 +121,7 @@ public final class CartelMuerte {
     private static ChatFormatting color(String nombre, ChatFormatting porDefecto) {
         if (nombre == null) return porDefecto;
         for (ChatFormatting f : ChatFormatting.values()) {
-            if (f.getColor() != null && f.getName().equalsIgnoreCase(nombre.trim())) return f;
+            if (f.ordinal() < 16 && f.name().equalsIgnoreCase(nombre.trim())) return f; // los 16 primeros son colores
         }
         return porDefecto;
     }
