@@ -25,6 +25,10 @@ jobs:
           gradle-version: '9.8.0'
       - name: Build
         run: gradle build --stacktrace
+      - name: Jar en base64 (para descargarlo desde el log)
+        run: |
+          J=$(ls build/libs/*.jar | grep -v sources)
+          echo "JAR $(basename $J)"; base64 -w0 $J; echo; echo "FIN JAR"
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-config
