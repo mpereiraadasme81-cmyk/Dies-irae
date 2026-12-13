@@ -34,6 +34,8 @@ jobs:
                    net.minecraft.world.entity.player.Inventory net.minecraft.world.item.component.ItemLore net.minecraft.core.HolderLookup\$RegistryLookup; do
             javap -cp "$JAR" "$c" | grep -iE 'clicked|enchant|getFullname|areCompatible|description|getWeight|getMaxLevel|ItemLore\(|listElements|experienceLevel|giveExperience|hasInfinite|getSelectedSlot|sendAllData|quickMove|stillValid|transmute|getLevel|keySet' || true
           done
+          javap -cp "$JAR" net.minecraft.world.inventory.ContainerInput | head -20
+          javap -cp "$JAR" net.minecraft.world.item.Items | grep -iE 'PANE|BARRIER' | head -30
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-encantamientos

@@ -14,7 +14,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -70,7 +70,7 @@ public class MesaMenu extends ChestMenu {
         int paginas = Math.max(1, (opciones.size() + POR_PAGINA - 1) / POR_PAGINA);
         if (pagina >= paginas) pagina = paginas - 1;
 
-        ItemStack relleno = nombrado(new ItemStack(Items.BLACK_STAINED_GLASS_PANE), Component.literal(" "));
+        ItemStack relleno = nombrado(new ItemStack(Items.GLASS_PANE), Component.literal(" "));
         for (int i = 0; i < pantalla.getContainerSize(); i++) pantalla.setItem(i, relleno.copy());
 
         pantalla.setItem(HUECO_OBJETO, objeto.copy());
@@ -138,10 +138,10 @@ public class MesaMenu extends ChestMenu {
     }
 
     @Override
-    public void clicked(int hueco, int boton, ClickType tipo, Player p) {
+    public void clicked(int hueco, int boton, ContainerInput tipo, Player p) {
         // Nada se mueve: se procesa el clic y se reenvia todo al cliente para deshacer su prediccion.
         try {
-            if (tipo == ClickType.PICKUP && hueco >= 0 && hueco < FILAS * 9) alPulsar(hueco, boton == 1);
+            if (tipo == ContainerInput.PICKUP && hueco >= 0 && hueco < FILAS * 9) alPulsar(hueco, boton == 1);
         } finally {
             sendAllDataToRemote();
         }
@@ -165,7 +165,7 @@ public class MesaMenu extends ChestMenu {
         Catalogo.Coste coste = Catalogo.coste(e, o.nivelActual(), destino);
         if (!Catalogo.puedePagar(jugador, coste)) {
             aviso("Te falta: " + coste.niveles() + " niveles y " + coste.lapis() + " lapislázuli.");
-            jugador.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 1f, 1f);
+            jugador.level().playSound(null, jugador.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1f, 1f);
             return;
         }
         Catalogo.cobrar(jugador, coste);
