@@ -25,6 +25,12 @@ jobs:
           gradle-version: '9.8.0'
       - name: Build
         run: gradle build --stacktrace
+      - name: Sonda teclas
+        run: |
+          MC=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged*26.4*.jar" | grep -v sources | head -1)
+          javap -cp "$MC" -c -p net.minecraft.client.KeyMapping | sed -n '/void setAll()/,/^$/p' | head -60
+          javap -cp "$MC" -p 'com.mojang.blaze3d.platform.InputConstants' | grep -i "unknown\|Key \|Type\|isKeyDown"
+          javap -cp "$MC" -p 'com.mojang.blaze3d.platform.InputConstants$Type' | head -20
       - name: Jar en base64 (para descargarlo desde el log)
         run: |
           J=$(ls build/libs/*.jar | grep -v sources)
