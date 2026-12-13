@@ -30,13 +30,18 @@ public class CategoriasMenu extends Pantalla {
     }
 
     @Override
+    public boolean usaObjetos() {
+        return true;
+    }
+
+    @Override
     protected void rellenar() {
         List<TiendaConfig.Categoria> cats = DiesIraeTienda.config().categorias;
         poner(0, icono("minecraft:arrow", linea("Volver", ChatFormatting.YELLOW)), c -> AdminMenu.abrir(jugador));
         poner(4, icono("minecraft:writable_book", linea("Cómo se usa", ChatFormatting.GOLD, ChatFormatting.BOLD),
             linea("Clic izquierdo: renombrar", ChatFormatting.GRAY),
             linea("Clic derecho: compra / venta", ChatFormatting.GRAY),
-            linea("Objeto del cursor encima: nuevo icono", ChatFormatting.GRAY),
+            linea("Objeto (cursor o elegido en tu inventario) encima: nuevo icono", ChatFormatting.GRAY),
             linea("Tecla 1 / 2: mover a izq / der", ChatFormatting.GRAY),
             linea("Shift+clic: editar sus artículos", ChatFormatting.GRAY),
             linea("Q: borrar (con sus artículos)", ChatFormatting.GRAY),

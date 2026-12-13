@@ -60,6 +60,10 @@ public abstract class Pantalla extends ChestMenu {
     protected final ServerPlayer jugador;
     protected final SimpleContainer cofre;
     private final Map<Integer, Accion> acciones = new HashMap<>();
+    /** Huecos de puro adorno (cristal de relleno): la pantalla propia no los dibuja. */
+    private final java.util.Set<Integer> adorno = new java.util.HashSet<>();
+    /** Titulo, para la pantalla propia. */
+    private Component titulo = Component.empty();
 
     protected Pantalla(int id, Inventory inv, ServerPlayer jugador) {
         this(id, inv, jugador, new SimpleContainer(SLOTS));
@@ -73,6 +77,14 @@ public abstract class Pantalla extends ChestMenu {
 
     /** Abre una pantalla. La subclase debe llamar a refrescar() al final de su constructor. */
     public static void abrir(ServerPlayer p, Component titulo, BiFunction<Integer, Inventory, Pantalla> crear) {
+        if (net.diesirae.tienda.red.RedTienda.tienePantalla(p)) {
+            // Con el mod en el cliente: pantalla propia. El menu vive solo en el servidor como modelo.
+            if (p.containerMenu instanceof Pantalla) p.closeContainer();
+            Pantalla m = crear.apply(0, p.getInventory());
+            m.titulo = titulo;
+            net.diesirae.tienda.red.RedTienda.mostrar(p, m, true);
+            return;
+        }
         p.openMenu(new SimpleMenuProvider((id, inv, jugador) -> crear.apply(id, inv), titulo));
     }
 
@@ -82,6 +94,7 @@ public abstract class Pantalla extends ChestMenu {
     public final void refrescar() {
         cofre.clearContent();
         acciones.clear();
+        adorno.clear();
         rellenar();
         broadcastChanges();
     }
@@ -96,7 +109,44 @@ public abstract class Pantalla extends ChestMenu {
     /** Rellena una fila con el cristal de relleno de la config. */
     protected void filaRelleno(int fila) {
         ItemStack relleno = icono(DiesIraeTienda.config().interfaz.relleno, Component.literal(" "));
-        for (int i = fila * 9; i < fila * 9 + 9; i++) if (cofre.getItem(i).isEmpty()) poner(i, relleno.copy(), null);
+        for (int i = fila * 9; i < fila * 9 + 9; i++) if (cofre.getItem(i).isEmpty()) {
+            poner(i, relleno.copy(), null);
+            adorno.add(i);
+        }
+    }
+
+    /** Para la pantalla propia: el titulo. */
+    public Component titulo() {
+        return titulo;
+    }
+
+    /** true si los clics de este menu usan un objeto "del cursor" (la pantalla propia muestra tu inventario). */
+    public boolean usaObjetos() {
+        return false;
+    }
+
+    /** Para la pantalla propia: lo que hay en un hueco. */
+    public ItemStack objeto(int slot) {
+        return cofre.getItem(slot);
+    }
+
+    public boolean clicable(int slot) {
+        return acciones.containsKey(slot);
+    }
+
+    public boolean esAdorno(int slot) {
+        return adorno.contains(slot) && !acciones.containsKey(slot);
+    }
+
+    /** Clic que llega de la pantalla propia. cursor = objeto de tu inventario elegido (o vacio). */
+    public void clicRemoto(int slot, int boton, ContainerInput tipo, ItemStack cursor) {
+        Accion a = acciones.get(slot);
+        if (a == null) return;
+        try {
+            a.click(new Clic(boton, tipo, cursor));
+        } catch (Exception e) {
+            DiesIraeTienda.LOGGER.error("Error en un menu de la tienda", e);
+        }
     }
 
     @Override

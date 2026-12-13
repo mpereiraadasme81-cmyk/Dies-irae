@@ -47,6 +47,11 @@ public class TiendaMenu extends Pantalla {
     }
 
     @Override
+    public boolean usaObjetos() {
+        return editar;
+    }
+
+    @Override
     protected void rellenar() {
         List<TiendaConfig.Categoria> cats = cfg().categorias;
         if (categoria >= cats.size()) categoria = 0;
@@ -74,8 +79,8 @@ public class TiendaMenu extends Pantalla {
                 linea("Interfaz, categorías, cómo se ganan", ChatFormatting.GRAY),
                 linea("los puntos, cambio Almas:Esencia...", ChatFormatting.GRAY)), c -> AdminMenu.abrir(jugador));
             poner(8, icono("minecraft:writable_book", linea("Modo edición", ChatFormatting.GOLD, ChatFormatting.BOLD),
-                linea("Pon un objeto de tu cursor en un hueco:", ChatFormatting.GRAY),
-                linea("  se añade con esa cantidad (no lo pierdes).", ChatFormatting.DARK_GRAY),
+                linea("Pon un objeto en un hueco (del cursor, o", ChatFormatting.GRAY),
+                linea("  elígelo en tu inventario y clic): se añade (no lo pierdes).", ChatFormatting.DARK_GRAY),
                 linea("Clic izq/der en un artículo: precio +1 / -1", ChatFormatting.GRAY),
                 linea("Shift+clic izq/der: precio +10 / -10", ChatFormatting.GRAY),
                 linea("Tecla 1 / 2 encima: mover a izq / der", ChatFormatting.GRAY),

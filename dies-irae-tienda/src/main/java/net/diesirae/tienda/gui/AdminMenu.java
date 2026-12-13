@@ -40,6 +40,11 @@ public class AdminMenu extends Pantalla {
     }
 
     @Override
+    public boolean usaObjetos() {
+        return true;
+    }
+
+    @Override
     protected void rellenar() {
         var ui = cfg().interfaz;
         poner(4, icono("minecraft:command_block", linea("Administración de la tienda", ChatFormatting.GOLD, ChatFormatting.BOLD),
@@ -128,8 +133,8 @@ public class AdminMenu extends Pantalla {
     private void objeto(int slot, String nombre, String actual, Consumer<String> poner) {
         poner(slot, icono(actual, linea(nombre, ChatFormatting.YELLOW, ChatFormatting.BOLD),
             linea("Ahora: " + actual, ChatFormatting.WHITE),
-            linea("Pon encima un objeto de tu cursor", ChatFormatting.GRAY),
-            linea("para cambiarlo", ChatFormatting.GRAY)), c -> {
+            linea("Pon encima un objeto (cursor, o elígelo", ChatFormatting.GRAY),
+            linea("en tu inventario y haz clic) para cambiarlo", ChatFormatting.GRAY)), c -> {
             if (!c.conCursor()) return;
             poner.accept(BuiltInRegistries.ITEM.getKey(c.cursor().getItem()).toString());
             guardar();

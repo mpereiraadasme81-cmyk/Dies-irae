@@ -40,6 +40,7 @@ public final class Entrada {
     /** Pide un texto por el chat. El callback recibe null si escribe "cancelar". */
     public static void pedir(ServerPlayer p, String pregunta, Consumer<String> respuesta) {
         p.closeContainer();
+        net.diesirae.tienda.red.RedTienda.cerrar(p);
         PENDIENTES.put(p.getUUID(), respuesta);
         p.sendSystemMessage(Component.literal(pregunta).withStyle(ChatFormatting.GOLD)
             .append(Component.literal(" (escríbelo en el chat, o \"cancelar\")").withStyle(ChatFormatting.GRAY)));

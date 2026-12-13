@@ -7,7 +7,13 @@ import net.diesirae.tienda.config.TiendaConfig;
 import net.diesirae.tienda.gui.EstadisticasMenu;
 import net.diesirae.tienda.gui.RankingMenu;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.diesirae.tienda.gui.Pantalla;
+import net.minecraft.world.inventory.ContainerInput;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -25,6 +31,54 @@ public final class RedTienda {
         PayloadTypeRegistry.clientboundPlay().register(DatosTiendaPayload.TYPE, DatosTiendaPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(AccionTiendaPayload.TYPE, AccionTiendaPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(AccionTiendaPayload.TYPE, (payload, ctx) -> atender(ctx.player(), payload));
+        PayloadTypeRegistry.clientboundPlay().register(PantallaPayload.TYPE, PantallaPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ClicPantallaPayload.TYPE, ClicPantallaPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ClicPantallaPayload.TYPE, (payload, ctx) -> clic(ctx.player(), payload));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ACTIVAS.remove(handler.player.getUUID()));
+    }
+
+    // ------------------------------------------------------------ menus genericos (estadisticas, ranking, admin...)
+
+    /** Menu que cada jugador tiene abierto en la pantalla propia (vive solo en el servidor). */
+    private static final Map<UUID, Pantalla> ACTIVAS = new HashMap<>();
+    private static final Map<UUID, Integer> IDS = new HashMap<>();
+
+    /** Manda (o actualiza) un menu a la pantalla propia del jugador. nueva = es otro menu distinto. */
+    public static void mostrar(ServerPlayer p, Pantalla m, boolean nueva) {
+        int id = nueva ? IDS.merge(p.getUUID(), 1, Integer::sum) : IDS.getOrDefault(p.getUUID(), 0);
+        ACTIVAS.put(p.getUUID(), m);
+        List<PantallaPayload.Casilla> casillas = new ArrayList<>();
+        for (int i = 0; i < Pantalla.SLOTS; i++) {
+            if (m.esAdorno(i)) continue;
+            ItemStack s = m.objeto(i);
+            boolean clic = m.clicable(i);
+            if (s.isEmpty() && !clic) continue;
+            casillas.add(new PantallaPayload.Casilla(i, s.copy(), clic));
+        }
+        ServerPlayNetworking.send(p, new PantallaPayload(false, id, m.titulo(), m.usaObjetos(), casillas));
+    }
+
+    /** Cierra la pantalla propia (si hay un menu abierto en ella). */
+    public static void cerrar(ServerPlayer p) {
+        if (ACTIVAS.remove(p.getUUID()) != null && tienePantalla(p)) ServerPlayNetworking.send(p, PantallaPayload.cierre());
+    }
+
+    private static void clic(ServerPlayer p, ClicPantallaPayload c) {
+        Pantalla m = ACTIVAS.get(p.getUUID());
+        if (m == null || c.id() != IDS.getOrDefault(p.getUUID(), 0)) return;
+        if (c.slot() < 0 || c.slot() >= Pantalla.SLOTS) return;
+        ContainerInput tipo = switch (c.tipo()) {
+            case ClicPantallaPayload.SHIFT -> ContainerInput.QUICK_MOVE;
+            case ClicPantallaPayload.TECLA -> ContainerInput.SWAP;
+            case ClicPantallaPayload.TIRAR -> ContainerInput.THROW;
+            default -> ContainerInput.PICKUP;
+        };
+        int boton = Math.max(0, Math.min(8, c.boton()));
+        ItemStack cursor = ItemStack.EMPTY;
+        if (m.usaObjetos() && c.inventario() >= 0 && c.inventario() < 36) cursor = p.getInventory().getItem(c.inventario()).copy();
+        m.clicRemoto(c.slot(), boton, tipo, cursor);
+        // Si el boton no abrio otro menu (ni la tienda), se reenvia este con los cambios.
+        if (ACTIVAS.get(p.getUUID()) == m) mostrar(p, m, false);
     }
 
     /** true si el jugador tiene el mod en el cliente (y puede ver la pantalla propia). */
@@ -33,6 +87,7 @@ public final class RedTienda {
     }
 
     public static void enviar(ServerPlayer p, boolean abrir, int categoria) {
+        if (abrir) ACTIVAS.remove(p.getUUID());
         ServerPlayNetworking.send(p, datos(p, abrir, categoria));
     }
 
