@@ -5,6 +5,7 @@ import net.diesirae.tienda.config.TiendaConfig;
 import net.diesirae.tienda.gui.Pantalla;
 import net.diesirae.tienda.gui.TiendaMenu;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,6 +26,17 @@ public final class Tienda {
     }
 
     public static void abrir(ServerPlayer p, int categoria, boolean editar) {
+        // La tienda solo se abre con la pantalla propia (Martin): hace falta el mod en el cliente.
+        // El modo edicion de los admins sigue siendo el cofre.
+        if (!editar) {
+            if (net.diesirae.tienda.red.RedTienda.tienePantalla(p)) {
+                net.diesirae.tienda.red.RedTienda.enviar(p, true, categoria);
+            } else {
+                p.sendSystemMessage(Component.literal("Para usar la tienda necesitas instalar el mod \"Dies Irae - Tienda\" en tu Minecraft.")
+                    .withStyle(ChatFormatting.RED));
+            }
+            return;
+        }
         String titulo = DiesIraeTienda.config().interfaz.tituloTienda;
         Pantalla.abrir(p, Component.literal(editar ? titulo + " · edición" : titulo),
             (id, inv) -> new TiendaMenu(id, inv, p, categoria, editar));
@@ -90,5 +102,63 @@ public final class Tienda {
             if (coincide(st, plantilla)) n += st.getCount();
         }
         return n;
+    }
+
+    /** Vende al servidor una tanda (o todas) del articulo. true si vendio algo. Avisa por chat. */
+    public static boolean vender(ServerPlayer jugador, TiendaConfig.Articulo a, boolean todo) {
+        ItemStack plantilla = crear(jugador.level().registryAccess(), a);
+        if (plantilla.isEmpty() || a.cantidad <= 0) return false;
+        Inventory inv = jugador.getInventory();
+        int tienes = contar(inv, plantilla);
+        int lotes = todo ? tienes / a.cantidad : (tienes >= a.cantidad ? 1 : 0);
+        if (lotes == 0) {
+            jugador.sendSystemMessage(Component.literal("Necesitas " + a.cantidad + "x ").withStyle(ChatFormatting.RED)
+                .append(plantilla.getHoverName().copy()).append(Component.literal(" para vender.").withStyle(ChatFormatting.RED)));
+            return false;
+        }
+        int quitar = lotes * a.cantidad;
+        for (int i = 0; i < Math.min(36, inv.getContainerSize()) && quitar > 0; i++) {
+            ItemStack st = inv.getItem(i);
+            if (!coincide(st, plantilla)) continue;
+            int n = Math.min(quitar, st.getCount());
+            st.shrink(n);
+            quitar -= n;
+        }
+        inv.setChanged();
+        int ganado = lotes * Math.max(0, a.precio);
+        if (a.pagaAlmas()) Puntos.sumar(jugador, ganado, 0); else Puntos.sumar(jugador, 0, ganado);
+        jugador.sendSystemMessage(Component.literal("Vendido: " + lotes * a.cantidad + "x ").withStyle(ChatFormatting.GREEN)
+            .append(plantilla.getHoverName().copy())
+            .append(Component.literal(" por " + ganado + (a.pagaAlmas() ? " Almas" : " Esencia")).withStyle(ChatFormatting.GREEN)));
+        return true;
+    }
+
+    /** Compra el articulo. modo 0 Almas, 1 Esencia, 2 mezcla. true si lo compro. Avisa por chat. */
+    public static boolean comprar(ServerPlayer jugador, TiendaConfig.Articulo a, int modo) {
+        ItemStack stack = crear(jugador.level().registryAccess(), a);
+        if (stack.isEmpty()) return false;
+        if (bloqueadoPorEpisodio(stack)) {
+            jugador.sendSystemMessage(Component.literal("Ese objeto está bloqueado en este episodio.").withStyle(ChatFormatting.RED));
+            return false;
+        }
+        Puntos.Saldo s = Puntos.saldo(jugador);
+        int almasAntes = s.almas, esenciaAntes = s.esencia;
+        if (!Puntos.cobrar(jugador, Math.max(0, a.precio), modo)) {
+            jugador.sendSystemMessage(Component.literal(switch (modo) {
+                case 0 -> "No tienes suficientes Almas.";
+                case 1 -> "No tienes suficiente Esencia.";
+                default -> "No te alcanzan los puntos.";
+            }).withStyle(ChatFormatting.RED));
+            return false;
+        }
+        Component nombre = stack.getHoverName();
+        int cantidad = stack.getCount();
+        jugador.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY); // si no cabe, al suelo
+        int pa = almasAntes - s.almas, pe = esenciaAntes - s.esencia;
+        String pagado = (pa > 0 ? pa + " Almas" : "") + (pa > 0 && pe > 0 ? " + " : "") + (pe > 0 ? pe + " Esencia" : "");
+        jugador.sendSystemMessage(Component.literal("Comprado: " + cantidad + "x ").withStyle(ChatFormatting.GREEN)
+            .append(nombre.copy())
+            .append(Component.literal(pagado.isEmpty() ? "" : " por " + pagado).withStyle(ChatFormatting.GREEN)));
+        return true;
     }
 }

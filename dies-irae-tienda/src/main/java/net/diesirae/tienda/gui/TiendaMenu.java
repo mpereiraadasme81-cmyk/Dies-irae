@@ -213,63 +213,12 @@ public class TiendaMenu extends Pantalla {
     }
 
     private void vender(TiendaConfig.Articulo a, boolean todo) {
-        ItemStack plantilla = Tienda.crear(reg(), a);
-        if (plantilla.isEmpty() || a.cantidad <= 0) return;
-        Inventory inv = jugador.getInventory();
-        int tienes = Tienda.contar(inv, plantilla);
-        int lotes = todo ? tienes / a.cantidad : (tienes >= a.cantidad ? 1 : 0);
-        if (lotes == 0) {
-            jugador.sendSystemMessage(Component.literal("Necesitas " + a.cantidad + "x ").withStyle(ChatFormatting.RED)
-                .append(plantilla.getHoverName().copy()).append(Component.literal(" para vender.").withStyle(ChatFormatting.RED)));
-            sonido(false);
-            return;
-        }
-        int quitar = lotes * a.cantidad;
-        for (int i = 0; i < Math.min(36, inv.getContainerSize()) && quitar > 0; i++) {
-            ItemStack st = inv.getItem(i);
-            if (!Tienda.coincide(st, plantilla)) continue;
-            int n = Math.min(quitar, st.getCount());
-            st.shrink(n);
-            quitar -= n;
-        }
-        inv.setChanged();
-        int ganado = lotes * Math.max(0, a.precio);
-        if (a.pagaAlmas()) Puntos.sumar(jugador, ganado, 0); else Puntos.sumar(jugador, 0, ganado);
-        jugador.sendSystemMessage(Component.literal("Vendido: " + lotes * a.cantidad + "x ").withStyle(ChatFormatting.GREEN)
-            .append(plantilla.getHoverName().copy())
-            .append(Component.literal(" por " + ganado + (a.pagaAlmas() ? " Almas" : " Esencia")).withStyle(ChatFormatting.GREEN)));
-        sonido(true);
+        sonido(Tienda.vender(jugador, a, todo));
         refrescar();
     }
 
     private void comprar(TiendaConfig.Articulo a, int modo) {
-        ItemStack stack = Tienda.crear(reg(), a);
-        if (stack.isEmpty()) return;
-        if (Tienda.bloqueadoPorEpisodio(stack)) {
-            mensaje("Ese objeto está bloqueado en este episodio.", ChatFormatting.RED);
-            return;
-        }
-        Puntos.Saldo s = Puntos.saldo(jugador);
-        int almasAntes = s.almas, esenciaAntes = s.esencia;
-        if (!Puntos.cobrar(jugador, Math.max(0, a.precio), modo)) {
-            mensaje(switch (modo) {
-                case 0 -> "No tienes suficientes Almas.";
-                case 1 -> "No tienes suficiente Esencia.";
-                default -> "No te alcanzan los puntos.";
-            }, ChatFormatting.RED);
-            sonido(false);
-            return;
-        }
-        Component nombre = stack.getHoverName();
-        int cantidad = stack.getCount();
-        jugador.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY); // si no cabe, al suelo
-        String pagado = (almasAntes - s.almas > 0 ? (almasAntes - s.almas) + " Almas" : "")
-            + (almasAntes - s.almas > 0 && esenciaAntes - s.esencia > 0 ? " + " : "")
-            + (esenciaAntes - s.esencia > 0 ? (esenciaAntes - s.esencia) + " Esencia" : "");
-        jugador.sendSystemMessage(Component.literal("Comprado: " + cantidad + "x ").withStyle(ChatFormatting.GREEN)
-            .append(nombre.copy())
-            .append(Component.literal(pagado.isEmpty() ? "" : " por " + pagado).withStyle(ChatFormatting.GREEN)));
-        sonido(true);
+        sonido(Tienda.comprar(jugador, a, modo));
         refrescar();
     }
 }
