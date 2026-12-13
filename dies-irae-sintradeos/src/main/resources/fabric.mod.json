@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-sintradeos",
+  "version": "${version}",
+  "name": "Dies Irae - Sin tradeos",
+  "description": "Los aldeanos no comercian: no se abre la pantalla de comercio. El comerciante errante sigue funcionando (configurable). Basta con instalarlo en el servidor.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.diesirae.sintradeos.DiesIraeSinTradeos"]
+  },
+  "mixins": ["dies-irae-sintradeos.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

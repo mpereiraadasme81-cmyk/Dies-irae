@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.diesirae.sintradeos.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MerchantMenuAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
