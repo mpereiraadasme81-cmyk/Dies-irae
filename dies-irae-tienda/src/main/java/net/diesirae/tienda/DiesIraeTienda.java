@@ -61,6 +61,13 @@ public class DiesIraeTienda implements ModInitializer {
                 if (Tienda.crear(server.registryAccess(), c.icono, 1).isEmpty())
                     throw new IllegalStateException("no existe el icono " + c.icono);
             }
+            var ui = config.interfaz;
+            for (String icono : new String[] {ui.relleno, ui.iconoPuntos, ui.iconoRanking, ui.iconoAlmas, ui.iconoEsencia,
+                    "minecraft:netherite_sword", "minecraft:skeleton_skull", "minecraft:target", "minecraft:dragon_head",
+                    "minecraft:gold_ingot", "minecraft:command_block", "minecraft:writable_book", "minecraft:spectral_arrow",
+                    "minecraft:warden_spawn_egg", "minecraft:nether_star", "minecraft:lime_dye", "minecraft:spawner"}) {
+                if (Tienda.crear(server.registryAccess(), icono, 1).isEmpty()) throw new IllegalStateException("no existe el icono " + icono);
+            }
             LOGGER.info("Articulos OK: {} (armas instalado: {})", ok, conArmas);
             var gancho = Tienda.crear(server.registryAccess(), "diesirae:gancho", 1);
             if (conArmas && FabricLoader.getInstance().isModLoaded("dies-irae-episodios")) {
