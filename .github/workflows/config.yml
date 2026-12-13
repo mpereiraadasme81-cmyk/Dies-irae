@@ -116,8 +116,8 @@ jobs:
           # Igual que la CI de Fabric API: sin xvfb, con los drivers de software de Mesa.
           sudo apt-get update -q > /dev/null && sudo apt-get install -y -q mesa-vulkan-drivers > /dev/null
           echo 'version:999999' >> build/run/clientGameTest/options.txt
-          echo 'preferredGraphicsBackend:"opengl"' >> build/run/clientGameTest/options.txt
-          timeout 1200 gradle runClientGameTest --stacktrace 2>&1 | tee cliente.log || true
+          echo 'preferredGraphicsBackend:"vulkan"' >> build/run/clientGameTest/options.txt
+          timeout 900 gradle runClientGameTest --stacktrace 2>&1 | tee cliente.log || true
           grep -q "DIESIRAE_PRUEBA_CLIENTE OK" cliente.log
       - name: Capturas
         if: always()

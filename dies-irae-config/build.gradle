@@ -36,3 +36,12 @@ fabricApi {
         clearRunDirectory = false
     }
 }
+
+// Como la CI de Fabric API: Vulkan por software (lavapipe) sin pantalla.
+loom {
+    runs {
+        clientGameTest {
+            vmArg "-Drenderpearl.vulkan.allowcpudevice=true"
+        }
+    }
+}
