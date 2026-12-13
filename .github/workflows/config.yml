@@ -113,8 +113,10 @@ jobs:
           ls -la dies-irae-config/build/run/clientGameTest/mods
       - name: Cliente de prueba
         run: |
-          sudo apt-get install -y -q xvfb libgl1-mesa-dri > /dev/null || true
-          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest --stacktrace 2>&1 | tee cliente.log || true
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-utils > /dev/null
+          export LIBGL_ALWAYS_SOFTWARE=1
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render" glxinfo -B | head -20 || true
+          timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" gradle runClientGameTest --stacktrace 2>&1 | tee cliente.log || true
           grep -q "DIESIRAE_PRUEBA_CLIENTE OK" cliente.log
       - name: Capturas
         if: always()
