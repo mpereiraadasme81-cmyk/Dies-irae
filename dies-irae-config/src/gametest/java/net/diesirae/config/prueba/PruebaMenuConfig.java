@@ -26,7 +26,6 @@ public class PruebaMenuConfig implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext ctx) {
-        ctx.getInput().resizeWindow(1280, 720);
 
         // 1) Mundo local (servidor integrado), como prueba Martin.
         // En creativo el mundo nuevo tiene los trucos activados: el jugador es admin (no hay /op en local).

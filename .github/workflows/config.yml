@@ -122,6 +122,6 @@ jobs:
       - name: Capturas
         if: always()
         run: |
-          for f in $(find build/run/clientGameTest/screenshots -name "config-*.png" 2>/dev/null | sort); do
+          for f in $(find build/run/clientGameTest/screenshots -name "*config-*.png" 2>/dev/null | sort); do
             echo "CAPTURA $(basename $f)"; base64 -w0 $f; echo; echo "FIN CAPTURA"
           done
