@@ -26,7 +26,7 @@ public final class EstrellaMesa {
         });
     }
 
-    private static List<Display.ItemDisplay> estrellas(ServerLevel nivel, BlockPos pos) {
+    public static List<Display.ItemDisplay> estrellas(ServerLevel nivel, BlockPos pos) {
         return nivel.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(pos.above()).inflate(0.25),
             e -> e.entityTags().contains(TAG));
     }
@@ -44,5 +44,6 @@ public final class EstrellaMesa {
 
     public static void quitar(ServerLevel nivel, BlockPos pos) {
         estrellas(nivel, pos).forEach(e -> e.discard());
+        // discard() la saca del mundo al momento; getEntitiesOfClass ya no la devuelve.
     }
 }

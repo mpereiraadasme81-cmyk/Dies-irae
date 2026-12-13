@@ -35,6 +35,36 @@ public class DiesIraeEncantamientos implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             if (System.getenv("DIESIRAE_AUDIT") != null) auditarYSalir(server);
         });
+        var temprana = net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", "auditoria_temprana");
+        ServerLifecycleEvents.SERVER_STARTED.addPhaseOrdering(temprana, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        ServerLifecycleEvents.SERVER_STARTED.register(temprana, server -> {
+            if (System.getenv("DIESIRAE_AUDIT") != null) auditarEstrella(server);
+        });
+    }
+
+    /** Solo en CI: coloca una Mesa arcana y comprueba que le sale la estrella del Nether encima; luego cierra el servidor. */
+    private static void auditarEstrella(MinecraftServer server) {
+        try {
+            var mundo = server.overworld();
+            var pos = new net.minecraft.core.BlockPos(0, 100, 0);
+            mundo.getChunk(0, 0);
+            mundo.setBlockAndUpdate(pos, net.diesirae.encantamientos.mesa.MesaEncantamientos.MESA.defaultBlockState());
+            net.diesirae.encantamientos.mesa.EstrellaMesa.asegurar(mundo, pos);
+            if (net.diesirae.encantamientos.mesa.EstrellaMesa.estrellas(mundo, pos).size() != 1)
+                throw new IllegalStateException("no aparecio la estrella del Nether sobre la mesa arcana");
+            net.diesirae.encantamientos.mesa.EstrellaMesa.asegurar(mundo, pos);
+            if (net.diesirae.encantamientos.mesa.EstrellaMesa.estrellas(mundo, pos).size() != 1)
+                throw new IllegalStateException("la mesa arcana duplico la estrella");
+            net.diesirae.encantamientos.mesa.EstrellaMesa.quitar(mundo, pos);
+            if (!net.diesirae.encantamientos.mesa.EstrellaMesa.estrellas(mundo, pos).isEmpty())
+                throw new IllegalStateException("la estrella no se quito");
+            LOGGER.info("Estrella de la mesa OK");
+            LOGGER.info("DIESIRAE_AUDIT OK (encantamientos)");
+            Runtime.getRuntime().halt(0);
+        } catch (Throwable t) {
+            LOGGER.error("DIESIRAE_AUDIT FALLO", t);
+            Runtime.getRuntime().halt(1);
+        }
     }
 
     /** Solo en CI: comprueba que cada encantamiento cargo del datapack y sale en la mesa, y cierra el servidor. */
@@ -102,8 +132,8 @@ public class DiesIraeEncantamientos implements ModInitializer {
                 throw new IllegalStateException("la mesa no convierte el libro en libro encantado");
             LOGGER.info("Mesa catalogo OK: {} opciones para espada, Afilado I-V cuesta {} niveles + {} lapislazuli",
                 opciones.size(), coste.niveles(), coste.lapis());
-            LOGGER.info("DIESIRAE_AUDIT OK (encantamientos)");
-            Runtime.getRuntime().halt(0);
+            // Sigue en SERVER_STARTED (fase temprana, antes que la auditoria de armas): ahi ya hay mundos.
+            LOGGER.info("Auditoria de registros OK; falta la estrella de la mesa");
         } catch (Throwable t) {
             LOGGER.error("DIESIRAE_AUDIT FALLO", t);
             Runtime.getRuntime().halt(1);
