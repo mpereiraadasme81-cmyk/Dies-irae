@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerCon
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -28,9 +29,10 @@ public class PruebaMenuConfig implements FabricClientGameTest {
         ctx.getInput().resizeWindow(1280, 720);
 
         // 1) Mundo local (servidor integrado), como prueba Martin.
-        try (TestSingleplayerContext mundo = ctx.worldBuilder().create()) {
+        // En creativo el mundo nuevo tiene los trucos activados: el jugador es admin (no hay /op en local).
+        try (TestSingleplayerContext mundo = ctx.worldBuilder()
+                .adjustSettings(c -> c.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE)).create()) {
             mundo.getConnection().waitForChunksRender();
-            mundo.getServer().runCommand("op Player0");
             abrirMenu(ctx);
             ctx.takeScreenshot("config-1-menu");
 
