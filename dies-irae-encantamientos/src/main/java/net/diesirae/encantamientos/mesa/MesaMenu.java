@@ -20,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -197,7 +196,7 @@ public class MesaMenu extends ChestMenu {
     @Override
     public boolean stillValid(Player p) {
         return objetoValido()
-            && p.level().getBlockState(mesa).is(Blocks.ENCHANTING_TABLE)
+            && p.level().getBlockState(mesa).is(MesaEncantamientos.MESA)
             && p.distanceToSqr(mesa.getX() + 0.5, mesa.getY() + 0.5, mesa.getZ() + 0.5) <= 64.0;
     }
 

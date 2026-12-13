@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OLO",
+    "LML",
+    "OLO"
+  ],
+  "key": {
+    "O": "minecraft:crying_obsidian",
+    "L": "minecraft:lapis_block",
+    "M": "minecraft:enchanting_table"
+  },
+  "result": {
+    "id": "diesirae:mesa_arcana",
+    "count": 1
+  }
+}

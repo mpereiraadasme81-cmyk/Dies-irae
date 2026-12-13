@@ -9,20 +9,53 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.level.block.Blocks;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
 
 /**
- * Sustituye la mesa de encantamientos vanilla por el catalogo: clic derecho a la mesa con el objeto
- * en la mano principal y se abre la lista de todos sus encantamientos posibles.
+ * Mesa arcana: bloque propio (la mesa vanilla sigue igual). Clic derecho con el objeto en la mano
+ * principal y se abre la lista de todos sus encantamientos posibles.
  */
 public final class MesaEncantamientos {
     private MesaEncantamientos() {}
 
+    public static final Identifier ID = Identifier.fromNamespaceAndPath("diesirae", "mesa_arcana");
+    public static Block MESA;
+    public static Item MESA_ITEM;
+
     public static void register() {
+        ResourceKey<Block> claveBloque = ResourceKey.create(Registries.BLOCK, ID);
+        MESA = Registry.register(BuiltInRegistries.BLOCK, claveBloque, new MesaArcanaBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_RED)
+            .instrument(NoteBlockInstrument.BASEDRUM)
+            .requiresCorrectToolForDrops()
+            .lightLevel(estado -> 7)
+            .strength(5.0f, 1200.0f)
+            .noOcclusion()
+            .setId(claveBloque)));
+        ResourceKey<Item> claveItem = ResourceKey.create(Registries.ITEM, ID);
+        MESA_ITEM = Registry.register(BuiltInRegistries.ITEM, claveItem, new BlockItem(MESA, new Item.Properties()
+            .rarity(Rarity.EPIC)
+            .useBlockDescriptionPrefix()
+            .setId(claveItem)));
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(e -> e.accept(MESA_ITEM));
+
         UseBlockCallback.EVENT.register((jugador, nivel, mano, golpe) -> {
-            if (!DiesIraeEncantamientos.config().mesa.activado || jugador.isSpectator()) return InteractionResult.PASS;
+            if (jugador.isSpectator()) return InteractionResult.PASS;
             BlockPos pos = golpe.getBlockPos();
-            if (!nivel.getBlockState(pos).is(Blocks.ENCHANTING_TABLE)) return InteractionResult.PASS;
+            if (!nivel.getBlockState(pos).is(MESA)) return InteractionResult.PASS;
             // Con shift y un bloque en la mano se coloca el bloque, como en vanilla.
             if (jugador.isSecondaryUseActive() && !jugador.getItemInHand(mano).isEmpty()) return InteractionResult.PASS;
             if (mano != InteractionHand.MAIN_HAND) return InteractionResult.SUCCESS;
@@ -39,7 +72,7 @@ public final class MesaEncantamientos {
                 return InteractionResult.SUCCESS;
             }
             sp.openMenu(new SimpleMenuProvider((id, inventario, p) -> new MesaMenu(id, inventario, sp, pos),
-                Component.literal("Mesa de encantamientos")));
+                Component.literal("Mesa arcana")));
             return InteractionResult.SUCCESS;
         });
     }

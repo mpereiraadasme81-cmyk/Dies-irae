@@ -28,10 +28,8 @@ public class EncantamientosConfig {
     public Iman iman = new Iman();
     public Mesa mesa = new Mesa();
 
-    /** Mesa de encantamientos tipo catalogo: eliges encantamiento y nivel exactos. */
+    /** Mesa arcana (bloque propio, la mesa vanilla no cambia): eliges encantamiento y nivel exactos. */
     public static class Mesa {
-        /** false = vuelve la mesa vanilla. */
-        public boolean activado = true;
         /** Niveles de experiencia por nivel del encantamiento, segun rareza. Subir a nivel N cuesta N veces esto. */
         public NivelesPorRareza nivelesPorNivel = new NivelesPorRareza();
         /** Lapislazuli por nivel: subir a nivel N cuesta N veces esto. */

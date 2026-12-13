@@ -81,6 +81,8 @@ public class DiesIraeEncantamientos implements ModInitializer {
             boolean mixin = java.util.Arrays.stream(net.minecraft.world.entity.LivingEntity.class.getDeclaredMethods())
                 .anyMatch(m -> m.getName().contains("desangrado"));
             if (!mixin) throw new IllegalStateException("el mixin de curacion no se aplico");
+            if (net.diesirae.encantamientos.mesa.MesaEncantamientos.MESA.asItem() != net.diesirae.encantamientos.mesa.MesaEncantamientos.MESA_ITEM)
+                throw new IllegalStateException("la mesa arcana no tiene su objeto");
             // Mesa tipo catalogo: una espada de diamante ve Afilado y Vampirismo, con su coste.
             var espada = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
             var opciones = net.diesirae.encantamientos.mesa.Catalogo.opciones(server.registryAccess(), espada);

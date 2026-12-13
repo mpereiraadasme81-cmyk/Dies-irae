@@ -73,3 +73,5 @@ jobs:
           grep -q "Discos encantables OK" server.log
           grep -q "Gancho encantable OK" server.log
           grep -q "Mesa catalogo OK" server.log
+          # La receta, el loot table y el tag de la mesa arcana deben cargar sin errores.
+          ! grep -iE "mesa_arcana" server.log | grep -iE "error|couldn't|failed|unknown"

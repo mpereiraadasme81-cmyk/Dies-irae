@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/enchanting_table",
+  "textures": {
+    "particle": "diesirae:block/mesa_arcana_bottom",
+    "bottom": "diesirae:block/mesa_arcana_bottom",
+    "top": "diesirae:block/mesa_arcana_top",
+    "side": "diesirae:block/mesa_arcana_side"
+  }
+}
