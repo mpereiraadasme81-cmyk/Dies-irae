@@ -23,6 +23,16 @@ jobs:
           gradle-version: '9.8.0'
       - name: Build
         run: gradle build --stacktrace
+      - name: SONDA temporal de pantallas
+        if: always()
+        run: |
+          JAR=$(find ~/.gradle/caches -path '*26.4*' -name 'minecraft-merged*26.4*.jar' | grep -v sources | head -1)
+          for c in net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.client.gui.screens.Screen \
+                   net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.input.MouseButtonEvent \
+                   net.minecraft.client.multiplayer.MultiPlayerGameMode net.minecraft.world.inventory.Slot \
+                   net.minecraft.world.inventory.AbstractContainerMenu net.minecraft.world.inventory.ContainerData net.minecraft.client.gui.components.events.GuiEventListener; do
+            echo "=== $c"; javap -p -cp "$JAR" "$c" | grep -vE "lambda\$|static \{\}" || true
+          done
       - name: Firmas de Minecraft (solo si falla la compilacion)
         if: failure()
         run: |
