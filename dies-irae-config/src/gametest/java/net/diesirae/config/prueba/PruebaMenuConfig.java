@@ -31,6 +31,8 @@ public class PruebaMenuConfig implements FabricClientGameTest {
         try (TestSingleplayerContext mundo = ctx.worldBuilder()
                 .adjustSettings(c -> c.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE)).create()) {
             mundo.getConnection().waitForChunksRender();
+            // Lo que hace el juego al cerrar la pantalla de carga: con una tecla mal creada crasheaba aqui.
+            ctx.runOnClient(mc -> net.minecraft.client.KeyMapping.setAll());
             abrirMenu(ctx);
             ctx.takeScreenshot("config-1-menu");
 

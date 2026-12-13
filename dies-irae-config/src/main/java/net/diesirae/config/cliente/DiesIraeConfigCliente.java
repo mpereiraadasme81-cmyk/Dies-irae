@@ -1,6 +1,7 @@
 package net.diesirae.config.cliente;
 
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.diesirae.config.Archivos;
 import net.diesirae.config.DiesIraeConfig;
 import net.diesirae.config.Paquetes;
@@ -22,7 +23,7 @@ public class DiesIraeConfigCliente implements ClientModInitializer {
     public void onInitializeClient() {
         KeyMapping.Category categoria = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("diesirae", "diesirae"));
         tecla = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.dies-irae-config.menu",
-            -1 /* GLFW_KEY_UNKNOWN: sin tecla */, categoria));
+            InputConstants.UNKNOWN.getValue() /* sin tecla (en 26.4 es 0, no -1) */, categoria));
 
         ClientTickEvents.END_CLIENT_TICK.register(cliente -> {
             while (tecla.consumeClick()) {
