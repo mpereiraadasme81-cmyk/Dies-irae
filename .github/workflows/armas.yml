@@ -29,6 +29,12 @@ jobs:
           for t in textures/block/iron_chain.png textures/item/leather_helmet_overlay.png textures/entity/equipment/humanoid/leather_overlay.png; do
             unzip -l "$MC" "assets/minecraft/$t" > /dev/null || { echo "Falta $t en Minecraft"; exit 1; }
           done
+      - name: Sonda temporal (totems)
+        continue-on-error: true
+        run: |
+          MC=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged*.jar" | grep 26.4 | head -1)
+          javap -c -p -cp "$MC" net.minecraft.world.entity.LivingEntity | grep -n -A60 "checkTotemDeathProtection(" | head -90
+          javap -p -cp "$MC" net.minecraft.world.item.component.DeathProtection
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-armas

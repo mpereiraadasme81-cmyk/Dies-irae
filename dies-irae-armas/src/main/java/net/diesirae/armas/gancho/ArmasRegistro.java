@@ -39,7 +39,10 @@ public final class ArmasRegistro {
 
     public static final ResourceKey<Item> OJO_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "ojo_del_juicio"));
 
+    public static final ResourceKey<Item> TOTEM_GUERRA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "totem_guerra"));
+
     public static Item GANCHO;
+    public static Item TOTEM_GUERRA;
     public static Item OJO_DEL_JUICIO;
     public static final java.util.List<Item> ANTIRADIACION = new java.util.ArrayList<>();
     public static Item PERLA_INFINITA;
@@ -125,6 +128,17 @@ public final class ArmasRegistro {
                 Component.translatable("item.diesirae.ojo_del_juicio.desc2").withStyle(ChatFormatting.GRAY))))
             .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "ojo_del_juicio")))
             .setId(OJO_ID)));
+
+        // Totem de Guerra: mismo efecto que el totem vanilla, pero solo salva de muertes PvP (ver totem.Totems).
+        TOTEM_GUERRA = Registry.register(BuiltInRegistries.ITEM, TOTEM_GUERRA_ID, new Item(new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.EPIC)
+            .component(DataComponents.DEATH_PROTECTION, net.minecraft.world.item.component.DeathProtection.TOTEM_OF_UNDYING)
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.totem_guerra.desc1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.totem_guerra.desc2").withStyle(ChatFormatting.DARK_GRAY))))
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "totem_guerra")))
+            .setId(TOTEM_GUERRA_ID)));
 
         // Discos arrojadizos: material, dano, durabilidad, encantabilidad.
         Object[][] discos = {
