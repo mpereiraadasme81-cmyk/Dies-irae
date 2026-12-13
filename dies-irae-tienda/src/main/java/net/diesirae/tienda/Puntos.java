@@ -58,7 +58,7 @@ public final class Puntos {
         });
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entidad, fuente, base, recibido, bloqueado) -> {
-            if (!(fuente.getEntity() instanceof ServerPlayer p) || !esJefe(entidad)) return;
+            if (!(fuente.getEntity() instanceof ServerPlayer p) || !daEsencia(entidad)) return;
             ATACANTES_JEFE.computeIfAbsent(entidad.getUUID(), k -> new LinkedHashSet<>()).add(p.getUUID());
         });
 
@@ -113,7 +113,7 @@ public final class Puntos {
 
         Set<ServerPlayer> premiados = new LinkedHashSet<>();
         if (asesino != null) premiados.add(asesino);
-        if (cfg.jefes.contains(id) && atacantes != null && mob.level().getServer() != null) {
+        if (atacantes != null && mob.level().getServer() != null) {
             for (UUID u : atacantes) {
                 ServerPlayer p = mob.level().getServer().getPlayerList().getPlayer(u);
                 if (p != null) premiados.add(p);
@@ -125,9 +125,10 @@ public final class Puntos {
         }
     }
 
-    private static boolean esJefe(Entity e) {
+    /** Solo se apunta quien pega a los mobs que dan Esencia (asi no se guarda nada de cada zombie). */
+    private static boolean daEsencia(Entity e) {
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();
-        return DiesIraeTienda.config().jefes.contains(id);
+        return DiesIraeTienda.config().esenciaDe(id, e instanceof Enemy) > 0;
     }
 
     private static void avisar(ServerPlayer p, String texto, ChatFormatting color) {

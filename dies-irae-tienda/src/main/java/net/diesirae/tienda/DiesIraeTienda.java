@@ -22,6 +22,11 @@ public class DiesIraeTienda implements ModInitializer {
         return config;
     }
 
+    public static boolean esAdmin(net.minecraft.server.level.ServerPlayer p) {
+        return net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS)
+            .test(p.createCommandSourceStack());
+    }
+
     static void recargarConfig() {
         config = TiendaConfig.load();
         Tienda.limpiarCache();
@@ -64,7 +69,15 @@ public class DiesIraeTienda implements ModInitializer {
                     throw new IllegalStateException("una manzana dorada no deberia estar bloqueada");
                 LOGGER.info("Bloqueo por episodio OK");
             }
-            if (config.esenciaDe("minecraft:zombie", true) != 1 || config.esenciaDe("minecraft:wither", true) != 100
+            // Objeto exacto guardado desde /tienda editar: ida y vuelta por la config.
+            var espada = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+            espada.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Prueba"));
+            var art = Tienda.articuloDe(server.registryAccess(), espada, 7);
+            var vuelta = Tienda.crear(server.registryAccess(), art);
+            if (!net.minecraft.world.item.ItemStack.isSameItemSameComponents(espada, vuelta))
+                throw new IllegalStateException("el objeto exacto no se guarda bien: " + art.objeto);
+            LOGGER.info("Objeto exacto OK: {}", art.objeto);
+            if (config.esenciaDe("minecraft:zombie", true) != 0 || config.esenciaDe("minecraft:wither", true) != 100
                     || config.esenciaDe("minecraft:cow", false) != 0)
                 throw new IllegalStateException("tabla de Esencia");
             LOGGER.info("DIESIRAE_AUDIT OK (tienda)");

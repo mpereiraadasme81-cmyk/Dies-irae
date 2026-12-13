@@ -2,6 +2,7 @@ package net.diesirae.tienda.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import net.diesirae.tienda.DiesIraeTienda;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -35,12 +36,13 @@ public class TiendaConfig {
     /** Almas que pierde quien muere a manos de otro jugador (nunca baja de 0). */
     public int almasQuePierdeLaVictima = 0;
 
-    /** Esencia por cualquier mob hostil que no este en la lista de abajo. */
-    public int esenciaMobHostil = 1;
-    /** Esencia por mob concreto (id de entidad). Pon 0 para que uno no de nada. Tambien sirve para mobs no hostiles. */
+    /** Esencia por cualquier mob hostil que no este en la lista de abajo. 0 = los mobs normales no dan nada (Martin). */
+    public int esenciaMobHostil = 0;
+    /**
+     * Esencia por mob concreto (id de entidad). Se reparte entera a TODOS los jugadores que le pegaron.
+     * Se cambia in-game con /tienda esencia <cantidad> <mob>.
+     */
     public Map<String, Integer> esenciaPorMob = new LinkedHashMap<>();
-    /** Mobs cuya recompensa se da entera a TODOS los jugadores que les pegaron, no solo a quien los remata. */
-    public List<String> jefes = new ArrayList<>(List.of("minecraft:warden", "minecraft:wither", "minecraft:ender_dragon"));
     /** false = los mobs que salen de un spawner (mazmorras, fortalezas...) no dan Esencia. */
     public boolean spawnersDanPuntos = false;
 
@@ -49,8 +51,12 @@ public class TiendaConfig {
     public static class Articulo {
         /** Objeto con la misma sintaxis que /give: "minecraft:golden_apple", "minecraft:enchanted_book[stored_enchantments={...}]"... */
         public String item = "minecraft:stone";
+        /** Objeto exacto (con nombre, encantamientos...) cuando se añade desde /tienda editar. Si esta, manda sobre "item". */
+        public JsonObject objeto;
         public int cantidad = 1;
         public int precio = 1;
+        /** Solo en categorias de venta: que moneda recibe quien vende, "almas" o "esencia". */
+        public String moneda = "esencia";
 
         public Articulo() {}
 
@@ -59,12 +65,18 @@ public class TiendaConfig {
             this.cantidad = cantidad;
             this.precio = precio;
         }
+
+        public boolean pagaAlmas() {
+            return "almas".equalsIgnoreCase(moneda);
+        }
     }
 
     public static class Categoria {
         public String nombre = "Categoría";
         /** Objeto que se ve como pestaña arriba del cofre. */
         public String icono = "minecraft:chest";
+        /** true = en esta pestaña los jugadores VENDEN a la tienda (cada articulo dice cuanto paga y en que moneda). */
+        public boolean venta = false;
         /** Hasta 45 articulos por categoria. Los objetos de mods que no estan instalados no salen. */
         public List<Articulo> articulos = new ArrayList<>();
 
@@ -74,6 +86,12 @@ public class TiendaConfig {
             this.nombre = nombre;
             this.icono = icono;
             this.articulos = new ArrayList<>(articulos);
+        }
+
+        public Categoria(String nombre, String icono, boolean venta) {
+            this.nombre = nombre;
+            this.icono = icono;
+            this.venta = venta;
         }
     }
 
@@ -106,20 +124,32 @@ public class TiendaConfig {
             new Articulo("minecraft:enchanted_book[stored_enchantments={\"minecraft:efficiency\":3}]", 1, 10),
             new Articulo("minecraft:enchanted_book[stored_enchantments={\"minecraft:unbreaking\":2}]", 1, 10),
             new Articulo("minecraft:enchanted_book[stored_enchantments={\"minecraft:power\":2}]", 1, 12)
+        )),
+        venta("Vender", "minecraft:emerald", List.of(
+            new Articulo("minecraft:diamond", 1, 5),
+            new Articulo("minecraft:netherite_scrap", 1, 15),
+            new Articulo("minecraft:iron_ingot", 16, 3),
+            new Articulo("minecraft:gold_ingot", 8, 3),
+            new Articulo("minecraft:emerald", 4, 2),
+            new Articulo("minecraft:blaze_rod", 4, 3),
+            new Articulo("minecraft:ender_pearl", 4, 3),
+            new Articulo("minecraft:gunpowder", 16, 2),
+            new Articulo("minecraft:bone", 32, 1),
+            new Articulo("minecraft:rotten_flesh", 64, 1)
         ))
     ));
+
+    private static Categoria venta(String nombre, String icono, List<Articulo> articulos) {
+        Categoria c = new Categoria(nombre, icono, articulos);
+        c.venta = true;
+        return c;
+    }
 
     /** false = /tienda no abre (los puntos se siguen ganando). */
     public boolean tiendaAbierta = true;
 
     public TiendaConfig() {
-        // Mobs duros: 3. Jefes y minijefes: mas.
-        for (String m : List.of("enderman", "blaze", "wither_skeleton", "piglin_brute", "evoker", "vindicator",
-                "witch", "guardian", "breeze", "ghast", "shulker", "hoglin")) {
-            esenciaPorMob.put("minecraft:" + m, 3);
-        }
-        esenciaPorMob.put("minecraft:ravager", 5);
-        esenciaPorMob.put("minecraft:elder_guardian", 30);
+        // Solo los jefes dan Esencia (Martin, 2026-12-13).
         esenciaPorMob.put("minecraft:warden", 50);
         esenciaPorMob.put("minecraft:wither", 100);
         esenciaPorMob.put("minecraft:ender_dragon", 150);
@@ -144,12 +174,11 @@ public class TiendaConfig {
         }
         TiendaConfig def = new TiendaConfig();
         if (config.esenciaPorMob == null) config.esenciaPorMob = def.esenciaPorMob;
-        if (config.jefes == null) config.jefes = def.jefes;
         if (config.categorias == null) config.categorias = def.categorias;
         config.categorias.removeIf(c -> c == null);
         for (Categoria c : config.categorias) {
             if (c.articulos == null) c.articulos = new ArrayList<>();
-            c.articulos.removeIf(a -> a == null || a.item == null);
+            c.articulos.removeIf(a -> a == null || (a.item == null && a.objeto == null));
         }
         config.save();
         return config;
