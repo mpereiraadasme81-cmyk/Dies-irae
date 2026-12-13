@@ -36,8 +36,11 @@ public class EncantamientosConfig {
         public int lapisPorEncantamiento = 0;
         /** Permite encantar libros (sirve para combinar en el yunque). */
         public boolean encantarLibros = true;
-        /** true = tambien ofrece encantamientos de tesoro (Reparacion, Escarcha de hielo...). Las maldiciones nunca. */
-        public boolean incluirTesoro = false;
+        /**
+         * true = ofrece TODOS los encantamientos (tambien Reparacion, Paso helado, Velocidad de alma... que la mesa
+         * vanilla no da). false = solo los de la mesa vanilla. Las maldiciones nunca salen. (Martin, 2026-12-13: true)
+         */
+        public boolean todosLosEncantamientos = true;
     }
 
     public static class Escarcha {

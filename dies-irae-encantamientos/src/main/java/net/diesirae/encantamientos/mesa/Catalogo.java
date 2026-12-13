@@ -38,10 +38,10 @@ public final class Catalogo {
      * Precios y reglas de la mesa. En el servidor salen de la config; el cliente los recibe del menu
      * (asi la pantalla muestra los precios del servidor aunque la config local sea otra).
      */
-    public record Precios(int niveles, int lapis, boolean encantarLibros, boolean incluirTesoro) {
+    public record Precios(int niveles, int lapis, boolean encantarLibros, boolean todos) {
         public static Precios desdeConfig() {
             var c = cfg();
-            return new Precios(Math.max(0, c.nivelesPorEncantamiento), Math.max(0, c.lapisPorEncantamiento), c.encantarLibros, c.incluirTesoro);
+            return new Precios(Math.max(0, c.nivelesPorEncantamiento), Math.max(0, c.lapisPorEncantamiento), c.encantarLibros, c.todosLosEncantamientos);
         }
     }
 
@@ -66,7 +66,7 @@ public final class Catalogo {
         ItemEnchantments actuales = EnchantmentHelper.getEnchantmentsForCrafting(objeto);
         boolean libro = esLibro(objeto);
         registro.listElements()
-            .filter(h -> h.is(EnchantmentTags.IN_ENCHANTING_TABLE) || (precios.incluirTesoro() && !h.is(EnchantmentTags.CURSE)))
+            .filter(h -> !h.is(EnchantmentTags.CURSE) && (precios.todos() || h.is(EnchantmentTags.IN_ENCHANTING_TABLE)))
             .filter(h -> libro || h.value().canEnchant(objeto))
             .forEach(h -> {
                 int nivel = actuales.getLevel(h);

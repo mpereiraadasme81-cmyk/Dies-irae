@@ -118,7 +118,8 @@ public class DiesIraeEncantamientos implements ModInitializer {
             // Mesa tipo catalogo: una espada de diamante ve Afilado y Vampirismo, con su coste.
             var espada = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
             var opciones = net.diesirae.encantamientos.mesa.Catalogo.opciones(server.registryAccess(), espada);
-            for (var c : java.util.List.of(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS, Encantamientos.VAMPIRISMO))
+            for (var c : java.util.List.of(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS, Encantamientos.VAMPIRISMO,
+                    net.minecraft.world.item.enchantment.Enchantments.MENDING))
                 if (opciones.stream().noneMatch(o -> o.encantamiento().is(c)))
                     throw new IllegalStateException("la mesa no ofrece " + c.identifier() + " para la espada");
             var afilado = registro.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);

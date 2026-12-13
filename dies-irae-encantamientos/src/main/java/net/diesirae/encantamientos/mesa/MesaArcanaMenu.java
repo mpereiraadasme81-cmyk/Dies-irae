@@ -78,7 +78,7 @@ public class MesaArcanaMenu extends AbstractContainerMenu {
         d.set(0, p.niveles());
         d.set(1, p.lapis());
         d.set(2, p.encantarLibros() ? 1 : 0);
-        d.set(3, p.incluirTesoro() ? 1 : 0);
+        d.set(3, p.todos() ? 1 : 0);
         return d;
     }
 
