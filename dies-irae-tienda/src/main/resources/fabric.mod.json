@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-tienda",
+  "version": "${version}",
+  "name": "Dies Irae - Tienda",
+  "description": "Tienda con dos monedas: Almas (kills de jugadores) y Esencia (mobs). /tienda y /puntos.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.diesirae.tienda.DiesIraeTienda"]
+  },
+  "mixins": ["dies-irae-tienda.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
