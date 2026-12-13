@@ -38,8 +38,6 @@ jobs:
           done
           javap -cp "$JAR" net.minecraft.client.Minecraft | grep -i "screen\|gui" || true
           javap -cp "$JAR" net.minecraft.client.gui.Gui | grep -i "screen" || true
-      - name: TEMP jar en base64
-        run: echo "JARB64 $(base64 -w0 $(ls build/libs/*.jar | grep -v sources))"
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-tienda
