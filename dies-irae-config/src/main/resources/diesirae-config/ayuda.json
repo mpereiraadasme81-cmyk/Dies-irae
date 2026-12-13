@@ -137,7 +137,13 @@
   "mensaje": "Mensaje en la barra de accion al intentar comerciar. Vacio = sin mensaje."
  },
  "dies-irae-tienda.json": {
-  "": "config/dies-irae-tienda.json. Se puede editar con el servidor encendido y aplicar con /tienda recargar. * Dos monedas: Almas (se ganan matando jugadores) y Esencia (se ganan matando mobs). Cada objeto tiene un solo precio y se puede pagar con cualquiera de las dos: clic izquierdo = Almas, clic derecho = Esencia, shift+clic = mezcla (gasta primero Almas y el resto de Esencia).",
+  "": "config/dies-irae-tienda.json. Se puede editar con el servidor encendido y aplicar con /tienda recargar. * Dos monedas: Almas (se ganan matando jugadores) y Esencia (jefes y vender). Cada precio esta en Almas y se puede pagar tambien en Esencia al cambio esenciaPorAlma (1 Alma = 4 Esencia): clic izquierdo = Almas, clic derecho = Esencia, shift+clic = mezcla (gasta primero Almas y el resto en Esencia). Casi todo se cambia in-game con /tienda admin.",
+  "esenciaPorAlma": "Cuanta Esencia vale 1 Alma. Un objeto de 10 Almas cuesta 10 esto en Esencia.",
+  "interfaz.relleno": "Cristal (u otro objeto) que rellena los huecos vacios de las filas de botones.",
+  "interfaz.iconoPuntos": "Boton de \"tus puntos\" arriba a la derecha de la tienda (abre las estadisticas).",
+  "interfaz.iconoRanking": "Boton de la tabla de posiciones en la tienda.",
+  "interfaz.iconoAlmas": "Iconos de las monedas en las estadisticas.",
+  "interfaz.mostrarPrecioEsencia": "false = en la tienda solo se ve el precio en Almas (se puede seguir pagando con Esencia).",
   "almasPorKill": "Almas por matar a un jugador.",
   "minutosSinPuntosMismaVictima": "Si matas al mismo jugador otra vez antes de estos minutos, no ganas nada (anti farmeo entre amigos). 0 = sin limite.",
   "almasQuePierdeLaVictima": "Almas que pierde quien muere a manos de otro jugador (nunca baja de 0).",
@@ -150,6 +156,7 @@
   "categorias[].articulos": "Hasta 45 articulos por categoria. Los objetos de mods que no estan instalados no salen.",
   "categorias[].articulos[].item": "Objeto con la misma sintaxis que /give: \"minecraft:golden_apple\", \"minecraft:enchanted_book[stored_enchantments={...}]\"...",
   "categorias[].articulos[].objeto": "Objeto exacto (con nombre, encantamientos...) cuando se añade desde /tienda editar. Si esta, manda sobre \"item\".",
+  "categorias[].articulos[].precio": "En Almas. En Esencia cuesta precio esenciaPorAlma. En categorias de venta: lo que se recibe, en \"moneda\".",
   "categorias[].articulos[].moneda": "Solo en categorias de venta: que moneda recibe quien vende, \"almas\" o \"esencia\".",
   "tiendaAbierta": "false = /tienda no abre (los puntos se siguen ganando)."
  }
