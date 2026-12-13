@@ -40,6 +40,41 @@ public class EncantamientosConfig {
         public boolean incluirTesoro = false;
     }
 
+    public static class Escarcha {
+        public boolean activado = true;
+        /** Segundos de lentitud por nivel (nivel III = 6 s). La lentitud es de nivel igual al del encantamiento. */
+        public int segundosPorNivel = 2;
+    }
+
+    public static class Iman {
+        public boolean activado = true;
+        /** Fuerza con la que tira al golpeado hacia quien lanzo el disco, por nivel. */
+        public double fuerzaPorNivel = 0.6;
+    }
+
+    public static class Desangrado {
+        public boolean activado = true;
+        /** Segundos que sangra el objetivo tras cada golpe (cada golpe reinicia el contador). */
+        public int segundos = 5;
+        /** Cuanto se reduce TODA su curacion (comida, regeneracion, manzanas, Vampirismo) por nivel. 0.25 = 25 %; nivel III = 75 %. */
+        public double reduccionCuracionPorNivel = 0.25;
+        /** Dano que hace el sangrado cada `cadaSegundos` (1 = medio corazon). 0 = sin dano, solo anticuracion. */
+        public double danoSangrado = 1.0;
+        public int cadaSegundos = 2;
+        /** true = solo sangran los jugadores. */
+        public boolean soloContraJugadores = true;
+    }
+
+    public static class Vampirismo {
+        public boolean activado = true;
+        /** Parte del dano hecho que te curas (0.5 = 50 %). Nivel unico. */
+        public double porcentajeCuracion = 0.5;
+        /** Muestra encima de la hotbar la vida robada en cada golpe. */
+        public boolean mostrarIndicador = true;
+        /** true = solo cura al pegar a jugadores. */
+        public boolean soloContraJugadores = true;
+    }
+
     public static EncantamientosConfig load() {
         EncantamientosConfig cfg = new EncantamientosConfig();
         if (Files.exists(PATH)) {
