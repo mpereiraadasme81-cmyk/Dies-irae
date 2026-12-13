@@ -61,12 +61,12 @@ public class PruebaMenuConfig implements FabricClientGameTest {
             abrirMenu(ctx);
             pulsar(ctx, "Reglas y AFK", 0);
             pulsar(ctx, "▶ AFK", 0);
-            escribir(ctx, "Segundos preparacion", "9");
+            escribir(ctx, "Radio enemigos", "77");
             pulsar(ctx, "Guardar y aplicar", 0);
             esperarGuardado(ctx);
             ctx.takeScreenshot("config-5-servidor");
-            Object seg = servidor.computeOnServer(s -> leer("net.diesirae.reglas.DiesIraeReglas", "afk", "segundosPreparacion"));
-            if (((Number) seg).intValue() != 9) throw new AssertionError("el servidor no aplico el cambio: " + seg);
+            Object seg = servidor.computeOnServer(s -> leer("net.diesirae.reglas.DiesIraeReglas", "afk", "radioEnemigos"));
+            if (((Number) seg).doubleValue() != 77.0) throw new AssertionError("el servidor no aplico el cambio: " + seg);
             LOG.info("PRUEBA SERVIDOR DEDICADO OK");
             ctx.setScreen(() -> null);
         }
