@@ -36,7 +36,8 @@ jobs:
                    net.minecraft.client.gui.components.events.GuiEventListener; do
             echo "=== $c"; javap -cp "$JAR" "$c" || true
           done
-          javap -cp "$JAR" net.minecraft.client.gui.components.events.ContainerEventHandler | grep -i mouse || true
+          javap -cp "$JAR" net.minecraft.client.Minecraft | grep -i "screen\|gui" || true
+          javap -cp "$JAR" net.minecraft.client.gui.Gui | grep -i "screen" || true
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-tienda
