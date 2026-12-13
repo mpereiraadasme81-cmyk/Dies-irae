@@ -54,8 +54,7 @@ public final class Tienda {
     public static ItemStack crear(HolderLookup.Provider registros, String texto, int cantidad) {
         ItemStack base = CACHE.computeIfAbsent(texto, t -> {
             try {
-                ItemParser.ItemResult r = new ItemParser(registros).parse(new StringReader(t));
-                return new ItemStack(r.item(), 1, r.components());
+                return new ItemParser(registros).parse(new StringReader(t)).createItemStack(1, false);
             } catch (Exception e) {
                 DiesIraeTienda.LOGGER.warn("Tienda: no se pudo crear el objeto {} ({})", t, e.getMessage());
                 return ItemStack.EMPTY;
@@ -209,7 +208,7 @@ public final class Tienda {
             }
             Component nombre = stack.getHoverName();
             int cantidad = stack.getCount();
-            if (!jugador.getInventory().add(stack)) jugador.drop(stack, false);
+            jugador.getInventory().placeItemBackInInventory(stack); // si no cabe, lo suelta al suelo
             jugador.sendSystemMessage(Component.literal("Comprado: " + cantidad + "x ").withStyle(ChatFormatting.GREEN)
                 .append(nombre.copy()));
             jugador.level().playSound(null, jugador.getX(), jugador.getY(), jugador.getZ(),

@@ -32,13 +32,14 @@ jobs:
           JAR=$(find ~/.gradle/caches -name 'minecraft-merged*26.4*.jar' | grep -v sources | head -1)
           echo "$JAR"
           for c in net.minecraft.world.inventory.AbstractContainerMenu net.minecraft.world.inventory.ChestMenu \
-                   net.minecraft.commands.arguments.item.ItemParser 'net.minecraft.commands.arguments.item.ItemParser$ItemResult' \
+                   net.minecraft.commands.arguments.item.ItemParser net.minecraft.commands.arguments.item.ItemInput net.minecraft.util.Prediction \
                    net.minecraft.world.SimpleMenuProvider; do
             javap -cp "$JAR" "$c" || true
           done
           javap -cp "$JAR" net.minecraft.world.entity.Entity | grep -i "tag\|getServer" || true
           javap -cp "$JAR" net.minecraft.server.level.ServerPlayer net.minecraft.world.entity.player.Player | grep -i "message\|openMenu\|drop(" || true
           javap -cp "$JAR" net.minecraft.world.entity.LivingEntity | grep -i "killcredit" || true
+          javap -cp "$JAR" net.minecraft.world.entity.player.Inventory | grep -i "add\|place" || true
           unzip -l "$JAR" | grep -i "inventory/Click\|inventory/Container" || true
       - uses: actions/upload-artifact@v4
         with:
