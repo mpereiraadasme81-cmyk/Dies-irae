@@ -28,7 +28,7 @@ public final class EstrellaMesa {
 
     private static List<Display.ItemDisplay> estrellas(ServerLevel nivel, BlockPos pos) {
         return nivel.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(pos.above()).inflate(0.25),
-            e -> e.getTags().contains(TAG));
+            e -> e.entityTags().contains(TAG));
     }
 
     public static void asegurar(Level nivel, BlockPos pos) {

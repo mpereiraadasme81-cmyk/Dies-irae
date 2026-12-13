@@ -45,7 +45,7 @@ public final class MesaEncantamientos {
             .lightLevel(estado -> 7)
             .strength(5.0f, 1200.0f)
             .noOcclusion()
-            .pushReaction(PushReaction.BLOCK)
+            .pushReaction(PushReaction.IMMOVEABLE)
             .setId(claveBloque)));
         ResourceKey<Item> claveItem = ResourceKey.create(Registries.ITEM, ID);
         MESA_ITEM = Registry.register(BuiltInRegistries.ITEM, claveItem, new BlockItem(MESA, new Item.Properties()
