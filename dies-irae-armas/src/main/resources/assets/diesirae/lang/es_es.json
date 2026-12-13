@@ -31,8 +31,8 @@
   "item.diesirae.disco.desc1": "Clic derecho: lánzalo; rebota y vuelve solo",
   "item.diesirae.disco.desc2": "%s de daño por golpe",
   "entity.diesirae.disco": "Disco",
-  "item.diesirae.totem_guerra": "Tótem de Guerra",
-  "item.diesirae.totem_guerra.desc1": "Te salva de la muerte solo en PvP",
-  "item.diesirae.totem_guerra.desc2": "El tótem normal ya no te salva de otros jugadores",
+  "item.diesirae.totem_juicio": "Tótem del Juicio",
+  "item.diesirae.totem_juicio.desc1": "Te salva de la muerte solo en PvP",
+  "item.diesirae.totem_juicio.desc2": "El tótem normal ya no te salva de otros jugadores",
   "tooltip.diesirae.totem_vanilla": "Solo te salva de muertes PvE"
 }

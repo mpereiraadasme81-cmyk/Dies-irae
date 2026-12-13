@@ -15,7 +15,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Totem vanilla solo contra dano PvE; Totem de Guerra (diesirae:totem_guerra) solo contra dano PvP.
+ * Totem vanilla solo contra dano PvE; Totem del Juicio (diesirae:totem_juicio) solo contra dano PvP.
  * La decision se toma en TotemMixin, dentro de LivingEntity.checkTotemDeathProtection.
  */
 public final class Totems {
@@ -51,11 +51,11 @@ public final class Totems {
     public static boolean puedeSalvar(LivingEntity victima, ItemStack totem, DamageSource fuente) {
         if (victima.level().isClientSide()) return true;
         if (!DiesIraeArmas.config().totems.activado) return true;
-        boolean esGuerra = totem.is(ArmasRegistro.TOTEM_GUERRA);
+        boolean esJuicio = totem.is(ArmasRegistro.TOTEM_JUICIO);
         // Con los objetos custom bloqueados (episodios 1-2) vuelve el comportamiento vanilla:
-        // el totem normal salva de todo y el de guerra no hace nada.
-        if (!ArmasRegistro.itemsCustomActivos()) return !esGuerra;
-        if (esGuerra) return esPvp(victima, fuente);
+        // el totem normal salva de todo y el del juicio no hace nada.
+        if (!ArmasRegistro.itemsCustomActivos()) return !esJuicio;
+        if (esJuicio) return esPvp(victima, fuente);
         if (totem.is(Items.TOTEM_OF_UNDYING)) return !esPvp(victima, fuente);
         return true;
     }

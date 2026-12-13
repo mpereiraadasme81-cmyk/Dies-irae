@@ -31,8 +31,8 @@
   "item.diesirae.disco.desc1": "Right click: throw it; it bounces and comes back",
   "item.diesirae.disco.desc2": "%s damage per hit",
   "entity.diesirae.disco": "Throwing Disc",
-  "item.diesirae.totem_guerra": "Totem of War",
-  "item.diesirae.totem_guerra.desc1": "Saves you from death only in PvP",
-  "item.diesirae.totem_guerra.desc2": "The normal totem no longer saves you from players",
+  "item.diesirae.totem_juicio": "Totem of Judgment",
+  "item.diesirae.totem_juicio.desc1": "Saves you from death only in PvP",
+  "item.diesirae.totem_juicio.desc2": "The normal totem no longer saves you from players",
   "tooltip.diesirae.totem_vanilla": "Only saves you from PvE deaths"
 }

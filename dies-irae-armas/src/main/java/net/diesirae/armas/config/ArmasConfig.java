@@ -38,7 +38,7 @@ public class ArmasConfig {
     public Totems totems = new Totems();
 
     public static class Totems {
-        /** false = sin reglas: cualquier totem (normal o de guerra) salva de cualquier muerte, como en vanilla. */
+        /** false = sin reglas: cualquier totem (normal o del juicio) salva de cualquier muerte, como en vanilla. */
         public boolean activado = true;
         /** Segundos tras un golpe de otro jugador en los que cualquier muerte (lava, caida, vacio...) cuenta como PvP. 0 = solo el golpe directo. */
         public int segundosCombate = 10;
