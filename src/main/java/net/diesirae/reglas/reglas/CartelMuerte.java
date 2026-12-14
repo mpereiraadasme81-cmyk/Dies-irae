@@ -34,35 +34,41 @@ public final class CartelMuerte {
     private static final Holder<SoundEvent> BAJO =
         Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("block.note_block.bass")));
 
-    /** Una nota: en que pulso empieza, semitonos respecto a Fa#4 (piano) o Fa#2 (bajo), y si es bajo. */
-    private record Nota(int pulso, int semitonos, boolean bajo) {}
+    /** Una nota: cuando empieza (en medias silabas), semitonos respecto a Fa#4 (piano) o Fa#2 (bajo), y si es bajo. */
+    private record Nota(int medios, int semitonos, boolean bajo) {}
 
-    // Semitonos respecto a Fa# (tono 1.0 del bloque musical)
-    private static final int DO = -6, RE = -4, MI = -2, FA = -1, SOL = 1;
+    // Semitonos respecto a Fa# (tono 1.0 del bloque musical). El bajo usa los mismos valores dos octavas abajo.
+    private static final int LA_GRAVE = -9, DO = -6, RE = -4, MI = -2, FA = -1, SOL = 1;
 
-    /** "Di-es i-rae, di-es il-la / Sol-vet sae-clum in fa-vil-la" (canto gregoriano, modo de re). */
+    /**
+     * Primeras dos lineas del canto gregoriano (modo de re), una silaba por grupo; las silabas de dos notas
+     * (neumas) van el doble de rapido. Fuente: Cantus Database, chant 1002980 (volpiano
+     * "f-e-f-d-e-c-d-d / f-fg-fe-dc-e-f-e-d").
+     * "Di-es i-rae, di-es il-la / Sol-vet sae-clum in fa-vil-la"
+     */
+    private static final int[][][] LINEAS = {
+        {{FA}, {MI}, {FA}, {RE}, {MI}, {DO}, {RE}, {RE}},
+        {{FA}, {FA, SOL}, {FA, MI}, {RE, DO}, {MI}, {FA}, {MI}, {RE}},
+    };
+
     public static final List<Nota> MELODIA = melodia();
 
     private static List<Nota> melodia() {
         List<Nota> n = new ArrayList<>();
-        int[] frase1 = {FA, MI, FA, RE, MI, DO, RE, RE};
-        int[] frase2 = {FA, FA, SOL, FA, MI, RE, DO, MI, RE};
-        int pulso = 0;
-        n.add(new Nota(pulso, RE, true));
-        for (int i = 0; i < frase1.length; i++) {
-            if (i == 3) n.add(new Nota(pulso, RE, true));
-            if (i == 5) n.add(new Nota(pulso, DO, true));
-            if (i == 6) n.add(new Nota(pulso, RE, true));
-            n.add(new Nota(pulso, frase1[i], false));
-            pulso += i == frase1.length - 1 ? 3 : 1; // la ultima nota de la frase se alarga
-        }
-        n.add(new Nota(pulso, RE, true));
-        for (int i = 0; i < frase2.length; i++) {
-            if (i == 4) n.add(new Nota(pulso, RE + 7 - 12, true)); // La grave
-            if (i == 6) n.add(new Nota(pulso, DO, true));
-            if (i == 8) n.add(new Nota(pulso, RE, true));
-            n.add(new Nota(pulso, frase2[i], false));
-            pulso += 1;
+        int t = 0; // en medias silabas
+        for (int[][] linea : LINEAS) {
+            for (int s = 0; s < linea.length; s++) {
+                int[] silaba = linea[s];
+                // Bajo: la primera nota de cada silaba, dos octavas abajo (como la mano izquierda en octavas)
+                n.add(new Nota(t, silaba[0], true));
+                if (silaba.length == 1) {
+                    n.add(new Nota(t, silaba[0], false));
+                } else {
+                    for (int k = 0; k < silaba.length; k++) n.add(new Nota(t + k, silaba[k], false));
+                }
+                t += 2;
+            }
+            t += 4; // la ultima nota de cada linea se sostiene
         }
         return List.copyOf(n);
     }
@@ -100,8 +106,8 @@ public final class CartelMuerte {
         if (cfg().musica) {
             // Si ya estaba sonando por otra muerte, empieza de nuevo (no se pisan dos melodias)
             COLA.clear();
-            int paso = Math.max(1, cfg().ticksPorNota);
-            for (int i = 0; i < MELODIA.size(); i++) COLA.add(new long[]{tick + (long) MELODIA.get(i).pulso() * paso, i});
+            int paso = Math.max(2, cfg().ticksPorSilaba);
+            for (int i = 0; i < MELODIA.size(); i++) COLA.add(new long[]{tick + (long) MELODIA.get(i).medios() * paso / 2, i});
         }
     }
 
@@ -139,14 +145,14 @@ public final class CartelMuerte {
             float tono = (float) Math.pow(2, n.semitonos() / 12.0);
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                 p.connection.send(new ClientboundSoundPacket(n.bajo() ? BAJO : PIANO, SoundSource.MASTER,
-                    p.getX(), p.getEyeY(), p.getZ(), n.bajo() ? volumen * 0.8f : volumen, tono, p.getRandom().nextLong()));
+                    p.getX(), p.getEyeY(), p.getZ(), n.bajo() ? volumen * 0.6f : volumen, tono, p.getRandom().nextLong()));
             }
         }
     }
 
     /** Solo en CI: comprueba que la melodia y los textos se construyen bien. */
     public static void auditar() {
-        if (MELODIA.stream().filter(n -> !n.bajo()).count() != 17) throw new IllegalStateException("melodia: faltan notas");
+        if (MELODIA.stream().filter(n -> !n.bajo()).count() != 19) throw new IllegalStateException("melodia: faltan notas");
         for (Nota n : MELODIA) {
             float tono = (float) Math.pow(2, n.semitonos() / 12.0);
             if (tono < 0.5f || tono > 2f) throw new IllegalStateException("nota fuera de rango: " + n);

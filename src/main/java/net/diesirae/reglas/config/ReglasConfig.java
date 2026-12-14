@@ -74,14 +74,14 @@ public class ReglasConfig {
         public String colorSubtitulo = "gray";
         /** Duracion del cartel en ticks (20 ticks = 1 segundo): aparecer, quedarse y desvanecerse. */
         public int ticksEntrada = 10;
-        public int ticksEnPantalla = 140;
+        public int ticksEnPantalla = 180;
         public int ticksSalida = 30;
         /** Tocar la melodia del Dies irae en piano (sonido del bloque musical, no hace falta mod en el cliente). */
         public boolean musica = true;
         /** Volumen de 0 a 1. */
         public double volumen = 1.0;
-        /** Ticks entre notas: mas = mas lento. 8 = unos 8 segundos de melodia. */
-        public int ticksPorNota = 8;
+        /** Ticks por silaba del canto: mas = mas lento. 10 = medio segundo por silaba, unos 10 segundos en total. */
+        public int ticksPorSilaba = 10;
     }
 
     /** /afk: inmortal mientras estas quieto. Se aplica en caliente con /afk recargar. */
