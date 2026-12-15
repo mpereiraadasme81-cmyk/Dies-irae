@@ -37,6 +37,12 @@ public class ArmasConfig {
         public boolean incluirPortador = true;
         /** Segundos de espera tras alzarlo. */
         public double segundosCooldown = 60.0;
+        /** Al alzarlo suena el Dies irae con la trompeta del bloque musical (como un cuerno). */
+        public boolean musica = true;
+        /** Volumen del cuerno (1.0 = normal; mas alto se oye desde mas lejos). */
+        public double volumen = 3.0;
+        /** Ticks por silaba de la melodia (20 = 1 s). */
+        public int ticksPorSilaba = 6;
         /** Durabilidad que gasta cada vez que se alza. */
         public int durabilidadPorUso = 1;
         /** Buffos para los aliados (id del efecto, nivel desde 1, segundos). */

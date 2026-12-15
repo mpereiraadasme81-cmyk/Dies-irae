@@ -99,6 +99,7 @@ public class DiesIraeArmas implements ModInitializer {
             if (!BuiltInRegistries.ITEM.containsKey(ArmasRegistro.ESTANDARTE_ID.identifier()))
                 throw new IllegalStateException("no se registro el estandarte");
             var cfgEst = config().estandarte;
+            if (net.diesirae.armas.estandarte.EstandarteItem.notasMelodia() != 19) throw new IllegalStateException("estandarte: melodia");
             if (cfgEst.efectos.size() != 4) throw new IllegalStateException("estandarte: efectos por defecto");
             for (var e : cfgEst.efectos) {
                 if (BuiltInRegistries.MOB_EFFECT.get(Identifier.tryParse(e.id)).isEmpty())

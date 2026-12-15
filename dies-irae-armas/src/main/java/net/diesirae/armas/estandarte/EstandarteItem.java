@@ -106,7 +106,7 @@ public class EstandarteItem extends Item {
                 portador.getZ() + Math.sin(a) * c.radio, 1, 0, 0.05, 0, 0.0);
         }
         nivel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, portador.getX(), portador.getY(2.2), portador.getZ(), 40, 0.3, 0.6, 0.3, 0.3);
-        nivel.playSound(null, portador.getX(), portador.getY(), portador.getZ(), SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 1.5f, 1.2f);
+        tocarDiesIrae(nivel, portador);
         portador.sendSystemMessage(Component.literal("⚑ Estandarte alzado: " + afectados + (afectados == 1 ? " aliado" : " aliados"))
             .withStyle(ChatFormatting.GOLD), true);
         if (c.durabilidadPorUso > 0) stack.hurtAndBreak(c.durabilidadPorUso, portador, EquipmentSlot.MAINHAND);
@@ -138,6 +138,75 @@ public class EstandarteItem extends Item {
         return o instanceof BiPredicate<?, ?> p && ((BiPredicate<UUID, UUID>) p).test(a, b);
     }
 
+    // ---------------------------------------------------------------- cuerno: Dies irae
+
+    /** Una nota: cuando empieza (en medias silabas), semitonos respecto a Fa# (tono 1.0 del bloque musical) y si es la voz grave. */
+    private record Nota(int medios, int semitonos, boolean grave) {}
+
+    private static final int LA_GRAVE = -9, DO = -6, RE = -4, MI = -2, FA = -1, SOL = 1;
+
+    /**
+     * Las dos primeras lineas del canto gregoriano Dies irae (Cantus Database, chant 1002980), las mismas que suenan
+     * con el cartel de muerte del mod de reglas, pero tocadas con la trompeta del bloque musical (cuerno) y un bajo
+     * dos octavas abajo. "Di-es i-rae, di-es il-la / Sol-vet sae-clum in fa-vil-la"
+     */
+    private static final int[][][] LINEAS = {
+        {{FA}, {MI}, {FA}, {RE}, {MI}, {DO}, {RE}, {RE}},
+        {{FA}, {FA, SOL}, {FA, MI}, {RE, DO}, {MI}, {FA}, {MI}, {RE}},
+    };
+
+    static final List<Nota> MELODIA = melodia();
+
+    /** Para la auditoria de CI: notas de la voz aguda. */
+    public static long notasMelodia() {
+        return MELODIA.stream().filter(n -> !n.grave()).count();
+    }
+
+    private static List<Nota> melodia() {
+        List<Nota> n = new ArrayList<>();
+        int t = 0;
+        for (int[][] linea : LINEAS) {
+            for (int[] silaba : linea) {
+                n.add(new Nota(t, silaba[0], true));
+                for (int k = 0; k < silaba.length; k++) n.add(new Nota(t + (silaba.length == 1 ? 0 : k), silaba[k], false));
+                t += 2;
+            }
+            t += 4; // la ultima nota de cada linea se sostiene
+        }
+        return List.copyOf(n);
+    }
+
+    private record Pendiente(long tick, Nota nota, ServerPlayer portador) {}
+
+    private static final List<Pendiente> COLA = new ArrayList<>();
+    private static long tickActual;
+
+    private static void tocarDiesIrae(ServerLevel nivel, ServerPlayer portador) {
+        ArmasConfig.Estandarte c = cfg();
+        if (!c.musica) return;
+        COLA.removeIf(p -> p.portador() == portador);
+        int paso = Math.max(2, c.ticksPorSilaba);
+        for (Nota n : MELODIA) COLA.add(new Pendiente(tickActual + (long) n.medios() * paso / 2, n, portador));
+        sonarPendientes();
+    }
+
+    private static void sonarPendientes() {
+        if (COLA.isEmpty()) return;
+        float volumen = (float) cfg().volumen;
+        var it = COLA.iterator();
+        while (it.hasNext()) {
+            Pendiente p = it.next();
+            if (p.tick() > tickActual) continue;
+            it.remove();
+            ServerPlayer portador = p.portador();
+            if (portador.isRemoved()) continue;
+            float tono = (float) Math.pow(2, p.nota().semitonos() / 12.0);
+            portador.level().playSound(null, portador.getX(), portador.getEyeY(), portador.getZ(),
+                (p.nota().grave() ? SoundEvents.NOTE_BLOCK_BASS : SoundEvents.NOTE_BLOCK_TRUMPET).value(),
+                SoundSource.PLAYERS, p.nota().grave() ? volumen * 0.8f : volumen, tono);
+        }
+    }
+
     // ---------------------------------------------------------------- dos manos
 
     public static void register() {
@@ -145,6 +214,8 @@ public class EstandarteItem extends Item {
     }
 
     private static void tick(MinecraftServer server) {
+        tickActual++;
+        sonarPendientes();
         if (!cfg().dosManos) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.isSpectator()) continue;
