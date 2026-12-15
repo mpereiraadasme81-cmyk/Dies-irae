@@ -47,7 +47,7 @@ jobs:
         run: |
           mkdir -p run
           echo "eula=true" > run/eula.txt
-          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\ndifficulty=normal\n' > run/server.properties
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\ndifficulty=normal\npause-when-empty-seconds=0\n' > run/server.properties
           timeout 900 gradle runServer --args="nogui" 2>&1 | tee server.log || true
           grep -E "exhibición|bot Bot|DIESIRAE" server.log || true
           grep -q "DIESIRAE_AUDIT OK" server.log
