@@ -105,6 +105,27 @@ public class DiesIraeTrims implements ModInitializer {
             ok &= comprobar("Oro x4 alarga la Regeneracion", regen != null && regen.getDuration() >= 100 + 4 * config.oroSegundosRegeneracion * 20 - 5);
             z2.discard();
 
+            // Netherita: racha de golpes de un zombi con 4 piezas a otro
+            LivingEntity z3 = (LivingEntity) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("zombie")).create(nivel, EntitySpawnReason.COMMAND);
+            LivingEntity z4 = (LivingEntity) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("zombie")).create(nivel, EntitySpawnReason.COMMAND);
+            z3.snapTo(6.5, 100, 0.5, 0f, 0f);
+            z4.snapTo(7.5, 100, 0.5, 0f, 0f);
+            nivel.addFreshEntity(z3);
+            nivel.addFreshEntity(z4);
+            vestir(server, z3, "flow", "netherite");
+            var golpe = nivel.damageSources().mobAttack(z3);
+            float primero = Efectos.danoEntrante(z4, nivel, golpe, 10f);
+            for (int i = 0; i < 3; i++) Efectos.contarGolpe(z3, z4);
+            float cuarto = Efectos.danoEntrante(z4, nivel, golpe, 10f);
+            for (int i = 0; i < 10; i++) Efectos.contarGolpe(z3, z4);
+            float tope = Efectos.danoEntrante(z4, nivel, golpe, 10f);
+            LOGGER.info("AUDIT furia: primer golpe {} tras 3 golpes {} con racha larga {}", primero, cuarto, tope);
+            ok &= comprobar("Netherita: primer golpe sin bonus", Math.abs(primero - 10f) < 1e-3);
+            ok &= comprobar("Netherita: racha de 3", Math.abs(cuarto - 10 * (1 + 4 * config.netheritaDanoPorGolpe * 3)) < 1e-3);
+            ok &= comprobar("Netherita: tope de racha", Math.abs(tope - 10 * (1 + 4 * config.netheritaDanoPorGolpe * config.netheritaGolpesMaximos)) < 1e-3);
+            z3.discard();
+            z4.discard();
+
             // Diamante: 100 golpes de durabilidad a una pechera con y sin trim de diamante
             ItemStack conDiamante = new ItemStack(Items.IRON_CHESTPLATE);
             conDiamante.set(DataComponents.TRIM, trim(server, "flow", "diamond"));

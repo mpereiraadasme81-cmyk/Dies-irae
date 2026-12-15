@@ -37,5 +37,5 @@ Instalar en servidor (efectos) y cliente (tooltip con la explicación). Minecraf
 | Amatista | +1 bloque de caída segura |
 | Redstone | +1,5% velocidad |
 | Cuarzo | +2% daño de ataque |
-| Netherita | +5% daño cuando te queda menos del 40% de vida |
+| Netherita | +1,5% daño por cada golpe seguido al mismo rival (racha de hasta 5, se pierde a los 3 s) |
 | Resina | +0,03 velocidad agachado |

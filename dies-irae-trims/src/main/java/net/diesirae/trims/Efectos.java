@@ -57,6 +57,30 @@ public final class Efectos {
         new Bono("wayfinder", true, Attributes.MOVEMENT_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, c -> c.guiaVelocidad)
     );
 
+    /** Racha de golpes seguidos de un atacante a un mismo rival (Netherita). */
+    private record Racha(UUID rival, int golpes, int tick) {}
+    private static final Map<UUID, Racha> RACHAS = new HashMap<>();
+
+    /** Golpes seguidos ya dados a este rival que cuentan para la Furia (0 si se perdio la racha). */
+    private static int racha(LivingEntity atacante, LivingEntity victima) {
+        Racha r = RACHAS.get(atacante.getUUID());
+        if (r == null || !r.rival().equals(victima.getUUID()) || reloj - r.tick() > cfg().netheritaSegundosRacha * 20) return 0;
+        return Math.min(r.golpes(), Math.max(0, cfg().netheritaGolpesMaximos));
+    }
+
+    static void contarGolpe(LivingEntity atacante, LivingEntity victima) {
+        if (Recuento.de(atacante).material("netherite") == 0) {
+            RACHAS.remove(atacante.getUUID());
+            return;
+        }
+        int golpes = racha(atacante, victima) + 1;
+        RACHAS.put(atacante.getUUID(), new Racha(victima.getUUID(), golpes, reloj));
+        int cuenta = Math.min(golpes, cfg().netheritaGolpesMaximos);
+        if (cuenta >= 2 && atacante instanceof ServerPlayer sp)
+            sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket(
+                net.minecraft.network.chat.Component.literal("Furia x" + cuenta).withStyle(net.minecraft.ChatFormatting.DARK_RED)));
+    }
+
     /** Ultimo tick en el que cada jugador pego o recibio un golpe de otro jugador (para Guia). */
     private static final Map<UUID, Integer> ULTIMO_COMBATE = new HashMap<>();
     private static int reloj;
@@ -159,16 +183,13 @@ public final class Efectos {
 
         double d = dano;
 
-        // Netherita (Furia): cualquier ataque de alguien con poca vida, tambien a distancia
-        if (fuente.getEntity() instanceof LivingEntity origen && origen != victima
-                && origen.getHealth() < origen.getMaxHealth() * c.netheritaVidaFuria) {
-            d *= 1 + Recuento.de(origen).material("netherite") * c.netheritaDanoFuria;
-        }
-
         // Bonos del atacante cuerpo a cuerpo
         if (atacante != null && atacante != victima) {
             Recuento ra = Recuento.de(atacante);
             if (victima instanceof Player) d *= 1 + ra.patron("snout") * c.hocicoDanoJugadores;
+            // Netherita (Furia): cuantos mas golpes seguidos al mismo rival, mas dano
+            int racha = racha(atacante, victima);
+            if (racha > 0) d *= 1 + ra.material("netherite") * c.netheritaDanoPorGolpe * racha;
             if (porLaEspalda(atacante, victima)) d *= 1 + ra.patron("silence") * c.silencioEspalda;
             int rayo = ra.patron("bolt");
             if (rayo > 0 && ThreadLocalRandom.current().nextDouble() < rayo * c.rayoProbabilidad) {
@@ -209,6 +230,7 @@ public final class Efectos {
         }
         LivingEntity atacante = atacanteCuerpoACuerpo(fuente);
         if (atacante == null || atacante == victima) return;
+        contarGolpe(atacante, victima);
         Recuento rv = Recuento.de(victima);
         ThreadLocalRandom azar = ThreadLocalRandom.current();
         // Duna: el atacante ralentiza a la victima

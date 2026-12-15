@@ -93,10 +93,12 @@ public class TrimsConfig {
     public double redstoneVelocidad = 0.015;
     /** Cuarzo: dano de ataque extra. */
     public double cuarzoDano = 0.02;
-    /** Netherita (Furia): dano extra cuando te queda poca vida. */
-    public double netheritaDanoFuria = 0.05;
-    /** Netherita: la Furia se activa por debajo de esta fraccion de vida (0.4 = 40%). */
-    public double netheritaVidaFuria = 0.4;
+    /** Netherita (Furia): dano extra por cada golpe seguido al mismo rival (0.015 = +1,5% por golpe y pieza). */
+    public double netheritaDanoPorGolpe = 0.015;
+    /** Netherita: maximo de golpes que cuentan para la racha. */
+    public int netheritaGolpesMaximos = 5;
+    /** Netherita: segundos sin golpear (o cambiar de rival) para que se pierda la racha. */
+    public double netheritaSegundosRacha = 3.0;
     /** Resina: velocidad agachado extra. */
     public double resinaAgachado = 0.03;
 

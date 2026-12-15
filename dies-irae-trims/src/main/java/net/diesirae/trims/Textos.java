@@ -42,7 +42,7 @@ public final class Textos {
         m("amethyst", "Amatista", c -> "+" + num(c.amatistaCaida) + " bloques de caída segura");
         m("redstone", "Redstone", c -> mas(c.redstoneVelocidad) + " velocidad");
         m("quartz", "Cuarzo", c -> mas(c.cuarzoDano) + " daño de ataque");
-        m("netherite", "Netherita", c -> mas(c.netheritaDanoFuria) + " daño con menos de " + pct(c.netheritaVidaFuria) + " de vida");
+        m("netherite", "Netherita", c -> mas(c.netheritaDanoPorGolpe) + " daño por golpe seguido al mismo rival (hasta " + c.netheritaGolpesMaximos + ")");
         m("resin", "Resina", c -> "+" + num(c.resinaAgachado) + " velocidad agachado");
     }
 
