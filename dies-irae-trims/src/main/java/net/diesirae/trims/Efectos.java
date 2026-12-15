@@ -237,7 +237,7 @@ public final class Efectos {
             if (c.guardianEmpuje > 0 && lejos.lengthSqr() > 1e-6) {
                 Vec3 empuje = lejos.normalize().scale(c.guardianEmpuje * 0.8);
                 atacante.push(empuje.x, 0.25 * c.guardianEmpuje, empuje.z);
-                atacante.hurtMarked = true;
+                if (atacante instanceof ServerPlayer sp) sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(sp));
             }
         }
         int costilla = rv.patron("rib");
