@@ -29,14 +29,6 @@ jobs:
           for t in textures/block/iron_chain.png textures/item/leather_helmet_overlay.png textures/entity/equipment/humanoid/leather_overlay.png; do
             unzip -l "$MC" "assets/minecraft/$t" > /dev/null || { echo "Falta $t en Minecraft"; exit 1; }
           done
-      - name: Sonda (temporal)
-        run: |
-          MC=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged*26.4*.jar" | head -1)
-          CL=$(find ~/.gradle/caches/fabric-loom -name "*26.4*.jar" | xargs -I{} sh -c 'unzip -l {} 2>/dev/null | grep -q "assets/minecraft/items/red_banner.json" && echo {}' | head -1)
-          echo "ASSETS $CL"
-          for f in assets/minecraft/items/red_banner.json assets/minecraft/models/item/template_banner.json assets/minecraft/models/item/red_banner.json assets/minecraft/items/shield.json assets/minecraft/models/item/shield.json; do echo "== $f"; unzip -p "$CL" "$f"; echo; done
-          javap -p -cp "$MC" 'net.minecraft.world.level.block.entity.BannerPatternLayers$Builder' net.minecraft.world.level.block.entity.BannerPatterns | head -60
-          javap -p -cp "$MC" net.minecraft.world.item.Item | grep -i "inventoryTick"
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-armas
