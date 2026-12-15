@@ -90,8 +90,8 @@ public class DiesIraeTrims implements ModInitializer {
             ok &= comprobar("sin Criador no cambia la curacion", curar == 4f);
             z.discard();
 
-            // Ojo + Oro
-            LivingEntity z2 = (LivingEntity) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("zombie")).create(nivel, EntitySpawnReason.COMMAND);
+            // Ojo + Oro (pillager: los no-muertos no aceptan Regeneracion)
+            LivingEntity z2 = (LivingEntity) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("pillager")).create(nivel, EntitySpawnReason.COMMAND);
             z2.snapTo(3.5, 100, 0.5, 0f, 0f);
             nivel.addFreshEntity(z2);
             vestir(server, z2, "eye", "gold");
