@@ -53,5 +53,21 @@ public final class Jabalina {
             }
             return InteractionResult.SUCCESS;
         });
+
+        // Shift + clic izquierdo (al aire, a un bloque o a una entidad): teletransporte a la lanza lanzada.
+        // El clic al aire llega por el paquete "punch" (mixin TeletransporteJabalinaMixin).
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((jugador, mundo, mano, pos, cara) ->
+            jugador instanceof net.minecraft.server.level.ServerPlayer sp && intentarTeletransporte(sp) ? InteractionResult.FAIL : InteractionResult.PASS);
+        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((jugador, mundo, mano, entidad, golpe) ->
+            jugador instanceof net.minecraft.server.level.ServerPlayer sp && intentarTeletransporte(sp) ? InteractionResult.FAIL : InteractionResult.PASS);
+    }
+
+    /** true si el jugador (agachado) tenia una lanza lanzada y se teletransporto a ella. */
+    public static boolean intentarTeletransporte(net.minecraft.server.level.ServerPlayer jugador) {
+        var cfg = DiesIraeEncantamientos.config().jabalina;
+        if (!cfg.activado || !cfg.teletransporte || !jugador.isShiftKeyDown() || jugador.isSpectator() || !jugador.isAlive()) return false;
+        JabalinaEntity lanza = JabalinaEntity.activa(jugador);
+        if (lanza == null || net.diesirae.encantamientos.efectos.Ancla.bloqueaTeleport(jugador)) return false;
+        return lanza.teletransportar(jugador);
     }
 }

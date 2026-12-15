@@ -123,6 +123,23 @@ public class DiesIraeEncantamientos implements ModInitializer {
         if (!lanzada.isRemoved() || !enMano.is(net.minecraft.world.item.Items.IRON_SPEAR))
             throw new IllegalStateException("la Jabalina no volvio a la mano (mano: " + enMano + ")");
         LOGGER.info("Jabalina OK: le quito {} al cerdo y volvio a la mano (durabilidad {}/{})", quitado, enMano.getDamageValue(), enMano.getMaxDamage());
+        // Teletransporte: se lanza otra vez hacia el cerdo y con shift + clic izquierdo el jugador aparece junto a la lanza.
+        cerdo.setHealth(100);
+        ((net.diesirae.encantamientos.mixin.EntityInvulnerableAccessor) cerdo).diesirae$encSetInvulnerableTime(0);
+        jugador.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        var otra = new net.diesirae.encantamientos.jabalina.JabalinaEntity(mundo, jugador, enMano.copy(), net.minecraft.world.InteractionHand.MAIN_HAND, false);
+        otra.setDeltaMovement(new net.minecraft.world.phys.Vec3(0, 0.2, 1.0));
+        mundo.addFreshEntity(otra);
+        for (int t = 0; t < 3; t++) otra.tick();
+        var dondeLanza = otra.position();
+        jugador.setShiftKeyDown(true);
+        if (!net.diesirae.encantamientos.jabalina.Jabalina.intentarTeletransporte(jugador))
+            throw new IllegalStateException("shift + clic izquierdo no teletransporto a la lanza");
+        jugador.setShiftKeyDown(false);
+        if (jugador.position().distanceTo(dondeLanza) > 2.5 || !otra.isRemoved() || !jugador.getMainHandItem().is(net.minecraft.world.item.Items.IRON_SPEAR))
+            throw new IllegalStateException("el teletransporte no dejo al jugador junto a la lanza con ella en la mano (jugador "
+                + jugador.position() + ", lanza " + dondeLanza + ")");
+        LOGGER.info("Jabalina teletransporte OK: jugador en {} (lanza en {})", jugador.position(), dondeLanza);
         cerdo.discard();
     }
 

@@ -51,6 +51,20 @@ public class JabalinaEntity extends Projectile implements ItemSupplier {
     private boolean entregado;
     /** Lanzada en creativo: la lanza se queda en la mano, esta no se devuelve. */
     private boolean copia;
+    /** Direccion con la que se clavo: para sacar al jugador del bloque al teletransportarse. */
+    private Vec3 direccionClavada = Vec3.ZERO;
+
+    /** Lanza en vuelo (o clavada) de cada jugador, para teletransportarse con shift + clic izquierdo. */
+    private static final java.util.Map<java.util.UUID, JabalinaEntity> ACTIVAS = new java.util.HashMap<>();
+
+    public static JabalinaEntity activa(Player jugador) {
+        JabalinaEntity j = ACTIVAS.get(jugador.getUUID());
+        if (j != null && (j.isRemoved() || j.entregado)) {
+            ACTIVAS.remove(jugador.getUUID());
+            return null;
+        }
+        return j;
+    }
 
     public JabalinaEntity(EntityType<? extends JabalinaEntity> type, Level level) {
         super(type, level);
@@ -68,6 +82,34 @@ public class JabalinaEntity extends Projectile implements ItemSupplier {
         Vec3 vel = duenio.getViewVector(1.0f).scale(DiesIraeEncantamientos.config().jabalina.velocidad);
         this.setDeltaMovement(vel);
         orientar(vel);
+        ACTIVAS.put(duenio.getUUID(), this);
+    }
+
+    /**
+     * Shift + clic izquierdo: el duenio aparece donde esta la lanza y la recupera en la mano.
+     * Si esta clavada en un bloque, aparece justo delante del bloque; si ahi no cabe, sube hasta 2 bloques.
+     */
+    public boolean teletransportar(ServerPlayer jugador) {
+        if (entregado || this.isRemoved() || jugador.level() != this.level() || jugador != duenio()) return false;
+        ServerLevel nivel = (ServerLevel) this.level();
+        Vec3 destino = this.position();
+        if (clavada && direccionClavada.lengthSqr() > 1.0E-6) destino = destino.subtract(direccionClavada.normalize().scale(0.6));
+        destino = destino.add(0, -jugador.getBbHeight() * 0.4, 0);
+        Vec3 elegido = null;
+        for (double dy = 0; dy <= 2.0 && elegido == null; dy += 0.25) {
+            Vec3 prueba = destino.add(0, dy, 0);
+            if (nivel.noCollision(jugador, jugador.getBoundingBox().move(prueba.subtract(jugador.position())))) elegido = prueba;
+        }
+        if (elegido == null) elegido = this.position().add(0, 0.5, 0);
+        Vec3 desde = jugador.position();
+        nivel.sendParticles(net.minecraft.core.particles.ParticleTypes.PORTAL, desde.x, desde.y + 1, desde.z, 30, 0.3, 0.6, 0.3, 0.2);
+        nivel.playSound(null, desde.x, desde.y, desde.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 1.2f);
+        jugador.teleportTo(elegido.x, elegido.y, elegido.z);
+        jugador.resetFallDistance();
+        nivel.sendParticles(net.minecraft.core.particles.ParticleTypes.PORTAL, elegido.x, elegido.y + 1, elegido.z, 30, 0.3, 0.6, 0.3, 0.2);
+        nivel.playSound(null, elegido.x, elegido.y, elegido.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 1.2f);
+        entregar(jugador);
+        return true;
     }
 
     @Override
@@ -150,6 +192,7 @@ public class JabalinaEntity extends Projectile implements ItemSupplier {
             Vec3 dentro = bloque.getLocation().subtract(vel.normalize().scale(0.05));
             this.setPos(dentro.x, dentro.y, dentro.z);
             this.setDeltaMovement(Vec3.ZERO);
+            direccionClavada = vel;
             clavada = true;
             nivel.playSound(null, getX(), getY(), getZ(), SoundEvents.TRIDENT_HIT_GROUND, SoundSource.PLAYERS, 1.0f, 1.0f);
             return;
@@ -244,6 +287,8 @@ public class JabalinaEntity extends Projectile implements ItemSupplier {
 
     @Override
     public void remove(Entity.RemovalReason reason) {
+        Player d = duenio();
+        if (d != null) ACTIVAS.remove(d.getUUID(), this);
         // Si se descarga el chunk o se cierra el servidor en pleno vuelo, la lanza vuelve al duenio o cae al suelo.
         if (!entregado && !this.level().isClientSide()) {
             super.remove(reason);

@@ -41,6 +41,8 @@ public class EncantamientosConfig {
         public double velocidad = 2.5;
         /** Dano del impacto = (1 + dano de ataque de la lanza) x este valor; luego se suma Afilado y demas. */
         public double multiplicadorDano = 2.0;
+        /** Shift + clic izquierdo mientras la lanza esta lanzada: te teletransportas a ella y vuelve a tu mano. */
+        public boolean teletransporte = true;
     }
 
     /** Sangria (lanza): cada golpe deja una marca; con 3 marcas explotan. */

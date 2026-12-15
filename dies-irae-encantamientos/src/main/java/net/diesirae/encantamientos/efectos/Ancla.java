@@ -86,6 +86,13 @@ public final class Ancla {
         return cfg().bloquearRiptide && anclado(e);
     }
 
+    /** Jabalina: tampoco puede teletransportarse a su lanza (cuenta como una perla). Avisa si lo bloquea. */
+    public static boolean bloqueaTeleport(LivingEntity e) {
+        boolean si = cfg().bloquearPerlas && anclado(e);
+        if (si && e instanceof ServerPlayer jugador) avisar(jugador);
+        return si;
+    }
+
     /** Lo usa el mixin de LivingEntity: sin planear con elitros mientras esta anclado. */
     public static boolean bloqueaElitros(LivingEntity e) {
         return cfg().bloquearElitros && anclado(e);

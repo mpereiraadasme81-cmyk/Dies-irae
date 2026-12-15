@@ -42,6 +42,11 @@ jobs:
           javap -cp "$JAR" net.minecraft.world.effect.MobEffectInstance | grep -iE 'MobEffectInstance\(' || true
           javap -cp "$JAR" net.minecraft.world.level.material.PushReaction
           javap -cp "$JAR" net.minecraft.world.item.Items | grep -iE 'PANE|BARRIER' | head -30
+      - name: Cuando manda el cliente el paquete punch (temporal)
+        run: |
+          JAR=$(find ~/.gradle/caches -path '*26.4*' -name 'minecraft-merged*26.4*.jar' | grep -v sources | head -1)
+          javap -c -p -cp "$JAR" net.minecraft.client.Minecraft | awk '/boolean startAttack\(/,/^$/' | grep -E 'invoke|getfield|if|goto|instanceof|ServerboundPunch' | head -80
+          javap -c -p -cp "$JAR" net.minecraft.client.multiplayer.MultiPlayerGameMode | grep -n -B3 -A3 'Punch' | head -40
       # El zip de artefactos no se puede bajar desde el entorno de Claude: el jar va tambien en el log, en base64.
       - name: Jar en base64
         run: |
@@ -90,6 +95,7 @@ jobs:
           grep -q "Lanza OK" server.log
           grep -q "Sangria OK" server.log
           grep -q "Jabalina OK" server.log
+          grep -q "Jabalina teletransporte OK" server.log
           # La receta, el loot table y el tag de la mesa arcana deben cargar sin errores.
           ! grep -iE "mesa_arcana" server.log | grep -iE "error|couldn't|failed|unknown"
       - name: Firmas de LivingEntity.hurtServer (solo si falla la prueba)
