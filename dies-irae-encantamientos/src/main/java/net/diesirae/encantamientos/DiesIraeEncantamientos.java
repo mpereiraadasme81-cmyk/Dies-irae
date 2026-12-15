@@ -28,6 +28,7 @@ public class DiesIraeEncantamientos implements ModInitializer {
         Vampirismo.register();
         Desangrado.register();
         Discos.register();
+        net.diesirae.encantamientos.efectos.Ancla.register();
         net.diesirae.encantamientos.mesa.MesaEncantamientos.register();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> LOGGER.info("Dies Irae - Encantamientos activos"));
         // La auditoria va en SERVER_STARTING (registros y tags ya cargados) para correr antes que la de otros
@@ -82,6 +83,33 @@ public class DiesIraeEncantamientos implements ModInitializer {
                     throw new IllegalStateException(clave.identifier() + " no es incompatible con el otro encantamiento de sangre");
                 LOGGER.info("Encantamiento {} OK (nivel max {})", clave.identifier(), holder.value().getMaxLevel());
             }
+            for (var clave : Encantamientos.TESORO) {
+                var holder = registro.get(clave)
+                    .orElseThrow(() -> new IllegalStateException("no se cargo el encantamiento " + clave.identifier()));
+                if (holder.is(EnchantmentTags.IN_ENCHANTING_TABLE))
+                    throw new IllegalStateException(clave.identifier() + " es de tesoro y no deberia salir en la mesa vanilla");
+            }
+            // Tridente: acepta Afilado, Vampirismo, Desangrado, Ancla y Diluvio, y todos son compatibles con Riptide.
+            var tridente = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TRIDENT);
+            var riptide = registro.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.RIPTIDE);
+            for (var c : java.util.List.of(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS, Encantamientos.VAMPIRISMO,
+                    Encantamientos.DESANGRADO, Encantamientos.ANCLA, Encantamientos.DILUVIO)) {
+                var h = registro.getOrThrow(c);
+                if (!h.value().canEnchant(tridente)) throw new IllegalStateException("el tridente no acepta " + c.identifier());
+                if (!net.minecraft.world.item.enchantment.Enchantment.areCompatible(h, riptide))
+                    throw new IllegalStateException(c.identifier() + " no es compatible con Riptide");
+            }
+            if (net.diesirae.encantamientos.efectos.Ancla.ANCLADO == null
+                    || !net.diesirae.encantamientos.efectos.Ancla.ANCLADO.is(net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", "anclado")))
+                throw new IllegalStateException("el efecto Anclado no esta registrado");
+            if (!new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL).is(net.diesirae.encantamientos.efectos.Ancla.BLOQUEADOS))
+                throw new IllegalStateException("la perla de ender no esta en el tag bloqueado_por_ancla");
+            boolean mixinTridente = java.util.Arrays.stream(net.minecraft.world.item.TridentItem.class.getDeclaredMethods())
+                .anyMatch(m -> m.getName().contains("riptideAlSoltar"));
+            boolean mixinElitros = java.util.Arrays.stream(net.minecraft.world.entity.LivingEntity.class.getDeclaredMethods())
+                .anyMatch(m -> m.getName().contains("anclaSinElitros"));
+            if (!mixinTridente || !mixinElitros) throw new IllegalStateException("no se aplicaron los mixins de Ancla/Diluvio");
+            LOGGER.info("Tridente OK: Afilado, Vampirismo, Desangrado, Ancla y Diluvio, compatibles con Riptide");
             // Si el mod de armas esta instalado, los discos aceptan los encantamientos de disco y Afilado.
             var disco = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", "disco_hierro"));

@@ -32,8 +32,16 @@ public final class Encantamientos {
     public static final ResourceKey<Enchantment> RETRACCION = clave("retraccion");
     public static final ResourceKey<Enchantment> DOBLE_CADENA = clave("doble_cadena");
 
+    /** Tridente: bloquea Riptide, perlas y elitros del golpeado unos segundos. */
+    public static final ResourceKey<Enchantment> ANCLA = clave("ancla");
+    /** Tridente, de tesoro (no sale en la mesa vanilla): Riptide en seco con enfriamiento. */
+    public static final ResourceKey<Enchantment> DILUVIO = clave("diluvio");
+
+    /** Los que salen en la mesa de encantamientos vanilla. */
     public static final List<ResourceKey<Enchantment>> TODOS = List.of(VAMPIRISMO, DESANGRADO, ESCARCHA, IMAN, ABANICO, REBOTE,
-        ALCANCE, RETRACCION, DOBLE_CADENA);
+        ALCANCE, RETRACCION, DOBLE_CADENA, ANCLA);
+    /** De tesoro: solo Mesa arcana, tienda o libros. */
+    public static final List<ResourceKey<Enchantment>> TESORO = List.of(DILUVIO);
 
     private Encantamientos() {}
 

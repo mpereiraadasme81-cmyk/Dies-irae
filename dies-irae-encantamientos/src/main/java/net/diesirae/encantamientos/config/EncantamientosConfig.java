@@ -27,6 +27,30 @@ public class EncantamientosConfig {
     public Escarcha escarcha = new Escarcha();
     public Iman iman = new Iman();
     public Mesa mesa = new Mesa();
+    public Ancla ancla = new Ancla();
+    public Diluvio diluvio = new Diluvio();
+
+    /** Ancla (tridente): al golpear, el objetivo queda Anclado unos segundos. */
+    public static class Ancla {
+        public boolean activado = true;
+        /** Segundos que dura el efecto Anclado (cada golpe lo reinicia). */
+        public int segundos = 4;
+        /** Sin Riptide mientras esta anclado. */
+        public boolean bloquearRiptide = true;
+        /** Sin perlas de ender (las del tag diesirae:bloqueado_por_ancla, incluida la perla infinita). */
+        public boolean bloquearPerlas = true;
+        /** Sin planear con elitros (si va volando, cae). */
+        public boolean bloquearElitros = true;
+        /** true = solo ancla a jugadores. */
+        public boolean soloContraJugadores = false;
+    }
+
+    /** Diluvio (tridente, de tesoro): Riptide funciona fuera del agua y sin lluvia. */
+    public static class Diluvio {
+        public boolean activado = true;
+        /** Segundos de enfriamiento tras usar Riptide en seco. En agua o lluvia no gasta ni espera enfriamiento. */
+        public int segundosRecarga = 20;
+    }
 
     /** Mesa arcana (bloque propio, se craftea con una estrella del Nether): eliges encantamiento y nivel exactos. */
     public static class Mesa {
@@ -93,6 +117,8 @@ public class EncantamientosConfig {
         if (cfg.escarcha == null) cfg.escarcha = new Escarcha();
         if (cfg.iman == null) cfg.iman = new Iman();
         if (cfg.mesa == null) cfg.mesa = new Mesa();
+        if (cfg.ancla == null) cfg.ancla = new Ancla();
+        if (cfg.diluvio == null) cfg.diluvio = new Diluvio();
         try {
             Files.createDirectories(PATH.getParent());
             try (Writer w = Files.newBufferedWriter(PATH)) { GSON.toJson(cfg, w); }

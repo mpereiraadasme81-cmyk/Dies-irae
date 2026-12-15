@@ -35,6 +35,10 @@ jobs:
             javap -cp "$JAR" "$c" | grep -iE 'clicked|enchant|getFullname|areCompatible|description|getWeight|getMaxLevel|ItemLore\(|listElements|experienceLevel|giveExperience|hasInfinite|getSelectedSlot|sendAllData|quickMove|stillValid|transmute|getLevel|keySet|setPlacedBy|getTags|getEntitiesOfClass|withSuppressed|withLevel' || true
           done
           javap -cp "$JAR" net.minecraft.world.entity.Entity | grep -i tag
+          javap -c -p -cp "$JAR" net.minecraft.world.item.TridentItem | grep -iE 'Method|isInWater|use|release' || true
+          javap -cp "$JAR" net.minecraft.world.entity.LivingEntity | grep -iE 'glid|fallfly|hasEffect|addEffect' || true
+          javap -cp "$JAR" net.minecraft.world.damagesource.DamageSource | grep -iE 'weapon|getEntity' || true
+          javap -cp "$JAR" net.minecraft.world.effect.MobEffectInstance | grep -iE 'MobEffectInstance\(' || true
           javap -cp "$JAR" net.minecraft.world.level.material.PushReaction
           javap -cp "$JAR" net.minecraft.world.item.Items | grep -iE 'PANE|BARRIER' | head -30
       - uses: actions/upload-artifact@v4
@@ -74,6 +78,7 @@ jobs:
           grep -q "Discos encantables OK" server.log
           grep -q "Gancho encantable OK" server.log
           grep -q "Mesa catalogo OK" server.log
+          grep -q "Tridente OK" server.log
           grep -q "Estrella de la mesa OK" server.log
           # La receta, el loot table y el tag de la mesa arcana deben cargar sin errores.
           ! grep -iE "mesa_arcana" server.log | grep -iE "error|couldn't|failed|unknown"
