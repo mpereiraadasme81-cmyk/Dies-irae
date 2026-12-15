@@ -8,11 +8,11 @@ Instalar en servidor (efectos) y cliente (tooltip con la explicación). Minecraf
 | Patrón | Por pieza |
 |---|---|
 | Centinela (sentry) | -5% daño de proyectiles |
-| Duna (dune) | -6% daño de fuego y lava |
+| Duna (dune) | 6% de ralentizar (Lentitud II 2 s) al que golpeas cuerpo a cuerpo |
 | Costa (coast) | +8% velocidad nadando |
 | Salvaje (wild) | -5% daño de mobs |
-| Guardián (ward) | -6% daño de explosiones |
-| Ojo (eye) | quien te golpea brilla 1 s |
+| Guardián (ward) | 4% de devolver una onda sónica (3 daño que ignora armadura + empuje) al que te golpea |
+| Ojo (eye) | -25% duración de Ceguera/Oscuridad/Náusea; los jugadores invisibles a 4 bloques brillan |
 | Vex (vex) | 2,5% de esquivar un golpe cuerpo a cuerpo |
 | Marea (tide) | +1 respiración bajo el agua |
 | Hocico (snout) | +3% daño cuerpo a cuerpo a jugadores |
@@ -30,12 +30,12 @@ Instalar en servidor (efectos) y cliente (tooltip con la explicación). Minecraf
 |---|---|
 | Hierro | +0,5 armadura |
 | Cobre | -10% tiempo ardiendo |
-| Oro | +3% velocidad de ataque |
+| Oro | +2 s de Regeneración al comer manzanas doradas |
 | Esmeralda | +1 vida máxima (medio corazón) |
-| Diamante | +0,5 dureza |
+| Diamante | esa pieza pierde un 25% menos de durabilidad |
 | Lapislázuli | +1 eficiencia de minado |
 | Amatista | +1 bloque de caída segura |
 | Redstone | +1,5% velocidad |
 | Cuarzo | +2% daño de ataque |
-| Netherita | +4% resistencia al empuje |
+| Netherita | +5% daño cuando te queda menos del 40% de vida |
 | Resina | +0,03 velocidad agachado |
