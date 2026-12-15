@@ -73,6 +73,7 @@ public final class Practica {
     private static final boolean[] ARENAS_OCUPADAS = new boolean[256];
     /** Radio de la última arena construida en cada sitio (para borrarla si la nueva es más chica). */
     private static final int[] RADIO_ANTERIOR = new int[256];
+    static final int RADIO_BASE = 25;
     private static int siguienteId = 1;
 
     record Invitacion(UUID de, String nombre, Modo modo, long momento) {}
@@ -151,6 +152,7 @@ public final class Practica {
     // ---------- Lobby ----------
 
     public static void irALobby(ServerPlayer p) {
+        asegurarLobby();
         ESPECTANDO.remove(p.getUUID());
         if (p.isPassenger()) p.stopRiding();
         p.closeContainer();
@@ -175,8 +177,37 @@ public final class Practica {
 
     static Vec3 posLobby(ServerLevel nivel) {
         if (!config.lobbyDimension.isEmpty()) return new Vec3(config.lobbyX, config.lobbyY, config.lobbyZ);
+        nivel.getChunk(0, 0); // si el chunk no está cargado la altura sale en el fondo del mundo (vacío)
         int y = nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
+        if (y <= nivel.getMinY() + 1) y = 100;
         return new Vec3(0.5, y, 0.5);
+    }
+
+    /**
+     * Si no hay lobby (o donde está guardado no hay suelo), lo construye solo: en el spawn del mundo normal,
+     * encima del suelo (pensado para superplano; en un mundo vacío lo hace a y=100).
+     */
+    static void asegurarLobby() {
+        if (servidor == null) return;
+        ServerLevel nivel = nivelLobby();
+        if (!config.lobbyDimension.isEmpty()) {
+            BlockPos pie = BlockPos.containing(config.lobbyX, config.lobbyY, config.lobbyZ);
+            nivel.getChunk(pie.getX() >> 4, pie.getZ() >> 4);
+            boolean haySuelo = false;
+            for (int i = 1; i <= 4 && !haySuelo; i++) haySuelo = !nivel.getBlockState(pie.below(i)).isAir();
+            if (haySuelo) return;
+            DiesIraePractica.LOGGER.warn("El lobby guardado no tiene suelo: se construye uno ahí");
+            Vec3 sp = Lobby.construir(nivel, pie);
+            fijarLobby(nivel, sp, 180f);
+            return;
+        }
+        ServerLevel ow = servidor.overworld();
+        for (int cx = -3; cx <= 2; cx++) for (int cz = -3; cz <= 2; cz++) ow.getChunk(cx, cz);
+        int y = ow.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        if (y <= ow.getMinY() + 1) y = 100;
+        Vec3 sp = Lobby.construir(ow, new BlockPos(0, y, 0));
+        fijarLobby(ow, sp, 180f);
+        DiesIraePractica.LOGGER.info("Lobby construido automáticamente en 0 {} 0", y);
     }
 
     public static void fijarLobby(ServerLevel nivel, Vec3 pos, float yaw) {
@@ -519,7 +550,8 @@ public final class Practica {
             this.ranked = ranked;
             this.tamano = tamano;
             this.mundo = mundo;
-            this.radio = 14 + 3 * (tamano - 1);
+            // 1v1: 51x51 (pedido 50x50); cada jugador más por equipo suma 2 bloques de radio.
+            this.radio = RADIO_BASE + 2 * (tamano - 1);
             this.centro = new BlockPos(slot * 256, 100, 0);
             this.nivelBots = nivelBots;
             Arena.Bioma[] b = Arena.Bioma.NATURALES;

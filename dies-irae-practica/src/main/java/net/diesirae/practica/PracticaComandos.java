@@ -256,6 +256,7 @@ public final class PracticaComandos {
     private static int modoServidor(CommandContext<CommandSourceStack> c, boolean on) {
         Practica.config.modoServidor = on;
         Practica.config.save();
+        if (on) Practica.asegurarLobby();
         ok(c, on ? "Modo servidor de práctica activado: todos van al lobby." : "Modo servidor de práctica desactivado.");
         if (on) for (ServerPlayer p : c.getSource().getServer().getPlayerList().getPlayers()) if (Practica.libre(p.getUUID())) Practica.irALobby(p);
         return 1;

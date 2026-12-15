@@ -321,6 +321,14 @@ public class DiesIraePractica implements ModInitializer {
                 int mejor = COMBOS_EXHIBICION.values().stream().mapToInt(Integer::intValue).max().orElse(0);
                 if (mejor < 2) throw new IllegalStateException("ningún bot hizo combos (máximo " + mejor + ")");
                 if (Practica.arenaLibre() != 0) throw new IllegalStateException("las arenas no quedaron libres");
+                // Lobby automático: sin lobby guardado se construye solo en el spawn y hay suelo donde apareces.
+                Practica.config.lobbyDimension = "";
+                Practica.asegurarLobby();
+                ServerLevel ln = Practica.nivelLobby();
+                Vec3 lp = Practica.posLobby(ln);
+                if (Practica.config.lobbyDimension.isEmpty() || ln.getBlockState(BlockPos.containing(lp).below()).isAir())
+                    throw new IllegalStateException("el lobby automático no quedó bien");
+                LOGGER.info("lobby automático en {} {}", Practica.config.lobbyDimension, lp);
                 LOGGER.info("DIESIRAE_AUDIT OK (practica)");
                 Runtime.getRuntime().halt(0);
             }
