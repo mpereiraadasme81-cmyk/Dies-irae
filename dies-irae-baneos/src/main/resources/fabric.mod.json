@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-baneos",
+  "version": "${version}",
+  "name": "Dies Irae - Baneos",
+  "description": "Banea los ender crystals y las anclas de reaparición: no se pueden poner ni usar y sus recetas desaparecen. Basta con instalarlo en el servidor.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.diesirae.baneos.DiesIraeBaneos"]
+  },
+  "mixins": ["dies-irae-baneos.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "custom": {
+    "diesirae:config": {
+      "archivo": "dies-irae-baneos.json",
+      "nombre": "Baneos",
+      "clase": "net.diesirae.baneos.BaneosConfig",
+      "recargar": "net.diesirae.baneos.DiesIraeBaneos#recargar",
+      "nota": "Si cambias qué está baneado, las recetas se actualizan solas al guardar."
+    }
+  }
+}

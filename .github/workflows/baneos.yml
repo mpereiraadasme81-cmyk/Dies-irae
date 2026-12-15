@@ -1,0 +1,65 @@
+name: baneos
+
+on:
+  push:
+    paths: ['dies-irae-baneos/**', '.github/workflows/baneos.yml']
+  pull_request:
+    paths: ['dies-irae-baneos/**', '.github/workflows/baneos.yml']
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: dies-irae-baneos
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+      - name: Build
+        run: gradle build --stacktrace
+      # Nuestras recetas tapan a las vanilla: tienen que ser iguales (sin la condicion de carga).
+      - name: Comparar recetas con las vanilla
+        run: |
+          jar=$(find ~/.gradle/caches -name '*26.4*.jar' -path '*minecraft*' | while read j; do unzip -l "$j" 2>/dev/null | grep -q 'data/minecraft/recipe/end_crystal.json' && echo "$j" && break; done)
+          echo "jar: $jar"; test -n "$jar"
+          for r in end_crystal respawn_anchor; do
+            unzip -p "$jar" data/minecraft/recipe/$r.json | jq -S . > /tmp/vanilla.json
+            jq -S 'del(."fabric:load_conditions")' src/main/resources/data/minecraft/recipe/$r.json > /tmp/nuestra.json
+            echo "== $r"; cat /tmp/vanilla.json
+            diff /tmp/vanilla.json /tmp/nuestra.json
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dies-irae-baneos
+          path: dies-irae-baneos/build/libs/*.jar
+
+  # Arranca un servidor real con el mod para probar los mixins y que las recetas se quitan.
+  prueba-servidor:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+      - name: Arrancar servidor y auditar
+        env:
+          DIESIRAE_AUDIT: '1'
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > run/server.properties
+          timeout 900 gradle runServer --args="nogui" 2>&1 | tee server.log || true
+          grep -q "DIESIRAE_AUDIT OK" server.log
