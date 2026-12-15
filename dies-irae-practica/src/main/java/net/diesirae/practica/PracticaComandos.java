@@ -38,9 +38,10 @@ public final class PracticaComandos {
         net.minecraft.server.permissions.PermissionProviderCheck<CommandSourceStack> admin = Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS);
         var raiz = Commands.literal("practica").requires(admin).executes(PracticaComandos::ayuda);
 
-        raiz.then(Commands.literal("arena")
-            .executes(c -> arena(c, 20))
-            .then(Commands.argument("radio", IntegerArgument.integer(8, 48)).executes(c -> arena(c, IntegerArgument.getInteger(c, "radio")))));
+        var radioArg = Commands.argument("radio", IntegerArgument.integer(8, 48)).executes(c -> arena(c, IntegerArgument.getInteger(c, "radio"), Arena.Bioma.PLANO));
+        for (Arena.Bioma b : Arena.Bioma.values())
+            radioArg.then(Commands.literal(b.id()).executes(c -> arena(c, IntegerArgument.getInteger(c, "radio"), b)));
+        raiz.then(Commands.literal("arena").executes(c -> arena(c, 20, Arena.Bioma.PLANO)).then(radioArg));
 
         var bot = Commands.literal("bot");
         var duelo = Commands.literal("duelo");
@@ -74,10 +75,19 @@ public final class PracticaComandos {
             .then(Commands.literal("on").executes(c -> modoServidor(c, true)))
             .then(Commands.literal("off").executes(c -> modoServidor(c, false))));
         raiz.then(Commands.literal("lobby").executes(c -> {
-            Practica.fijarLobby(c.getSource().getPlayerOrException());
-            ok(c, "Lobby fijado aquí.");
-            return 1;
-        }));
+                Practica.fijarLobby(c.getSource().getPlayerOrException());
+                ok(c, "Lobby fijado aquí.");
+                return 1;
+            })
+            .then(Commands.literal("construir").executes(c -> {
+                ServerPlayer p = c.getSource().getPlayerOrException();
+                ServerLevel s = (ServerLevel) p.level();
+                Vec3 aparicion = Lobby.construir(s, p.blockPosition());
+                Practica.fijarLobby(s, aparicion, 180f);
+                p.teleportTo(s, aparicion.x, aparicion.y, aparicion.z, java.util.Set.of(), 180f, 0f, false);
+                ok(c, "Lobby construido y fijado. Activa el servidor de práctica con /practica servidor on.");
+                return 1;
+            })));
 
         raiz.then(Commands.literal("curar").executes(PracticaComandos::curar));
         raiz.then(Commands.literal("quitar").executes(PracticaComandos::quitar));
@@ -194,7 +204,8 @@ public final class PracticaComandos {
     private static int ayuda(CommandContext<CommandSourceStack> c) {
         String[] lineas = {
             "§6§lMundo de práctica Dies Irae",
-            "§e/practica arena [radio]§7: arena con luces, pared invisible y piscina para el tridente.",
+            "§e/practica arena [radio] [plano|llanura|badlands|desierto|sabana|montana]§7: construye una arena.",
+            "§e/practica lobby construir§7: construye el lobby aquí (pensado para mundo superplano).",
             "§e/practica kit espada|hacha|mazo|diesirae§7: te reemplaza el inventario por un kit.",
             "§e/practica servidor on|off§7 · §e/practica lobby§7: servidor de práctica (lobby, colas, ELO).",
             "§e/practica exhibicion <modo> <1-5> <nivel>§7: bots contra bots.",
@@ -209,13 +220,14 @@ public final class PracticaComandos {
         return 1;
     }
 
-    private static int arena(CommandContext<CommandSourceStack> c, int radio) throws CommandSyntaxException {
+    private static int arena(CommandContext<CommandSourceStack> c, int radio, Arena.Bioma bioma) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
         ServerLevel s = (ServerLevel) p.level();
         BlockPos centro = p.blockPosition();
-        int n = Arena.construir(s, centro, radio);
-        p.teleportTo(centro.getX() + 0.5, centro.getY(), centro.getZ() + 0.5);
-        ok(c, "Arena de " + (radio * 2 + 1) + "x" + (radio * 2 + 1) + " lista (" + n + " bloques). La piscina está en la esquina noroeste.");
+        int n = Arena.construir(s, centro, radio, bioma, s.getRandom().nextLong());
+        p.teleportTo(centro.getX() + 0.5, Arena.suelo(s, centro.getX(), centro.getZ(), centro, bioma), centro.getZ() + 0.5);
+        ok(c, "Arena " + bioma.nombre + " de " + (radio * 2 + 1) + "x" + (radio * 2 + 1) + " lista (" + n + " bloques)."
+            + (bioma == Arena.Bioma.PLANO ? " La piscina está en la esquina noroeste." : ""));
         return 1;
     }
 

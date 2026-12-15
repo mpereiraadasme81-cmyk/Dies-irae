@@ -71,6 +71,8 @@ public final class Practica {
     /** Golpes seguidos de cada entidad sin recibir uno (para el contador de combos). */
     static final Map<UUID, Integer> COMBO = new HashMap<>();
     private static final boolean[] ARENAS_OCUPADAS = new boolean[256];
+    /** Radio de la última arena construida en cada sitio (para borrarla si la nueva es más chica). */
+    private static final int[] RADIO_ANTERIOR = new int[256];
     private static int siguienteId = 1;
 
     record Invitacion(UUID de, String nombre, Modo modo, long momento) {}
@@ -174,6 +176,16 @@ public final class Practica {
         if (!config.lobbyDimension.isEmpty()) return new Vec3(config.lobbyX, config.lobbyY, config.lobbyZ);
         int y = nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
         return new Vec3(0.5, y, 0.5);
+    }
+
+    public static void fijarLobby(ServerLevel nivel, Vec3 pos, float yaw) {
+        config.lobbyDimension = nivel.dimension().identifier().toString();
+        config.lobbyX = pos.x;
+        config.lobbyY = pos.y;
+        config.lobbyZ = pos.z;
+        config.lobbyYaw = yaw;
+        config.lobbyPitch = 0;
+        config.save();
     }
 
     public static void fijarLobby(ServerPlayer p) {
@@ -363,7 +375,7 @@ public final class Practica {
         p.closeContainer();
         p.getInventory().clearContent();
         p.setGameMode(GameType.SPECTATOR);
-        p.teleportTo(pa.mundo, pa.centro.getX() + 0.5, pa.centro.getY() + 8, pa.centro.getZ() - pa.radio + 2, Set.of(), 0, 30, false);
+        p.teleportTo(pa.mundo, pa.centro.getX() + 0.5, pa.centro.getY() + pa.bioma.relieve + 8, pa.centro.getZ() - pa.radio + 2, Set.of(), 0, 30, false);
         p.sendSystemMessage(Component.literal("Mirando la partida. Escribe /lobby para volver.").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 
@@ -484,6 +496,7 @@ public final class Practica {
         final int radio;
         final List<Part> parts = new ArrayList<>();
         final Nivel nivelBots;
+        final Arena.Bioma bioma;
         Estado estado = Estado.CUENTA;
         int ticks;
         int ganador = -2;
@@ -499,6 +512,8 @@ public final class Practica {
             this.radio = 14 + 3 * (tamano - 1);
             this.centro = new BlockPos(slot * 256, 100, 0);
             this.nivelBots = nivelBots;
+            Arena.Bioma[] b = Arena.Bioma.NATURALES;
+            this.bioma = b[mundo.getRandom().nextInt(b.length)];
         }
 
         /**
@@ -511,8 +526,10 @@ public final class Practica {
             ARENAS_OCUPADAS[slot] = true;
             PARTIDAS.put(pa.id, pa);
             pa.forzarChunks(true);
-            Arena.limpiar(mundo, pa.centro, pa.radio);
-            Arena.construir(mundo, pa.centro, pa.radio);
+            Arena.limpiar(mundo, pa.centro, Math.max(pa.radio, RADIO_ANTERIOR[slot]));
+            if (RADIO_ANTERIOR[slot] > pa.radio) Arena.vaciar(mundo, pa.centro, RADIO_ANTERIOR[slot]);
+            Arena.construir(mundo, pa.centro, pa.radio, pa.bioma, servidor.overworld().getRandom().nextLong());
+            RADIO_ANTERIOR[slot] = pa.radio;
             for (int e = 0; e < 2; e++) {
                 for (UUID u : equipos.get(e)) {
                     ServerPlayer p = servidor.getPlayerList().getPlayer(u);
@@ -556,7 +573,8 @@ public final class Practica {
                 double dz = (i - (total[p.equipo] - 1) / 2.0) * 2.5;
                 double x = centro.getX() + 0.5 + (p.equipo == 0 ? -(radio - 4) : (radio - 4));
                 float yaw = p.equipo == 0 ? -90f : 90f;
-                Vec3 pos = new Vec3(x, centro.getY(), centro.getZ() + 0.5 + dz);
+                int bx = (int) Math.floor(x), bz = (int) Math.floor(centro.getZ() + 0.5 + dz);
+                Vec3 pos = new Vec3(x, Arena.suelo(mundo, bx, bz, centro, bioma), centro.getZ() + 0.5 + dz);
                 if (p.bot) {
                     Zombie z = Bots.crear(mundo, pos, yaw, modo.estiloBot, nivelBots == null ? Nivel.de(2) : nivelBots, null, modo.escudo, id);
                     z.setNoAi(true);
@@ -590,7 +608,7 @@ public final class Practica {
         }
 
         private Component descripcion() {
-            MutableComponent c = Component.literal(modo.nombre + " " + tamano + "v" + tamano + (ranked ? " ranked" : "") + ": ")
+            MutableComponent c = Component.literal(modo.nombre + " " + tamano + "v" + tamano + (ranked ? " ranked" : "") + " · " + bioma.nombre + ": ")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
             for (int e = 0; e < 2; e++) {
                 if (e == 1) c.append(Component.literal(" vs ").withStyle(ChatFormatting.WHITE));
@@ -668,7 +686,7 @@ public final class Practica {
                 int seg = (total - ticks + 1) / 20 + 1;
                 for (ServerPlayer sp : jugadores()) {
                     titulo(sp, Component.literal(Integer.toString(seg)).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
-                        Component.literal(modo.nombre + " " + tamano + "v" + tamano).withStyle(ChatFormatting.GRAY), 0, 25, 0);
+                        Component.literal(modo.nombre + " " + tamano + "v" + tamano + " · " + bioma.nombre).withStyle(ChatFormatting.GRAY), 0, 25, 0);
                     sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.MASTER, 1f, 1f);
                 }
             }

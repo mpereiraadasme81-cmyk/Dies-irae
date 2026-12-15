@@ -179,6 +179,21 @@ public class DiesIraePractica implements ModInitializer {
                 MUNECOS.add(muneco);
                 i++;
             }
+            // Lobby y un terreno de cada bioma (en la dimensión de arenas, lejos de las partidas).
+            ServerLevel arenas = server.getLevel(Practica.DIM_ARENAS);
+            for (int cx = -3; cx <= 2; cx++) for (int cz = 30; cz <= 34; cz++) arenas.setChunkForced(cx, cz, true);
+            net.minecraft.world.phys.Vec3 lobby = Lobby.construir(arenas, new BlockPos(0, 100, 500));
+            if (!arenas.getBlockState(BlockPos.containing(lobby).below()).isSolid()) throw new IllegalStateException("el lobby no tiene suelo donde se aparece");
+            int bx = -40000;
+            for (Arena.Bioma b : Arena.Bioma.NATURALES) {
+                for (int cx = (bx - 20) >> 4; cx <= (bx + 20) >> 4; cx++) for (int cz = -2; cz <= 1; cz++) arenas.setChunkForced(cx, cz, true);
+                BlockPos c = new BlockPos(bx, 100, 0);
+                int n = Arena.construir(arenas, c, 17, b, 12345L);
+                int ys = Arena.suelo(arenas, bx + 13, 0, c, b);
+                LOGGER.info("bioma {}: {} bloques, suelo en la aparición y={}", b.nombre, n, ys);
+                if (ys < 100 || ys > 100 + b.relieve + 1) throw new IllegalStateException("aparición rara en " + b.nombre + ": y=" + ys);
+                bx += 100;
+            }
             EXHIBICIONES.add(Practica.exhibicion(Modo.ESPADA, 1, 4));
             EXHIBICIONES.add(Practica.exhibicion(Modo.MAZO, 2, 3));
             EXHIBICIONES.add(Practica.exhibicion(Modo.HACHA, 5, 2));
