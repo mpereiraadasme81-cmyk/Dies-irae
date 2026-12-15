@@ -25,6 +25,13 @@ jobs:
           gradle-version: '9.8.0'
       - name: Build
         run: gradle build --stacktrace
+      # Firmas de 26.4 que usan los mixins (por si cambian de nombre)
+      - name: Firmas de Minecraft
+        if: always()
+        run: |
+          jar=$(find ~/.gradle/caches -name 'minecraft-merged*26.4*.jar' | head -1); echo "jar: $jar"
+          javap -cp "$jar" -p net.minecraft.world.item.ItemStack | grep -E "hurtAndBreak|finishUsingItem|processDurability" || true
+          javap -cp "$jar" -p net.minecraft.world.entity.LivingEntity | grep -E "addEffect|hurtServer|heal\(" || true
       # Para poder sacar el jar desde el log (los artefactos no siempre se pueden descargar)
       - name: Jar en base64
         run: for j in build/libs/*.jar; do case "$j" in *sources*) continue;; esac; echo "JAR $(basename $j)"; base64 -w0 "$j"; echo; done

@@ -25,16 +25,26 @@ public class TrimsConfig {
     // ---------- Patrones ----------
     /** Centinela: reduccion del dano de proyectiles (0.05 = -5% por pieza). */
     public double centinelaProyectiles = 0.05;
-    /** Duna: reduccion del dano de fuego y lava. */
-    public double dunaFuego = 0.06;
+    /** Duna (Arenas movedizas): probabilidad de que tu golpe cuerpo a cuerpo ralentice al objetivo. */
+    public double dunaProbabilidadLentitud = 0.06;
+    /** Duna: segundos de Lentitud. */
+    public double dunaSegundosLentitud = 2.0;
+    /** Duna: nivel de la Lentitud (2 = Lentitud II). */
+    public int dunaNivelLentitud = 2;
     /** Costa: velocidad nadando (eficiencia de movimiento en agua, 1.0 = como en tierra). */
     public double costaNado = 0.08;
     /** Salvaje: reduccion del dano que hacen los mobs (no jugadores). */
     public double salvajeMobs = 0.05;
-    /** Guardian: reduccion del dano de explosiones. */
-    public double guardianExplosiones = 0.06;
-    /** Ojo: segundos que brilla (se ve a traves de paredes) quien te golpea. */
-    public double ojoSegundosBrillo = 1.0;
+    /** Guardian (Onda sonica): probabilidad de devolver una onda sonica a quien te golpea cuerpo a cuerpo. */
+    public double guardianProbabilidadOnda = 0.04;
+    /** Guardian: dano de la onda (ignora la armadura, como la del warden). */
+    public double guardianDanoOnda = 3.0;
+    /** Guardian: fuerza con la que la onda empuja al atacante. */
+    public double guardianEmpuje = 1.0;
+    /** Ojo (Vision): reduccion de la duracion de Ceguera, Oscuridad y Nausea (0.25 por pieza = inmune con 4). */
+    public double ojoReduccionCeguera = 0.25;
+    /** Ojo: radio en bloques por pieza en el que los jugadores invisibles brillan. */
+    public double ojoRadioRevelar = 4.0;
     /** Vex: probabilidad de esquivar por completo un golpe cuerpo a cuerpo (0.025 = 2,5% por pieza). */
     public double vexEsquivar = 0.025;
     /** Marea: bonus de oxigeno bajo el agua (como Respiracion: 1 = un nivel). */
@@ -69,12 +79,12 @@ public class TrimsConfig {
     public double hierroArmadura = 0.5;
     /** Cobre: reduccion del tiempo que pasas ardiendo. */
     public double cobreArdiendo = 0.10;
-    /** Oro: velocidad de ataque extra. */
-    public double oroVelocidadAtaque = 0.03;
+    /** Oro: segundos extra de Regeneracion al comer manzanas doradas (normales o encantadas). */
+    public double oroSegundosRegeneracion = 2.0;
     /** Esmeralda: vida maxima extra (1 = medio corazon). */
     public double esmeraldaVida = 1.0;
-    /** Diamante: dureza de armadura. */
-    public double diamanteDureza = 0.5;
+    /** Diamante: probabilidad de que la PROPIA pieza con trim de diamante no pierda durabilidad (como Irrompibilidad). */
+    public double diamanteDurabilidad = 0.25;
     /** Lapislazuli: eficiencia de minado (como Eficiencia, en puntos). */
     public double lapisMinado = 1.0;
     /** Amatista: bloques extra de caida sin dano. */
@@ -83,8 +93,10 @@ public class TrimsConfig {
     public double redstoneVelocidad = 0.015;
     /** Cuarzo: dano de ataque extra. */
     public double cuarzoDano = 0.02;
-    /** Netherita: resistencia al empuje (0.04 = 4%). */
-    public double netheritaEmpuje = 0.04;
+    /** Netherita (Furia): dano extra cuando te queda poca vida. */
+    public double netheritaDanoFuria = 0.05;
+    /** Netherita: la Furia se activa por debajo de esta fraccion de vida (0.4 = 40%). */
+    public double netheritaVidaFuria = 0.4;
     /** Resina: velocidad agachado extra. */
     public double resinaAgachado = 0.03;
 

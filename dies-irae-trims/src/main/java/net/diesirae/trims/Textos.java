@@ -15,11 +15,11 @@ public final class Textos {
 
     static {
         p("sentry", "Centinela", c -> menos(c.centinelaProyectiles) + " daño de proyectiles");
-        p("dune", "Duna", c -> menos(c.dunaFuego) + " daño de fuego y lava");
+        p("dune", "Duna", c -> pct(c.dunaProbabilidadLentitud) + " de ralentizar al que golpeas (Lentitud " + romano(c.dunaNivelLentitud) + ", " + num(c.dunaSegundosLentitud) + " s)");
         p("coast", "Costa", c -> mas(c.costaNado) + " velocidad nadando");
         p("wild", "Salvaje", c -> menos(c.salvajeMobs) + " daño de mobs");
-        p("ward", "Guardián", c -> menos(c.guardianExplosiones) + " daño de explosiones");
-        p("eye", "Ojo", c -> "quien te golpea brilla " + num(c.ojoSegundosBrillo) + " s");
+        p("ward", "Guardián", c -> pct(c.guardianProbabilidadOnda) + " de devolver una onda sónica al que te golpea (" + num(c.guardianDanoOnda) + " daño)");
+        p("eye", "Ojo", c -> menos(c.ojoReduccionCeguera) + " Ceguera/Oscuridad/Náusea, ves invisibles a " + num(c.ojoRadioRevelar) + " bloques");
         p("vex", "Vex", c -> pct(c.vexEsquivar) + " de esquivar un golpe cuerpo a cuerpo");
         p("tide", "Marea", c -> "+" + num(c.mareaOxigeno) + " de respiración bajo el agua");
         p("snout", "Hocico", c -> mas(c.hocicoDanoJugadores) + " daño cuerpo a cuerpo a jugadores");
@@ -35,14 +35,14 @@ public final class Textos {
 
         m("iron", "Hierro", c -> "+" + num(c.hierroArmadura) + " armadura");
         m("copper", "Cobre", c -> menos(c.cobreArdiendo) + " tiempo ardiendo");
-        m("gold", "Oro", c -> mas(c.oroVelocidadAtaque) + " velocidad de ataque");
+        m("gold", "Oro", c -> "+" + num(c.oroSegundosRegeneracion) + " s de Regeneración al comer manzanas doradas");
         m("emerald", "Esmeralda", c -> "+" + num(c.esmeraldaVida) + " vida máxima");
-        m("diamond", "Diamante", c -> "+" + num(c.diamanteDureza) + " dureza");
+        m("diamond", "Diamante", c -> "esta pieza pierde un " + pct(c.diamanteDurabilidad) + " menos de durabilidad");
         m("lapis", "Lapislázuli", c -> "+" + num(c.lapisMinado) + " eficiencia de minado");
         m("amethyst", "Amatista", c -> "+" + num(c.amatistaCaida) + " bloques de caída segura");
         m("redstone", "Redstone", c -> mas(c.redstoneVelocidad) + " velocidad");
         m("quartz", "Cuarzo", c -> mas(c.cuarzoDano) + " daño de ataque");
-        m("netherite", "Netherita", c -> mas(c.netheritaEmpuje) + " resistencia al empuje");
+        m("netherite", "Netherita", c -> mas(c.netheritaDanoFuria) + " daño con menos de " + pct(c.netheritaVidaFuria) + " de vida");
         m("resin", "Resina", c -> "+" + num(c.resinaAgachado) + " velocidad agachado");
     }
 
@@ -52,6 +52,10 @@ public final class Textos {
     static String num(double v) {
         String s = v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(Math.round(v * 100) / 100.0);
         return s.replace('.', ',');
+    }
+
+    static String romano(int n) {
+        return switch (n) { case 1 -> "I"; case 2 -> "II"; case 3 -> "III"; case 4 -> "IV"; case 5 -> "V"; default -> String.valueOf(n); };
     }
 
     static String pct(double v) { return num(v * 100) + "%"; }

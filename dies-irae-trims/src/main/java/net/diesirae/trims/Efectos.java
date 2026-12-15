@@ -35,6 +35,7 @@ public final class Efectos {
     private Efectos() {}
 
     private static final SoundEvent SONIDO_CHISPA = SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity.lightning_bolt.impact"));
+    private static final SoundEvent SONIDO_ONDA = SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity.warden.sonic_boom"));
     private static final SoundEvent SONIDO_ESQUIVAR = SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity.player.attack.nodamage"));
 
     /** Un atributo que da un material o patron: valor por pieza * piezas. */
@@ -45,14 +46,11 @@ public final class Efectos {
     private static final List<Bono> BONOS = List.of(
         new Bono("iron", false, Attributes.ARMOR, AttributeModifier.Operation.ADD_VALUE, c -> c.hierroArmadura),
         new Bono("copper", false, Attributes.BURNING_TIME, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, c -> -c.cobreArdiendo),
-        new Bono("gold", false, Attributes.ATTACK_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, c -> c.oroVelocidadAtaque),
         new Bono("emerald", false, Attributes.MAX_HEALTH, AttributeModifier.Operation.ADD_VALUE, c -> c.esmeraldaVida),
-        new Bono("diamond", false, Attributes.ARMOR_TOUGHNESS, AttributeModifier.Operation.ADD_VALUE, c -> c.diamanteDureza),
         new Bono("lapis", false, Attributes.MINING_EFFICIENCY, AttributeModifier.Operation.ADD_VALUE, c -> c.lapisMinado),
         new Bono("amethyst", false, Attributes.SAFE_FALL_DISTANCE, AttributeModifier.Operation.ADD_VALUE, c -> c.amatistaCaida),
         new Bono("redstone", false, Attributes.MOVEMENT_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, c -> c.redstoneVelocidad),
         new Bono("quartz", false, Attributes.ATTACK_DAMAGE, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, c -> c.cuarzoDano),
-        new Bono("netherite", false, Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE, c -> c.netheritaEmpuje),
         new Bono("resin", false, Attributes.SNEAKING_SPEED, AttributeModifier.Operation.ADD_VALUE, c -> c.resinaAgachado),
         new Bono("coast", true, Attributes.WATER_MOVEMENT_EFFICIENCY, AttributeModifier.Operation.ADD_VALUE, c -> c.costaNado),
         new Bono("tide", true, Attributes.OXYGEN_BONUS, AttributeModifier.Operation.ADD_VALUE, c -> c.mareaOxigeno),
@@ -83,7 +81,21 @@ public final class Efectos {
     private static void tick(MinecraftServer server) {
         reloj++;
         if (reloj % 10 != 0) return;
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) aplicarAtributos(p);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            aplicarAtributos(p);
+            revelarInvisibles(p);
+        }
+    }
+
+    /** Ojo: los jugadores invisibles cerca de quien lleva el trim brillan (los ven todos). */
+    private static void revelarInvisibles(ServerPlayer p) {
+        if (!cfg().activado) return;
+        double radio = Recuento.de(p).patron("eye") * cfg().ojoRadioRevelar;
+        if (radio <= 0 || p.isSpectator()) return;
+        for (ServerPlayer otro : p.level().players()) {
+            if (otro == p || otro.isSpectator() || !otro.isInvisible() || otro.distanceToSqr(p) > radio * radio) continue;
+            otro.addEffect(new MobEffectInstance(MobEffects.GLOWING, 15, 0, false, false, false), p);
+        }
     }
 
     public static void aplicarAtributos(LivingEntity e) {
@@ -121,7 +133,7 @@ public final class Efectos {
 
     /** Golpe cuerpo a cuerpo de un ser vivo (no proyectiles, ni espinas). */
     private static LivingEntity atacanteCuerpoACuerpo(DamageSource fuente) {
-        if (!fuente.isDirect() || fuente.is(DamageTypes.THORNS) || fuente.is(DamageTypeTags.IS_PROJECTILE)) return null;
+        if (!fuente.isDirect() || fuente.is(DamageTypes.THORNS) || fuente.is(DamageTypes.SONIC_BOOM) || fuente.is(DamageTypeTags.IS_PROJECTILE)) return null;
         return fuente.getEntity() instanceof LivingEntity a ? a : null;
     }
 
@@ -147,7 +159,13 @@ public final class Efectos {
 
         double d = dano;
 
-        // Bonos del atacante
+        // Netherita (Furia): cualquier ataque de alguien con poca vida, tambien a distancia
+        if (fuente.getEntity() instanceof LivingEntity origen && origen != victima
+                && origen.getHealth() < origen.getMaxHealth() * c.netheritaVidaFuria) {
+            d *= 1 + Recuento.de(origen).material("netherite") * c.netheritaDanoFuria;
+        }
+
+        // Bonos del atacante cuerpo a cuerpo
         if (atacante != null && atacante != victima) {
             Recuento ra = Recuento.de(atacante);
             if (victima instanceof Player) d *= 1 + ra.patron("snout") * c.hocicoDanoJugadores;
@@ -165,8 +183,6 @@ public final class Efectos {
         if (!rv.vacio()) {
             double reduccion = 0;
             if (fuente.is(DamageTypeTags.IS_PROJECTILE)) reduccion += rv.patron("sentry") * c.centinelaProyectiles;
-            if (fuente.is(DamageTypeTags.IS_FIRE)) reduccion += rv.patron("dune") * c.dunaFuego;
-            if (fuente.is(DamageTypeTags.IS_EXPLOSION)) reduccion += rv.patron("ward") * c.guardianExplosiones;
             if (fuente.is(DamageTypes.ENDER_PEARL)) reduccion += rv.patron("spire") * c.agujaPerlas;
             else if (fuente.is(DamageTypeTags.IS_FALL)) reduccion += rv.patron("flow") * c.flujoCaida;
             if (fuente.getEntity() instanceof LivingEntity origen && !(origen instanceof Player))
@@ -194,13 +210,70 @@ public final class Efectos {
         LivingEntity atacante = atacanteCuerpoACuerpo(fuente);
         if (atacante == null || atacante == victima) return;
         Recuento rv = Recuento.de(victima);
-        int ojo = rv.patron("eye");
-        int ticksBrillo = (int) Math.round(ojo * c.ojoSegundosBrillo * 20);
-        if (ticksBrillo > 0) atacante.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticksBrillo, 0), victima);
+        ThreadLocalRandom azar = ThreadLocalRandom.current();
+        // Duna: el atacante ralentiza a la victima
+        int duna = Recuento.de(atacante).patron("dune");
+        int ticksLentitud = (int) Math.round(c.dunaSegundosLentitud * 20);
+        if (duna > 0 && ticksLentitud > 0 && azar.nextDouble() < duna * c.dunaProbabilidadLentitud) {
+            victima.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticksLentitud, Math.max(0, c.dunaNivelLentitud - 1)), atacante);
+            if (victima.level() instanceof ServerLevel nivel)
+                nivel.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState()),
+                    victima.getX(), victima.getY() + 0.3, victima.getZ(), 20, 0.4, 0.2, 0.4, 0.0);
+        }
+        // Guardian: onda sonica de vuelta al atacante
+        int ward = rv.patron("ward");
+        if (ward > 0 && azar.nextDouble() < ward * c.guardianProbabilidadOnda && victima.level() instanceof ServerLevel nivel) {
+            Vec3 desde = victima.position().add(0, victima.getBbHeight() * 0.6, 0);
+            Vec3 hasta = atacante.position().add(0, atacante.getBbHeight() * 0.5, 0);
+            Vec3 paso = hasta.subtract(desde);
+            int puntos = Math.max(1, (int) Math.ceil(paso.length() * 2));
+            for (int i = 1; i <= puntos; i++) {
+                Vec3 p = desde.add(paso.scale(i / (double) puntos));
+                nivel.sendParticles(ParticleTypes.SONIC_BOOM, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+            }
+            nivel.playSound(null, victima.getX(), victima.getY(), victima.getZ(), SONIDO_ONDA, SoundSource.PLAYERS, 1.5f, 1.2f);
+            if (c.guardianDanoOnda > 0) atacante.hurtServer(nivel, nivel.damageSources().sonicBoom(victima), (float) c.guardianDanoOnda);
+            if (c.guardianEmpuje > 0) atacante.knockback(c.guardianEmpuje, victima.getX() - atacante.getX(), victima.getZ() - atacante.getZ());
+        }
         int costilla = rv.patron("rib");
         int ticksWither = (int) Math.round(costilla * c.costillaSegundosWither * 20);
         // Wither hace dano cada 2 s con nivel I: se da al menos 2 s + lo que toque para que haga algo.
         if (ticksWither > 0) atacante.addEffect(new MobEffectInstance(MobEffects.WITHER, ticksWither + 20, 0), victima);
+    }
+
+    // ---------------- Efectos de pocion, manzanas y durabilidad ----------------
+
+    /** Ojo: acorta Ceguera, Oscuridad y Nausea al recibirlas. */
+    public static MobEffectInstance efectoEntrante(LivingEntity e, MobEffectInstance efecto) {
+        if (efecto == null || e.level().isClientSide() || !cfg().activado) return efecto;
+        var tipo = efecto.getEffect();
+        if (!tipo.equals(MobEffects.BLINDNESS) && !tipo.equals(MobEffects.DARKNESS) && !tipo.equals(MobEffects.NAUSEA)) return efecto;
+        if (efecto.isInfiniteDuration()) return efecto;
+        int n = Recuento.de(e).patron("eye");
+        if (n == 0) return efecto;
+        int duracion = (int) Math.round(efecto.getDuration() * Math.max(0, 1 - n * cfg().ojoReduccionCeguera));
+        return new MobEffectInstance(tipo, Math.max(1, duracion), efecto.getAmplifier(), efecto.isAmbient(), efecto.isVisible(), efecto.showIcon());
+    }
+
+    /** Oro: alarga la Regeneracion despues de comer una manzana dorada. */
+    public static void manzanaDorada(LivingEntity e) {
+        if (e.level().isClientSide() || !cfg().activado) return;
+        int n = Recuento.de(e).material("gold");
+        int extra = (int) Math.round(n * cfg().oroSegundosRegeneracion * 20);
+        MobEffectInstance regen = e.getEffect(MobEffects.REGENERATION);
+        if (extra <= 0 || regen == null || regen.isInfiniteDuration()) return;
+        e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, regen.getDuration() + extra, regen.getAmplifier(), regen.isAmbient(), regen.isVisible(), regen.showIcon()));
+    }
+
+    /** Diamante: la pieza de armadura con trim de diamante se ahorra parte del desgaste. */
+    public static int durabilidad(net.minecraft.world.item.ItemStack pieza, int dano) {
+        if (dano <= 0 || !cfg().activado || cfg().diamanteDurabilidad <= 0) return dano;
+        var trim = pieza.get(net.minecraft.core.component.DataComponents.TRIM);
+        if (trim == null || !Recuento.id(trim.material().getRegisteredName()).equals("diamond")) return dano;
+        int queda = 0;
+        ThreadLocalRandom azar = ThreadLocalRandom.current();
+        for (int i = 0; i < dano; i++) if (azar.nextDouble() >= cfg().diamanteDurabilidad) queda++;
+        return queda;
     }
 
     // ---------------- Curacion y hambre ----------------

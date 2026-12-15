@@ -9,6 +9,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -87,6 +89,33 @@ public class DiesIraeTrims implements ModInitializer {
             float curar = Efectos.curacion(z, 4f);
             ok &= comprobar("sin Criador no cambia la curacion", curar == 4f);
             z.discard();
+
+            // Ojo + Oro
+            LivingEntity z2 = (LivingEntity) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("zombie")).create(nivel, EntitySpawnReason.COMMAND);
+            z2.snapTo(3.5, 100, 0.5, 0f, 0f);
+            nivel.addFreshEntity(z2);
+            vestir(server, z2, "eye", "gold");
+            z2.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
+            MobEffectInstance ceguera = z2.getEffect(MobEffects.BLINDNESS);
+            LOGGER.info("AUDIT ceguera con Ojo x4: {}", ceguera);
+            ok &= comprobar("Ojo x4 anula la Ceguera", ceguera == null || ceguera.getDuration() <= 1);
+            new ItemStack(Items.GOLDEN_APPLE).finishUsingItem(nivel, z2);
+            MobEffectInstance regen = z2.getEffect(MobEffects.REGENERATION);
+            LOGGER.info("AUDIT regeneracion tras manzana con Oro x4: {}", regen);
+            ok &= comprobar("Oro x4 alarga la Regeneracion", regen != null && regen.getDuration() >= 100 + 4 * config.oroSegundosRegeneracion * 20 - 5);
+            z2.discard();
+
+            // Diamante: 100 golpes de durabilidad a una pechera con y sin trim de diamante
+            ItemStack conDiamante = new ItemStack(Items.IRON_CHESTPLATE);
+            conDiamante.set(DataComponents.TRIM, trim(server, "flow", "diamond"));
+            ItemStack sinTrim = new ItemStack(Items.IRON_CHESTPLATE);
+            for (int i = 0; i < 100; i++) {
+                conDiamante.hurtAndBreak(1, nivel, null, item -> {});
+                sinTrim.hurtAndBreak(1, nivel, null, item -> {});
+            }
+            LOGGER.info("AUDIT durabilidad: con diamante {} sin trim {}", conDiamante.getDamageValue(), sinTrim.getDamageValue());
+            ok &= comprobar("Diamante ahorra durabilidad", sinTrim.getDamageValue() == 100
+                && conDiamante.getDamageValue() >= 50 && conDiamante.getDamageValue() <= 95);
         } catch (Throwable t) {
             LOGGER.error("AUDIT excepcion", t);
             ok = false;
@@ -111,12 +140,16 @@ public class DiesIraeTrims implements ModInitializer {
         return bien;
     }
 
-    private static void vestir(MinecraftServer server, LivingEntity z, String patron, String material) {
+    private static ArmorTrim trim(MinecraftServer server, String patron, String material) {
         var patrones = server.registryAccess().lookupOrThrow(Registries.TRIM_PATTERN);
         var materiales = server.registryAccess().lookupOrThrow(Registries.TRIM_MATERIAL);
-        ArmorTrim trim = new ArmorTrim(
+        return new ArmorTrim(
             materiales.getOrThrow(ResourceKey.create(Registries.TRIM_MATERIAL, Identifier.withDefaultNamespace(material))),
             patrones.getOrThrow(ResourceKey.create(Registries.TRIM_PATTERN, Identifier.withDefaultNamespace(patron))));
+    }
+
+    private static void vestir(MinecraftServer server, LivingEntity z, String patron, String material) {
+        ArmorTrim trim = trim(server, patron, material);
         ItemStack[] piezas = {new ItemStack(Items.IRON_HELMET), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_BOOTS)};
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
         for (int i = 0; i < 4; i++) {
