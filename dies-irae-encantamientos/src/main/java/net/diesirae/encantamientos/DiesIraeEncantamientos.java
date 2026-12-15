@@ -113,6 +113,8 @@ public class DiesIraeEncantamientos implements ModInitializer {
         lanza.enchant(registro.getOrThrow(Encantamientos.JABALINA), 1);
         jugador.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         var lanzada = new net.diesirae.encantamientos.jabalina.JabalinaEntity(mundo, jugador, lanza, net.minecraft.world.InteractionHand.MAIN_HAND, false);
+        // El jugador falso no conserva bien la direccion de la mirada: apunto la lanza al cerdo a mano.
+        lanzada.setDeltaMovement(cerdo.getBoundingBox().getCenter().subtract(lanzada.position()).normalize().scale(2.5));
         mundo.addFreshEntity(lanzada);
         for (int t = 0; t < 10 && cerdo.getHealth() >= 100; t++) {
             lanzada.tick();
