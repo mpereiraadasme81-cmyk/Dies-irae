@@ -37,6 +37,9 @@ jobs:
               echo "== $f"; diff /tmp/vanilla.json /tmp/nuestra.json
             done
           done
+      # Para poder sacar el jar desde el log (los artefactos no siempre se pueden descargar)
+      - name: Jar en base64
+        run: for j in build/libs/*.jar; do case "$j" in *sources*) continue;; esac; echo "JAR $(basename $j)"; base64 -w0 "$j"; echo; done
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-baneos
