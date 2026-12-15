@@ -105,8 +105,8 @@ public class DiesIraeEncantamientos implements ModInitializer {
 
         // Jabalina: un jugador falso lanza la lanza a un cerdo que esta a 6 bloques; le pega y a los 5 s vuelve a su mano.
         var jugador = net.fabricmc.fabric.api.entity.FakePlayer.get(mundo);
-        jugador.snapTo(10.5, 101, 10.5, 0f, 10f); // mirando hacia +Z, un poco hacia abajo
-        cerdo.snapTo(10.5, 100.8, 16.5, 0, 0);
+        jugador.snapTo(3.5, 101, 1.5, 0f, 10f); // mirando hacia +Z, un poco hacia abajo
+        cerdo.snapTo(3.5, 100.8, 8.5, 0, 0); // todo dentro del chunk 0,0, que es el que esta cargado
         cerdo.setHealth(100);
         ((net.diesirae.encantamientos.mixin.EntityInvulnerableAccessor) cerdo).diesirae$encSetInvulnerableTime(0); // venia de la prueba de Sangria
         var lanza = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SPEAR);
