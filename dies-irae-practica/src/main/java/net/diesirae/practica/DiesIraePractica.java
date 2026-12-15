@@ -217,6 +217,7 @@ public class DiesIraePractica implements ModInitializer {
                 if (ys < 100 || ys > 100 + b.relieve + 1) throw new IllegalStateException("aparición rara en " + b.nombre + ": y=" + ys);
                 bx += 100;
             }
+            auditarKits(s);
             EXHIBICIONES.add(Practica.exhibicion(Modo.ESPADA, 1, 4));
             EXHIBICIONES.add(Practica.exhibicion(Modo.MAZO, 2, 3));
             EXHIBICIONES.add(Practica.exhibicion(Modo.HACHA, 5, 2));
@@ -229,6 +230,54 @@ public class DiesIraePractica implements ModInitializer {
             LOGGER.error("DIESIRAE_AUDIT FALLO", t);
             Runtime.getRuntime().halt(1);
         }
+    }
+
+    /** Kits de serie, kit custom de un admin y orden propio de un jugador (con un jugador falso). */
+    private static void auditarKits(ServerLevel s) {
+        var fp = net.fabricmc.fabric.api.entity.FakePlayer.get(s);
+        var inv = fp.getInventory();
+        for (Modo m : Modo.DE_SERIE) {
+            List<String> faltan = Kits.dar(fp, m);
+            int n = 0, pociones = 0;
+            for (int i = 0; i < 41; i++) {
+                var st = inv.getItem(i);
+                if (st.isEmpty()) continue;
+                n++;
+                var cont = st.get(net.minecraft.core.component.DataComponents.CONTAINER);
+                if (cont != null) pociones += (int) cont.nonEmptyItemCopyStream().filter(x -> x.has(net.minecraft.core.component.DataComponents.POTION_CONTENTS)).count();
+            }
+            LOGGER.info("kit {}: {} objetos, {} pociones en shulkers, faltan (mods no cargados en CI): {}", m.id(), n, pociones, faltan);
+            if (n < 4) throw new IllegalStateException("kit " + m.id() + " casi vacío");
+            boolean conExtras = m == Modo.DIESIRAE || m == Modo.DISCOS || m == Modo.GANCHO || m == Modo.TRIDENTE;
+            if (conExtras && pociones != 54) throw new IllegalStateException("kit " + m.id() + ": los shulkers tienen " + pociones + " pociones");
+        }
+        // Kit custom de un admin.
+        inv.clearContent();
+        inv.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+        var manzanas = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE, 3);
+        inv.setItem(5, manzanas);
+        if (KitsCustom.crear(fp, "auditoria_kit", "Kit de prueba") == null) throw new IllegalStateException("no se pudo crear el kit custom");
+        Modo custom = Modo.deId("auditoria_kit");
+        if (custom == null || !custom.esCustom()) throw new IllegalStateException("el kit custom no es un modo");
+        Kits.dar(fp, custom);
+        if (inv.getItem(5).getCount() != 3 || !inv.getItem(0).is(net.minecraft.world.item.Items.DIAMOND_SWORD))
+            throw new IllegalStateException("el kit custom no se dio bien");
+        // Orden propio: la espada al hueco 8 y la carne al 0.
+        KitsCustom.empezarEdicion(fp, Modo.ESPADA);
+        var espada = inv.getItem(0);
+        inv.setItem(0, inv.getItem(8));
+        inv.setItem(8, espada);
+        KitsCustom.guardarEdicion(fp);
+        Kits.dar(fp, Modo.ESPADA);
+        if (!inv.getItem(8).is(net.minecraft.world.item.Items.NETHERITE_SWORD) || !inv.getItem(0).is(net.minecraft.world.item.Items.COOKED_BEEF))
+            throw new IllegalStateException("el orden del kit no se aplicó");
+        int total = 0;
+        for (int i = 0; i < 41; i++) if (inv.getItem(i).is(net.minecraft.world.item.Items.NETHERITE_SWORD)) total++;
+        if (total != 1) throw new IllegalStateException("el orden duplicó objetos");
+        KitsCustom.restablecer(fp, Modo.ESPADA);
+        KitsCustom.borrar("auditoria_kit");
+        if (Modo.deId("auditoria_kit") != null) throw new IllegalStateException("el kit custom no se borró");
+        LOGGER.info("kits custom y orden propio OK");
     }
 
     private static void tickAuditoria(MinecraftServer server) {

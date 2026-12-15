@@ -174,7 +174,7 @@ public final class Lobby {
         soporte.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
         soporte.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
         soporte.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
-        soporte.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(modo.icono));
+        soporte.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(modo.icono()));
         if (modo.escudo) soporte.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
         s.addFreshEntity(soporte);
     }

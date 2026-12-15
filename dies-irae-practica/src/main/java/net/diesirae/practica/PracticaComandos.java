@@ -2,7 +2,11 @@ package net.diesirae.practica;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -60,15 +64,20 @@ public final class PracticaComandos {
         raiz.then(bot);
         raiz.then(duelo);
 
-        var kit = Commands.literal("kit");
-        var exhibicion = Commands.literal("exhibicion");
-        for (Modo m : Modo.values()) {
-            kit.then(Commands.literal(m.id()).executes(c -> kit(c, m)));
-            exhibicion.then(Commands.literal(m.id())
-                .then(Commands.argument("tamano", IntegerArgument.integer(1, Practica.TAMANO_MAX))
-                    .then(Commands.argument("nivel", IntegerArgument.integer(1, 4))
-                        .executes(c -> exhibicion(c, m, IntegerArgument.getInteger(c, "tamano"), IntegerArgument.getInteger(c, "nivel"))))));
-        }
+        var kit = Commands.literal("kit")
+            .then(Commands.literal("crear").then(Commands.argument("id", StringArgument.word())
+                .suggests(SuggestionProviders.serverOnly((server, ctx, b) -> { for (Modo m : Modo.DE_SERIE) b.suggest(m.id()); return b.buildFuture(); }))
+                .executes(c -> crearKit(c, null))
+                .then(Commands.argument("nombre", StringArgument.greedyString()).executes(c -> crearKit(c, StringArgument.getString(c, "nombre"))))))
+            .then(Commands.literal("borrar").then(Commands.argument("id", StringArgument.word())
+                .suggests(SuggestionProviders.serverOnly((server, ctx, b) -> { for (String id : KitsCustom.ids()) b.suggest(id); return b.buildFuture(); }))
+                .executes(PracticaComandos::borrarKit)))
+            .then(Commands.literal("lista").executes(PracticaComandos::listaKits))
+            .then(argModo().executes(c -> kit(c, modo(c))));
+        var exhibicion = Commands.literal("exhibicion").then(argModo()
+            .then(Commands.argument("tamano", IntegerArgument.integer(1, Practica.TAMANO_MAX))
+                .then(Commands.argument("nivel", IntegerArgument.integer(1, 4))
+                    .executes(c -> exhibicion(c, modo(c), IntegerArgument.getInteger(c, "tamano"), IntegerArgument.getInteger(c, "nivel"))))));
         raiz.then(kit);
         raiz.then(exhibicion);
         raiz.then(Commands.literal("servidor")
@@ -120,32 +129,34 @@ public final class PracticaComandos {
         d.register(Commands.literal("ranked").executes(c -> { Menus.colas(c.getSource().getPlayerOrException(), true); return 1; }));
 
         var cola = Commands.literal("cola");
-        var bots = Commands.literal("bots").executes(c -> { Menus.bots(c.getSource().getPlayerOrException()); return 1; });
-        var top = Commands.literal("top");
         var duelo = Commands.literal("duelo");
-        for (Modo m : Modo.values()) {
-            for (String tipo : new String[]{"normal", "ranked"}) {
-                cola.then(Commands.literal(tipo).then(Commands.literal(m.id())
-                    .executes(c -> { Practica.entrarCola(c.getSource().getPlayerOrException(), m, tipo.equals("ranked"), 1); return 1; })
-                    .then(Commands.argument("tamano", IntegerArgument.integer(1, Practica.TAMANO_MAX))
-                        .executes(c -> { Practica.entrarCola(c.getSource().getPlayerOrException(), m, tipo.equals("ranked"), IntegerArgument.getInteger(c, "tamano")); return 1; }))));
-            }
-            bots.then(Commands.literal(m.id())
-                .executes(c -> { Practica.contraBot(c.getSource().getPlayerOrException(), m, 2, 1); return 1; })
-                .then(Commands.argument("nivel", IntegerArgument.integer(1, 4))
-                    .executes(c -> { Practica.contraBot(c.getSource().getPlayerOrException(), m, IntegerArgument.getInteger(c, "nivel"), 1); return 1; })
-                    .then(Commands.argument("cantidad", IntegerArgument.integer(1, 5))
-                        .executes(c -> { Practica.contraBot(c.getSource().getPlayerOrException(), m, IntegerArgument.getInteger(c, "nivel"), IntegerArgument.getInteger(c, "cantidad")); return 1; }))));
-            top.then(Commands.literal(m.id()).executes(c -> top(c, m)));
+        for (String tipo : new String[]{"normal", "ranked"}) {
+            cola.then(Commands.literal(tipo).then(argModo()
+                .executes(c -> { Practica.entrarCola(c.getSource().getPlayerOrException(), modo(c), tipo.equals("ranked"), 1); return 1; })
+                .then(Commands.argument("tamano", IntegerArgument.integer(1, Practica.TAMANO_MAX))
+                    .executes(c -> { Practica.entrarCola(c.getSource().getPlayerOrException(), modo(c), tipo.equals("ranked"), IntegerArgument.getInteger(c, "tamano")); return 1; }))));
         }
+        var bots = Commands.literal("bots").executes(c -> { Menus.bots(c.getSource().getPlayerOrException()); return 1; })
+            .then(argModo()
+                .executes(c -> { Practica.contraBot(c.getSource().getPlayerOrException(), modo(c), 2, 1); return 1; })
+                .then(Commands.argument("nivel", IntegerArgument.integer(1, 4))
+                    .executes(c -> { Practica.contraBot(c.getSource().getPlayerOrException(), modo(c), IntegerArgument.getInteger(c, "nivel"), 1); return 1; })
+                    .then(Commands.argument("cantidad", IntegerArgument.integer(1, 5))
+                        .executes(c -> { Practica.contraBot(c.getSource().getPlayerOrException(), modo(c), IntegerArgument.getInteger(c, "nivel"), IntegerArgument.getInteger(c, "cantidad")); return 1; }))));
+        var top = Commands.literal("top").then(argModo().executes(c -> top(c, modo(c))));
         d.register(cola);
         d.register(bots);
         d.register(top);
 
+        d.register(Commands.literal("kit").executes(c -> { Menus.kits(c.getSource().getPlayerOrException()); return 1; })
+            .then(Commands.literal("editar").then(argModo().executes(c -> { KitsCustom.empezarEdicion(c.getSource().getPlayerOrException(), modo(c)); return 1; })))
+            .then(Commands.literal("guardar").executes(c -> { KitsCustom.guardarEdicion(c.getSource().getPlayerOrException()); return 1; }))
+            .then(Commands.literal("cancelar").executes(c -> { KitsCustom.cancelar(c.getSource().getPlayerOrException()); return 1; }))
+            .then(Commands.literal("restablecer").then(argModo().executes(c -> { KitsCustom.restablecer(c.getSource().getPlayerOrException(), modo(c)); return 1; }))));
+
         var objetivo = Commands.argument("jugador", EntityArgument.player());
         objetivo.executes(c -> { Practica.invitar(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "jugador"), Modo.ESPADA); return 1; });
-        for (Modo m : Modo.values())
-            objetivo.then(Commands.literal(m.id()).executes(c -> { Practica.invitar(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "jugador"), m); return 1; }));
+        objetivo.then(argModo().executes(c -> { Practica.invitar(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "jugador"), modo(c)); return 1; }));
         duelo.then(Commands.literal("aceptar").then(Commands.argument("de", EntityArgument.player())
             .executes(c -> { Practica.aceptar(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "de")); return 1; })));
         duelo.then(objetivo);
@@ -170,6 +181,55 @@ public final class PracticaComandos {
                 Menus.estadisticas(c.getSource().getPlayerOrException(), o.getUUID(), o.getGameProfile().name());
                 return 1;
             })));
+    }
+
+    private static final SimpleCommandExceptionType SIN_MODO = new SimpleCommandExceptionType(Component.literal("Ese modo o kit no existe."));
+
+    /** Argumento de modo: los de serie y los kits custom (se sugieren al escribir). */
+    private static RequiredArgumentBuilder<CommandSourceStack, String> argModo() {
+        return Commands.argument("modo", StringArgument.word())
+            .suggests(SuggestionProviders.serverOnly((server, ctx, b) -> {
+                String r = b.getRemainingLowerCase();
+                for (Modo m : Modo.values()) if (m.id().startsWith(r)) b.suggest(m.id());
+                return b.buildFuture();
+            }));
+    }
+
+    private static Modo modo(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        Modo m = Modo.deId(StringArgument.getString(c, "modo"));
+        if (m == null) throw SIN_MODO.create();
+        return m;
+    }
+
+    private static int crearKit(CommandContext<CommandSourceStack> c, String nombre) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        String id = StringArgument.getString(c, "id").toLowerCase(java.util.Locale.ROOT);
+        if (!id.matches("[a-z0-9_]{1,24}") || KitsCustom.RESERVADOS.contains(id)) {
+            c.getSource().sendFailure(Component.literal("Id no válido: usa letras minúsculas, números o _ (máx. 24)."));
+            return 0;
+        }
+        String r = KitsCustom.crear(p, id, nombre);
+        if (r == null) { c.getSource().sendFailure(Component.literal("Tu inventario está vacío: pon el kit en tu inventario y vuelve a intentarlo.")); return 0; }
+        ok(c, r);
+        c.getSource().sendSystemMessage(Component.literal("El icono es el objeto del primer hueco de la barra. Bórralo con /practica kit borrar " + id + ".").withStyle(ChatFormatting.GRAY));
+        return 1;
+    }
+
+    private static int borrarKit(CommandContext<CommandSourceStack> c) {
+        String id = StringArgument.getString(c, "id").toLowerCase(java.util.Locale.ROOT);
+        if (!KitsCustom.borrar(id)) { c.getSource().sendFailure(Component.literal("No hay un kit guardado con ese id.")); return 0; }
+        ok(c, KitsCustom.esDeSerie(id) ? "El kit " + id + " vuelve a ser el de serie." : "Kit custom " + id + " borrado.");
+        return 1;
+    }
+
+    private static int listaKits(CommandContext<CommandSourceStack> c) {
+        c.getSource().sendSystemMessage(Component.literal("Kits").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        for (Modo m : Modo.values()) {
+            KitsCustom.Kit k = KitsCustom.kitDe(m);
+            String tipo = m.esCustom() ? "§bcustom de " + k.creador : k != null ? "§epersonalizado por " + k.creador : "§7de serie";
+            c.getSource().sendSystemMessage(Component.literal("§f" + m.id() + " §7(" + m.nombre + ") " + tipo));
+        }
+        return 1;
     }
 
     private static int top(CommandContext<CommandSourceStack> c, Modo m) {
@@ -206,7 +266,10 @@ public final class PracticaComandos {
             "§6§lMundo de práctica Dies Irae",
             "§e/practica arena [radio] [plano|llanura|badlands|desierto|sabana|montana]§7: construye una arena.",
             "§e/practica lobby construir§7: construye el lobby aquí (pensado para mundo superplano).",
-            "§e/practica kit espada|hacha|mazo|diesirae§7: te reemplaza el inventario por un kit.",
+            "§e/practica kit <modo>§7: te reemplaza el inventario por un kit.",
+            "§e/practica kit crear <id> [nombre]§7: guarda tu inventario como kit (con el id de un modo lo personaliza; si no, crea un modo nuevo con colas y ranked).",
+            "§e/practica kit borrar <id>§7 · §e/practica kit lista",
+            "§7Jugadores: §e/kit§7 (o el cofre del lobby) para ordenar sus kits, §e/kit guardar§7.",
             "§e/practica servidor on|off§7 · §e/practica lobby§7: servidor de práctica (lobby, colas, ELO).",
             "§e/practica exhibicion <modo> <1-5> <nivel>§7: bots contra bots.",
             "§7Jugadores: §e/jugar /ranked /bots /duelo /espectar /stats /top /lobby /rendirse",

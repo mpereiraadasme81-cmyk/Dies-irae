@@ -140,7 +140,8 @@ public final class Practica {
 
     private static void mantenerLobby(MinecraftServer server) {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (!libre(p.getUUID()) || ESPECTANDO.containsKey(p.getUUID()) || p.isCreative() || p.isSpectator()) continue;
+            if (!libre(p.getUUID()) || ESPECTANDO.containsKey(p.getUUID()) || p.isCreative() || p.isSpectator()
+                || KitsCustom.editando(p.getUUID())) continue;
             p.getFoodData().setFoodLevel(20);
             if (p.gameMode() != GameType.ADVENTURE) p.setGameMode(GameType.ADVENTURE);
             if (!esObjeto(p.getInventory().getItem(0), "jugar")) darBarraLobby(p);
@@ -205,6 +206,7 @@ public final class Practica {
         inv.setItem(1, objeto(Items.DIAMOND_SWORD, "ranked", "Ranked", ChatFormatting.AQUA, "Clic derecho: cola con ELO"));
         inv.setItem(2, objeto(Items.ZOMBIE_HEAD, "bots", "Contra bots", ChatFormatting.GOLD, "Clic derecho: pelea contra un bot (nivel 1-4)"));
         inv.setItem(4, objeto(Items.BOOK, "stats", "Tus estadísticas", ChatFormatting.YELLOW, "ELO, victorias y mejor combo"));
+        inv.setItem(5, objeto(Items.CHEST, "kits", "Editar kits", ChatFormatting.GOLD, "Clic derecho: ordena tus kits a tu gusto"));
         inv.setItem(6, objeto(Items.ENDER_EYE, "espectar", "Ver partidas", ChatFormatting.LIGHT_PURPLE, "Mira una partida en curso"));
         if (COLA_DE.containsKey(p.getUUID()))
             inv.setItem(8, objeto(Items.BARRIER, "salir_cola", "Salir de la cola", ChatFormatting.RED, "Clic derecho para salir"));
@@ -246,6 +248,7 @@ public final class Practica {
             case "stats" -> Menus.estadisticas(p, p.getUUID(), p.getGameProfile().name());
             case "espectar" -> Menus.partidas(p);
             case "salir_cola" -> salirCola(p, true);
+            case "kits" -> Menus.kits(p);
             default -> { return false; }
         }
         return true;
@@ -294,6 +297,12 @@ public final class Practica {
             Modo m = Modo.deId(partes[0]);
             boolean ranked = partes[1].equals("ranked");
             int t = Integer.parseInt(partes[2]);
+            if (m == null) {
+                // El kit custom se borró: se vacía su cola.
+                for (UUID id : cola) COLA_DE.remove(id);
+                cola.clear();
+                continue;
+            }
             while (cola.size() >= t * 2) {
                 int slot = arenaLibre();
                 if (slot < 0) return;
@@ -426,6 +435,7 @@ public final class Practica {
     }
 
     public static void alDesconectar(ServerPlayer p) {
+        KitsCustom.olvidar(p);
         salirCola(p, false);
         ESPECTANDO.remove(p.getUUID());
         INVITACIONES.remove(p.getUUID());
@@ -596,6 +606,7 @@ public final class Practica {
                     if (sp.isPassenger()) sp.stopRiding();
                     sp.setGameMode(GameType.SURVIVAL);
                     PracticaComandos.curar(sp);
+                    KitsCustom.EDITANDO.remove(sp.getUUID());
                     List<String> faltan = Kits.dar(sp, modo);
                     sp.teleportTo(mundo, pos.x, pos.y, pos.z, Set.of(), yaw, 0, false);
                     sb.addPlayerToTeam(sp.getScoreboardName(), equiposMarcador.get(p.equipo));
