@@ -29,8 +29,6 @@ jobs:
           for t in textures/block/iron_chain.png textures/item/leather_helmet_overlay.png textures/entity/equipment/humanoid/leather_overlay.png; do
             unzip -l "$MC" "assets/minecraft/$t" > /dev/null || { echo "Falta $t en Minecraft"; exit 1; }
           done
-      - name: Jar en base64 (temporal)
-        run: base64 -w0 build/libs/dies-irae-armas-0.1.0.jar; echo; echo FIN_JAR
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-armas
