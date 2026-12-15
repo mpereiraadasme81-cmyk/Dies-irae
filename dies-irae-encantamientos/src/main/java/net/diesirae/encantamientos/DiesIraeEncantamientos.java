@@ -77,8 +77,8 @@ public class DiesIraeEncantamientos implements ModInitializer {
         // Sangria: un zombi con una lanza con Sangria III golpea 3 veces a un cerdo; el tercer golpe explota (+12).
         var lanzaSangria = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SPEAR);
         lanzaSangria.enchant(registro.getOrThrow(Encantamientos.SANGRIA), 3);
-        var zombi = net.minecraft.world.entity.EntityType.ZOMBIE.create(mundo, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-        var cerdo = net.minecraft.world.entity.EntityType.PIG.create(mundo, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        var zombi = (net.minecraft.world.entity.Mob) crear(mundo, "zombie");
+        var cerdo = (net.minecraft.world.entity.Mob) crear(mundo, "pig");
         zombi.snapTo(2, 101, 2, 0, 0);
         cerdo.snapTo(2, 101, 3, 0, 0);
         zombi.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, lanzaSangria);
@@ -121,6 +121,11 @@ public class DiesIraeEncantamientos implements ModInitializer {
             throw new IllegalStateException("la Jabalina no volvio a la mano (mano: " + enMano + ")");
         LOGGER.info("Jabalina OK: le quito {} al cerdo y volvio a la mano (durabilidad {}/{})", quitado, enMano.getDamageValue(), enMano.getMaxDamage());
         cerdo.discard();
+    }
+
+    private static net.minecraft.world.entity.Entity crear(net.minecraft.server.level.ServerLevel mundo, String id) {
+        return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.Identifier.withDefaultNamespace(id))
+            .orElseThrow().create(mundo, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
     }
 
     /** Solo en CI: comprueba que cada encantamiento cargo del datapack y sale en la mesa, y cierra el servidor. */
