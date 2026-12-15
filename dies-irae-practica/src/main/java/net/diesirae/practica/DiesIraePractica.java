@@ -150,6 +150,8 @@ public class DiesIraePractica implements ModInitializer {
     private static final List<Practica.Partida> EXHIBICIONES = new ArrayList<>();
     private static final Map<String, Integer> COMBOS_EXHIBICION = new HashMap<>();
     private static int ticksAuditoria;
+    private static Zombie PRESA, PERSEGUIDOR;
+    private static int ticksCerca, ticksMedidos;
 
     /**
      * 1) Un bot de cada estilo contra un muñeco quieto: tienen que pegarle.
@@ -186,6 +188,20 @@ public class DiesIraePractica implements ModInitializer {
                 MUNECOS.add(muneco);
                 i++;
             }
+            // Persecución: el bot empieza mirando hacia el otro lado, con una pared en medio, y el objetivo se mueve en círculo.
+            for (int cx = 17; cx <= 20; cx++) for (int cz = -2; cz <= 1; cz++) s.setChunkForced(cx, cz, true);
+            for (int x = 293; x <= 307; x++) for (int dy = 0; dy < 3; dy++)
+                s.setBlockAndUpdate(new BlockPos(x, y + dy, -3), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            PRESA = new Zombie(s);
+            PRESA.snapTo(304, y, 3, 0, 0);
+            PRESA.setNoAi(true);
+            PRESA.setPersistenceRequired();
+            PRESA.addTag("diesirae_muneco");
+            PRESA.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            PRESA.setHealth(1000);
+            s.addFreshEntity(PRESA);
+            PERSEGUIDOR = Bots.crear(s, new Vec3(300.5, y, -9.5), 180, Estilo.ESPADA, Nivel.de(3), null);
+            PERSEGUIDOR.setTarget(PRESA);
             // Lobby y un terreno de cada bioma (en la dimensión de arenas, lejos de las partidas).
             ServerLevel arenas = server.getLevel(Practica.DIM_ARENAS);
             for (int cx = -3; cx <= 2; cx++) for (int cz = 30; cz <= 34; cz++) arenas.setChunkForced(cx, cz, true);
@@ -227,7 +243,19 @@ public class DiesIraePractica implements ModInitializer {
                         pa.modo, pa.tamano, pa.tamano, pa.ganador, golpes, combo);
                 }
             }
+            if (ticksAuditoria <= 400 && PRESA != null && PRESA.isAlive()) {
+                double a = ticksAuditoria * 0.05;
+                PRESA.teleportTo(300.5 + 4 * Math.cos(a), PRESA.getY(), 3.5 + 4 * Math.sin(a));
+                if (ticksAuditoria > 120) {
+                    ticksMedidos++;
+                    if (PERSEGUIDOR.distanceTo(PRESA) < 4) ticksCerca++;
+                }
+            }
             if (ticksAuditoria == 400) {
+                float danoPresa = AUDITORIA.getOrDefault(PRESA.getUUID(), 0f);
+                LOGGER.info("persecución: daño={} cerca {}/{} ticks", danoPresa, ticksCerca, ticksMedidos);
+                if (danoPresa <= 0) throw new IllegalStateException("el bot no alcanzó al objetivo que se mueve detrás de la pared");
+                if (ticksCerca < ticksMedidos / 2) throw new IllegalStateException("el bot no sigue bien al objetivo (" + ticksCerca + "/" + ticksMedidos + ")");
                 for (int i = 0; i < MUNECOS.size(); i++) {
                     Zombie m = MUNECOS.get(i);
                     Zombie b = BOTS_AUDITORIA.get(i);

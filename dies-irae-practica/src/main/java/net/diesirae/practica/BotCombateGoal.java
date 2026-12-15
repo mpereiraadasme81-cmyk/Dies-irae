@@ -1,6 +1,7 @@
 package net.diesirae.practica;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Mth;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -61,6 +62,14 @@ public class BotCombateGoal extends Goal {
     private int ticksSalto;
     /** Golpes seguidos que dio sin recibir uno. */
     int comboBot;
+    /** Ticks hasta recalcular el camino. */
+    private int ticksRuta;
+    private double rutaX, rutaY, rutaZ;
+    /** Ticks seguidos chocando contra algo. */
+    private int atascado;
+    /** Mientras sea > 0 va por camino (pathfinding) aunque te vea, para rodear lo que lo bloquea. */
+    private int rutaForzada;
+    private boolean sinCamino;
 
     public BotCombateGoal(Zombie bot, Estilo estilo, Nivel nivel) {
         this.bot = bot;
@@ -193,13 +202,24 @@ public class BotCombateGoal extends Goal {
     }
 
     private void moverse(LivingEntity t, double d, boolean loVe) {
-        if (!loVe || d > 7) {
-            bot.getNavigation().moveTo(t, 1.3);
-            bot.setSprinting(true);
-            corriendo++;
+        // Contra una pared: primero intenta subir saltando; si sigue atascado, rodea por camino.
+        if (bot.horizontalCollision) atascado++;
+        else if (atascado > 0) atascado--;
+        if (atascado > 6) {
+            rutaForzada = 25 + bot.getRandom().nextInt(15);
+            atascado = 0;
+            lado = -lado;
+            ticksRuta = 0;
+        }
+        if (rutaForzada > 0) rutaForzada--;
+
+        // Lejos, sin verte, o algo en medio: pathfinding.
+        if (!loVe || d > 6.5 || rutaForzada > 0 || Math.abs(t.getY() - bot.getY()) > 2.5) {
+            seguirRuta(t);
             return;
         }
         bot.getNavigation().stop();
+        ticksRuta = 0;
         float adelante;
         if (wtap > 0) {
             // W suelta: deja de correr para que el siguiente golpe vuelva a ser "corriendo".
@@ -229,8 +249,47 @@ public class BotCombateGoal extends Goal {
                 if (bot.getRandom().nextFloat() < 0.6f) lado = -lado;
             }
             costado = (comboBot > 0 ? 0.25f : 0.55f) * lado;
+            // Si de lado choca con algo, cambia de lado en vez de quedarse pegado.
+            if (bot.horizontalCollision) { lado = -lado; costado = -costado; ladoTicks = nivel.ticksCambioLado(); }
         }
+        encarar(t);
+        if (bot.horizontalCollision && bot.onGround() && adelante > 0) bot.getJumpControl().jump();
         bot.getMoveControl().strafe(adelante, costado);
+    }
+
+    /**
+     * El strafe mueve al bot según hacia dónde mira su cuerpo (no su cabeza), así que hay que girarlo hacia ti
+     * cada tick; si no, sigue recto en la dirección vieja y se queda contra la pared.
+     */
+    private void encarar(LivingEntity t) {
+        double dx = t.getX() - bot.getX(), dz = t.getZ() - bot.getZ();
+        if (dx * dx + dz * dz < 1.0E-4) return;
+        float deseado = (float) (Math.atan2(dz, dx) * (180.0 / Math.PI)) - 90f;
+        float giro = 25f + 15f * nivel.numero();
+        float dif = Math.clamp(Mth.wrapDegrees(deseado - bot.getYRot()), -giro, giro);
+        float yaw = bot.getYRot() + dif;
+        bot.setYRot(yaw);
+        bot.setYBodyRot(yaw);
+    }
+
+    /** Sigue el camino hacia el objetivo, recalculándolo a menudo porque el objetivo se mueve. */
+    private void seguirRuta(LivingEntity t) {
+        bot.setSprinting(true);
+        corriendo++;
+        boolean seMovio = t.distanceToSqr(rutaX, rutaY, rutaZ) > 1.5;
+        if (--ticksRuta <= 0 || seMovio || bot.getNavigation().isDone()) {
+            boolean hay = bot.getNavigation().moveTo(t, 1.3);
+            rutaX = t.getX(); rutaY = t.getY(); rutaZ = t.getZ();
+            ticksRuta = hay ? 6 + bot.getRandom().nextInt(4) : 3;
+            sinCamino = !hay;
+        }
+        if (sinCamino) {
+            // Sin camino: al menos ir directo hacia él saltando lo que se cruce.
+            encarar(t);
+            if (bot.horizontalCollision && bot.onGround()) bot.getJumpControl().jump();
+            bot.getMoveControl().strafe(1f, 0f);
+        }
+        if (bot.getNavigation().isDone() && bot.horizontalCollision && bot.onGround()) bot.getJumpControl().jump();
     }
 
     private void atacar(ServerLevel mundo, LivingEntity t, boolean critico) {
@@ -367,6 +426,8 @@ public class BotCombateGoal extends Goal {
     private void retroceder(float velocidad) {
         bot.getNavigation().stop();
         bot.setSprinting(false);
+        if (objetivo != null) encarar(objetivo);
+        if (bot.horizontalCollision) lado = -lado;
         bot.getMoveControl().strafe(-velocidad, nivel.strafe() ? 0.4f * lado : 0f);
     }
 
