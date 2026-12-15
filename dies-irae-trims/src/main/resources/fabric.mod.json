@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-trims",
+  "version": "${version}",
+  "name": "Dies Irae - Trims",
+  "description": "Los armor trims dejan de ser solo decorativos: cada pieza da el efecto de su patrón y de su material. Los efectos funcionan con el mod en el servidor; en el cliente añade la explicación al tooltip.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.diesirae.trims.DiesIraeTrims"],
+    "client": ["net.diesirae.trims.cliente.DiesIraeTrimsCliente"]
+  },
+  "mixins": ["dies-irae-trims.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "custom": {
+    "diesirae:config": {
+      "archivo": "dies-irae-trims.json",
+      "nombre": "Trims",
+      "clase": "net.diesirae.trims.TrimsConfig",
+      "recargar": "net.diesirae.trims.DiesIraeTrims#recargar",
+      "nota": "Todos los valores son por pieza: con 4 piezas del mismo patrón o material el efecto se multiplica por 4."
+    }
+  }
+}
