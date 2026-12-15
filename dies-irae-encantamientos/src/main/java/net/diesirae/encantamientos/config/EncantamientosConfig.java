@@ -40,7 +40,7 @@ public class EncantamientosConfig {
         /** Velocidad del lanzamiento en bloques por tick (el tridente va a 2.5). */
         public double velocidad = 2.5;
         /** Dano del impacto = (1 + dano de ataque de la lanza) x este valor; luego se suma Afilado y demas. */
-        public double multiplicadorDano = 1.5;
+        public double multiplicadorDano = 2.0;
     }
 
     /** Sangria (lanza): cada golpe deja una marca; con 3 marcas explotan. */

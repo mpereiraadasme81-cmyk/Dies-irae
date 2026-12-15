@@ -93,7 +93,6 @@ public class DiesIraeEncantamientos implements ModInitializer {
             ((net.diesirae.encantamientos.mixin.EntityInvulnerableAccessor) cerdo).diesirae$encSetInvulnerableTime(0);
             cerdo.hurtServer(mundo, mundo.damageSources().mobAttack(zombi), 1.0f);
             vidas[i] = cerdo.getHealth();
-            LOGGER.info("Sangria prueba: golpe {} -> vida {}, marcas {}", i, vidas[i], net.diesirae.encantamientos.efectos.Sangria.marcas(cerdo));
             if (i < 3 && net.diesirae.encantamientos.efectos.Sangria.marcas(cerdo) != i)
                 throw new IllegalStateException("Sangria: tras el golpe " + i + " hay " + net.diesirae.encantamientos.efectos.Sangria.marcas(cerdo) + " marcas");
         }
@@ -116,10 +115,7 @@ public class DiesIraeEncantamientos implements ModInitializer {
         // El jugador falso no conserva bien la direccion de la mirada: apunto la lanza al cerdo a mano.
         lanzada.setDeltaMovement(cerdo.getBoundingBox().getCenter().subtract(lanzada.position()).normalize().scale(2.5));
         mundo.addFreshEntity(lanzada);
-        for (int t = 0; t < 10 && cerdo.getHealth() >= 100; t++) {
-            lanzada.tick();
-            LOGGER.info("Jabalina prueba: tick {} pos {} vel {} (cerdo {})", t, lanzada.position(), lanzada.getDeltaMovement(), cerdo.getBoundingBox());
-        }
+        for (int t = 0; t < 10 && cerdo.getHealth() >= 100; t++) lanzada.tick();
         float quitado = 100 - cerdo.getHealth();
         if (quitado <= 0) throw new IllegalStateException("la Jabalina no le pego al cerdo");
         for (int t = 0; t < 400 && !lanzada.isRemoved(); t++) lanzada.tick();
