@@ -25,30 +25,6 @@ jobs:
           gradle-version: '9.8.0'
       - name: Build
         run: gradle build --stacktrace
-      - name: API (temporal)
-        if: always()
-        run: |
-          jar=$(find ~/.gradle/caches -name 'minecraft-merged*26.4*.jar' | head -1)
-          mkdir -p /tmp/c && cd /tmp/c && unzip -q -o "$jar" 'net/minecraft/*'
-          f(){ javap -cp /tmp/c -p "$@" | grep -vE 'lambda\$'; }
-          f net.minecraft.world.item.ItemCooldowns
-          f net.minecraft.world.inventory.ChestMenu | grep -E 'public|protected'
-          f net.minecraft.world.inventory.AbstractContainerMenu | grep -iE 'clicked|quickMoveStack|stillValid|broadcast|removed|getSlot\(|ContainerInput|ClickType'
-          f net.minecraft.world.SimpleMenuProvider
-          f net.minecraft.world.SimpleContainer | grep public | head -12
-          f net.minecraft.server.level.ServerPlayer | grep -iE 'setGameMode|teleportTo|openMenu|closeContainer|gameMode|getRespawn|setRespawn|connection|getStats|sendSystemMessage'
-          ls net/minecraft/world/inventory | grep -iE 'click|input'
-          f net.minecraft.world.entity.projectile.windcharge.WindCharge 2>/dev/null | grep -E 'public' | head
-          ls net/minecraft/world/entity/projectile/ | head -60
-          f net.minecraft.world.item.component.CustomData | grep -E 'public static|public' | head -20
-          f net.minecraft.world.item.component.ItemLore | grep public | head
-          f net.minecraft.world.level.gamerules.GameRules 2>/dev/null | grep -E 'static final' | head -60 || true
-          ls net/minecraft/world/level/ | grep -i rule
-          f net.minecraft.world.entity.Display\$TextDisplay | grep -E 'public|setText' | head -20
-          f net.minecraft.world.level.GameType | head -20
-          f net.minecraft.world.item.component.BlocksAttacks | grep public
-          f net.minecraft.world.entity.LivingEntity | grep -iE 'blockedByItem|getSecondsToDisable|disable|hurtTime|invulnerableTime|getLastDamageSource'
-          f net.minecraft.world.entity.player.Player | grep -iE 'sprint|attackStrength|getCurrentItemAttackStrengthDelay|resetAttack'
       - name: Jar en base64
         run: for j in build/libs/*.jar; do case "$j" in *sources*) continue;; esac; echo "JAR $(basename $j)"; base64 -w0 "$j"; echo; done
 
@@ -73,4 +49,5 @@ jobs:
           echo "eula=true" > run/eula.txt
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\ndifficulty=normal\n' > run/server.properties
           timeout 900 gradle runServer --args="nogui" 2>&1 | tee server.log || true
+          grep -E "exhibición|bot Bot|DIESIRAE" server.log || true
           grep -q "DIESIRAE_AUDIT OK" server.log

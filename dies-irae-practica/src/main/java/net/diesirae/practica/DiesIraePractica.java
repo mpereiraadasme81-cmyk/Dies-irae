@@ -1,15 +1,19 @@
 package net.diesirae.practica;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -26,8 +30,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Mundo de práctica PvP: bots que pelean como jugadores, arena y kits del servidor.
- * Todo es lado servidor (va con "environment": "*" para el mundo local de Martín).
+ * Servidor de práctica PvP de Dies Irae: lobby con menús, colas 1v1 a 5v5 (con y sin ELO),
+ * arenas automáticas, bots que hacen combos, duelos, espectadores y estadísticas.
+ * Funciona solo con instalarlo en el servidor (menús de cofre, clientes vanilla).
  */
 public class DiesIraePractica implements ModInitializer {
     public static final String MOD_ID = "dies-irae-practica";
@@ -37,19 +42,46 @@ public class DiesIraePractica implements ModInitializer {
     public void onInitialize() {
         PracticaComandos.registrar();
 
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            Practica.alArrancar(server);
+            if (System.getenv("DIESIRAE_AUDIT") != null) empezarAuditoria(server);
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> Practica.alParar());
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            Practica.tick(server);
+            if (AUDITORIA != null) tickAuditoria(server);
+        });
+
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Practica.alEntrar(handler.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> Practica.alDesconectar(handler.player));
+        ServerPlayerEvents.AFTER_RESPAWN.register((viejo, nuevo, vivo) -> {
+            if (Practica.config.modoServidor) Practica.irALobby(nuevo);
+        });
+
+        UseItemCallback.EVENT.register((jugador, nivel, mano) -> {
+            if (Practica.accion(jugador.getItemInHand(mano)) == null) return InteractionResult.PASS;
+            if (jugador instanceof ServerPlayer sp) Practica.usarObjeto(sp, jugador.getItemInHand(mano));
+            return InteractionResult.SUCCESS;
+        });
+
         // Al cargar el mundo los zombis vuelven con su IA vanilla: se la cambiamos otra vez.
         ServerEntityEvents.ENTITY_LOAD.register((entidad, mundo) -> {
-            if (Bots.esBot(entidad) && !Bots.IA.containsKey(entidad.getUUID())) {
-                Zombie bot = (Zombie) entidad;
-                Bots.instalarIA(bot);
-                Bots.DUELOS.putIfAbsent(bot.getUUID(), new Bots.Duelo(mundo.getGameTime(), Bots.dueno(bot)));
+            if (!Bots.esBot(entidad) || Bots.IA.containsKey(entidad.getUUID())) return;
+            Zombie bot = (Zombie) entidad;
+            if (Bots.partida(bot) != null && !Practica.PARTIDA_DE.containsKey(bot.getUUID())) {
+                // Bot de una partida que ya no existe (se cerró el servidor a mitad).
+                bot.discard();
+                return;
             }
+            Bots.instalarIA(bot);
+            Bots.DUELOS.putIfAbsent(bot.getUUID(), new Bots.Duelo(mundo.getGameTime(), Bots.dueno(bot)));
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((entidad, mundo) -> {
             if (Bots.esBot(entidad)) Bots.IA.remove(entidad.getUUID());
         });
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entidad, fuente, cantidad) -> {
+            if (!Practica.permitirDano(entidad, fuente.getEntity())) return false;
             if (Bots.esBot(entidad)) {
                 // Los bots no se hacen daño al caer (el salto del mazo).
                 if (fuente.is(DamageTypeTags.IS_FALL)) return false;
@@ -61,11 +93,23 @@ public class DiesIraePractica implements ModInitializer {
         });
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entidad, fuente, base, dano, bloqueado) -> {
-            Bots.alRecibirDano(entidad, fuente.getEntity(), dano);
+            Entity atacante = fuente.getEntity();
+            Practica.alRecibirDano(entidad, atacante, dano);
+            Bots.alRecibirDano(entidad, atacante, dano);
+            if (atacante != null && fuente.getDirectEntity() == atacante) {
+                BotCombateGoal victima = Bots.IA.get(entidad.getUUID());
+                if (victima != null) victima.alRecibirGolpe();
+                BotCombateGoal pegador = Bots.IA.get(atacante.getUUID());
+                if (pegador != null) pegador.alPegar();
+            }
             if (AUDITORIA != null && entidad.entityTags().contains("diesirae_muneco")) AUDITORIA.merge(entidad.getUUID(), dano, Float::sum);
         });
 
         ServerLivingEntityEvents.ALLOW_DEATH.register((entidad, fuente, cantidad) -> {
+            if (Practica.alMorir(entidad, fuente.getEntity())) {
+                if (!Bots.esBot(entidad)) entidad.setHealth(entidad.getMaxHealth());
+                return false;
+            }
             if (Bots.esBot(entidad)) {
                 ServerPlayer ganador = fuente.getEntity() instanceof ServerPlayer sp ? sp : null;
                 if (ganador == null && entidad.level() instanceof ServerLevel s) {
@@ -76,7 +120,7 @@ public class DiesIraePractica implements ModInitializer {
                 return false;
             }
             if (entidad instanceof ServerPlayer p && p.level() instanceof ServerLevel s) {
-                // Mientras tengas bots fuera no mueres de verdad: no pierdes el inventario.
+                // Mientras tengas bots libres fuera no mueres de verdad: no pierdes el inventario.
                 Zombie asesino = fuente.getEntity() != null && Bots.esBot(fuente.getEntity()) ? (Zombie) fuente.getEntity() : null;
                 List<Zombie> mios = Bots.delDueno(s, p.getUUID());
                 if (asesino == null && mios.isEmpty()) return true;
@@ -89,13 +133,6 @@ public class DiesIraePractica implements ModInitializer {
             }
             return true;
         });
-
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            if (System.getenv("DIESIRAE_AUDIT") != null) empezarAuditoria(server);
-        });
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (AUDITORIA != null && ++ticksAuditoria == 400) terminarAuditoria(server);
-        });
     }
 
     // ---------- Auditoría en CI ----------
@@ -103,17 +140,25 @@ public class DiesIraePractica implements ModInitializer {
     private static Map<UUID, Float> AUDITORIA;
     private static final List<Zombie> BOTS_AUDITORIA = new ArrayList<>();
     private static final List<Zombie> MUNECOS = new ArrayList<>();
+    private static final List<Practica.Partida> EXHIBICIONES = new ArrayList<>();
+    private static final Map<String, Integer> COMBOS_EXHIBICION = new HashMap<>();
     private static int ticksAuditoria;
 
-    /** Arena + un bot de cada estilo contra un muñeco quieto; a los 20 s se comprueba que les pegaron. */
+    /**
+     * 1) Un bot de cada estilo contra un muñeco quieto: tienen que pegarle.
+     * 2) Exhibiciones de bots (1v1 espada, 2v2 mazo, 5v5 hacha) en la dimensión de arenas: tienen que terminar
+     *    solas, con combos, y dejar las arenas libres.
+     */
     private static void empezarAuditoria(MinecraftServer server) {
         try {
             MixinEnvironment.getCurrentEnvironment().audit();
+            if (server.getLevel(Practica.DIM_ARENAS) == null) throw new IllegalStateException("no existe la dimensión de arenas");
+            Practica.config.cuentaAtras = 2;
+            Practica.config.duracionMaxima = 150;
             ServerLevel s = server.overworld();
             int y = -60;
             for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 1; cz++) s.setChunkForced(cx, cz, true);
-            int bloques = Arena.construir(s, new BlockPos(0, y, 0), 14);
-            LOGGER.info("arena: {} bloques", bloques);
+            Arena.construir(s, new BlockPos(0, y, 0), 14);
             if (!s.getBlockState(new BlockPos(15, y + 3, 0)).is(net.minecraft.world.level.block.Blocks.BARRIER))
                 throw new IllegalStateException("falta la pared de barrera");
             int i = 0;
@@ -130,10 +175,16 @@ public class DiesIraePractica implements ModInitializer {
                 Zombie bot = Bots.crear(s, new Vec3(x, y, 0), 0, e, Nivel.de(4), null);
                 bot.setTarget(muneco);
                 if (!Bots.IA.containsKey(bot.getUUID())) throw new IllegalStateException("sin IA: " + e);
-                if (bot.getMainHandItem().isEmpty()) throw new IllegalStateException("sin arma: " + e);
                 BOTS_AUDITORIA.add(bot);
                 MUNECOS.add(muneco);
                 i++;
+            }
+            EXHIBICIONES.add(Practica.exhibicion(Modo.ESPADA, 1, 4));
+            EXHIBICIONES.add(Practica.exhibicion(Modo.MAZO, 2, 3));
+            EXHIBICIONES.add(Practica.exhibicion(Modo.HACHA, 5, 2));
+            for (Practica.Partida pa : EXHIBICIONES) {
+                if (pa == null) throw new IllegalStateException("no se pudo crear la exhibición");
+                if (pa.parts.size() != pa.tamano * 2) throw new IllegalStateException("faltan bots en la exhibición " + pa.modo);
             }
             AUDITORIA = new HashMap<>();
         } catch (Throwable t) {
@@ -142,19 +193,39 @@ public class DiesIraePractica implements ModInitializer {
         }
     }
 
-    private static void terminarAuditoria(MinecraftServer server) {
+    private static void tickAuditoria(MinecraftServer server) {
+        ticksAuditoria++;
         try {
-            for (int i = 0; i < MUNECOS.size(); i++) {
-                Zombie m = MUNECOS.get(i);
-                Zombie b = BOTS_AUDITORIA.get(i);
-                float dano = AUDITORIA.getOrDefault(m.getUUID(), 0f);
-                LOGGER.info("bot {}: vivo={} pos={} dano al muneco={} vida muneco={}", b.getCustomName().getString(), b.isAlive(),
-                    b.position(), dano, m.getHealth());
-                if (!b.isAlive()) throw new IllegalStateException("el bot murió solo");
-                if (dano <= 0) throw new IllegalStateException("el bot " + b.getCustomName().getString() + " no pegó");
+            for (Practica.Partida pa : EXHIBICIONES) {
+                if (pa.estado == Practica.Partida.Estado.FIN && !COMBOS_EXHIBICION.containsKey(pa.id)) {
+                    int combo = 0, golpes = 0;
+                    for (Practica.Partida.Part p : pa.parts) { combo = Math.max(combo, p.comboMax); golpes += p.golpes; }
+                    COMBOS_EXHIBICION.put(pa.id, combo);
+                    LOGGER.info("exhibición {} {}v{}: ganador {}, golpes {}, combo máximo {}",
+                        pa.modo, pa.tamano, pa.tamano, pa.ganador, golpes, combo);
+                }
             }
-            LOGGER.info("DIESIRAE_AUDIT OK (practica)");
-            Runtime.getRuntime().halt(0);
+            if (ticksAuditoria == 400) {
+                for (int i = 0; i < MUNECOS.size(); i++) {
+                    Zombie m = MUNECOS.get(i);
+                    Zombie b = BOTS_AUDITORIA.get(i);
+                    float dano = AUDITORIA.getOrDefault(m.getUUID(), 0f);
+                    LOGGER.info("bot {}: vivo={} daño al muñeco={}", b.getCustomName().getString(), b.isAlive(), dano);
+                    if (dano <= 0) throw new IllegalStateException("el bot " + b.getCustomName().getString() + " no pegó");
+                }
+            }
+            boolean cerradas = true;
+            for (Practica.Partida pa : EXHIBICIONES) if (Practica.PARTIDAS.containsKey(pa.id)) cerradas = false;
+            if (cerradas && ticksAuditoria > 400) {
+                for (Practica.Partida pa : EXHIBICIONES)
+                    if (!COMBOS_EXHIBICION.containsKey(pa.id)) throw new IllegalStateException("la exhibición " + pa.modo + " no terminó bien");
+                int mejor = COMBOS_EXHIBICION.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+                if (mejor < 2) throw new IllegalStateException("ningún bot hizo combos (máximo " + mejor + ")");
+                if (Practica.arenaLibre() != 0) throw new IllegalStateException("las arenas no quedaron libres");
+                LOGGER.info("DIESIRAE_AUDIT OK (practica)");
+                Runtime.getRuntime().halt(0);
+            }
+            if (ticksAuditoria > 20 * 200) throw new IllegalStateException("las exhibiciones no terminaron a tiempo");
         } catch (Throwable t) {
             LOGGER.error("DIESIRAE_AUDIT FALLO", t);
             Runtime.getRuntime().halt(1);

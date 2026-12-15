@@ -26,20 +26,26 @@ public record Nivel(
     int manzanas,
     /** Velocidad base (el zombi normal tiene 0,23). */
     double velocidad,
-    /** Empuje extra de sus golpes (simula el golpe corriendo). */
+    /** Empuje base extra de todos sus golpes (el del golpe corriendo va aparte). */
     double empuje,
     /** Armadura: 0 hierro, 1 diamante, 2 netherite, 3 netherite con Protección IV. */
     int armadura,
     /** Nivel de Filo del arma. */
     int filo,
     /** Velocidad vertical del salto con el mazo. */
-    double saltoMazo
+    double saltoMazo,
+    /** Probabilidad de que cada golpe sea "corriendo" (reinicia el sprint con w-tap): empuje extra para encadenar. */
+    double probSprint,
+    /** Probabilidad de saltar justo al recibir un golpe para comerse menos empuje (jump reset). */
+    double probJumpReset,
+    /** Si encadena: corre detrás del empuje y salta para el crítico mientras sigues en el aire. */
+    boolean combos
 ) {
     public static final Nivel[] NIVELES = {
-        new Nivel(1, "Novato",  12, 0.00, 0.30, 2.5, false, 0,  false, false, 0, 0.27, 0.0, 0, 0, 0.85),
-        new Nivel(2, "Normal",   6, 0.35, 0.15, 2.8, true,  40, false, false, 1, 0.30, 0.2, 1, 2, 1.05),
-        new Nivel(3, "Difícil",  2, 0.65, 0.05, 3.0, true,  25, true,  true,  2, 0.32, 0.4, 2, 3, 1.25),
-        new Nivel(4, "Experto",  0, 0.90, 0.00, 3.0, true,  14, true,  true,  4, 0.34, 0.5, 3, 5, 1.40),
+        new Nivel(1, "Novato",  12, 0.00, 0.30, 2.5, false, 0,  false, false, 0, 0.27, 0.0, 0, 0, 0.85, 0.25, 0.00, false),
+        new Nivel(2, "Normal",   6, 0.35, 0.15, 2.8, true,  40, false, false, 1, 0.30, 0.0, 1, 2, 1.05, 0.55, 0.30, true),
+        new Nivel(3, "Difícil",  2, 0.65, 0.05, 3.0, true,  25, true,  true,  2, 0.32, 0.0, 2, 3, 1.25, 0.85, 0.60, true),
+        new Nivel(4, "Experto",  0, 0.90, 0.00, 3.0, true,  14, true,  true,  4, 0.34, 0.0, 3, 5, 1.40, 1.00, 0.85, true),
     };
 
     public static Nivel de(int n) {

@@ -43,6 +43,7 @@ public final class Bots {
     private static final String TAG_ESTILO = "diesirae_bot_estilo_";
     private static final String TAG_NIVEL = "diesirae_bot_nivel_";
     private static final String TAG_DUENO = "diesirae_bot_dueno_";
+    static final String TAG_PARTIDA = "diesirae_bot_partida_";
 
     /** Bot vivo -> su IA. */
     static final Map<UUID, BotCombateGoal> IA = new HashMap<>();
@@ -69,24 +70,30 @@ public final class Bots {
     }
 
     public static Zombie crear(ServerLevel nivelMundo, Vec3 pos, float yaw, Estilo estilo, Nivel nivel, UUID dueno) {
+        return crear(nivelMundo, pos, yaw, estilo, nivel, dueno, true, null);
+    }
+
+    /** {@code partida}: id de la partida si el bot es de una (no busca otros jugadores ni da estadísticas de duelo libre). */
+    public static Zombie crear(ServerLevel nivelMundo, Vec3 pos, float yaw, Estilo estilo, Nivel nivel, UUID dueno, boolean escudo, String partida) {
         Zombie bot = new Zombie(nivelMundo);
         bot.snapTo(pos.x, pos.y, pos.z, yaw, 0);
         bot.addTag(TAG);
         bot.addTag(TAG_ESTILO + estilo.id());
         bot.addTag(TAG_NIVEL + nivel.numero());
         if (dueno != null) bot.addTag(TAG_DUENO + dueno);
+        if (partida != null) bot.addTag(TAG_PARTIDA + partida);
         bot.setBaby(false);
         bot.setCanPickUpLoot(false);
         bot.setPersistenceRequired();
         bot.setCustomName(Component.literal("Bot " + estilo.nombre + " " + nivel.romano()).withStyle(color(nivel)));
         bot.setCustomNameVisible(true);
-        equipar(nivelMundo, bot, estilo, nivel);
+        equipar(nivelMundo, bot, estilo, nivel, escudo);
         atributos(bot, nivel);
         bot.setHealth(bot.getMaxHealth());
         instalarIA(bot);
         nivelMundo.addFreshEntity(bot);
         nivelMundo.sendParticles(ParticleTypes.POOF, pos.x, pos.y + 1, pos.z, 15, 0.3, 0.6, 0.3, 0.02);
-        DUELOS.put(bot.getUUID(), new Duelo(nivelMundo.getGameTime(), dueno));
+        if (partida == null) DUELOS.put(bot.getUUID(), new Duelo(nivelMundo.getGameTime(), dueno));
         return bot;
     }
 
@@ -136,6 +143,11 @@ public final class Bots {
         IA.put(bot.getUUID(), ia);
     }
 
+    public static String partida(Entity bot) {
+        for (String t : bot.entityTags()) if (t.startsWith(TAG_PARTIDA)) return t.substring(TAG_PARTIDA.length());
+        return null;
+    }
+
     public static UUID dueno(Entity bot) {
         for (String t : bot.entityTags()) {
             if (t.startsWith(TAG_DUENO)) {
@@ -147,7 +159,7 @@ public final class Bots {
 
     // ---------- Equipo ----------
 
-    private static void equipar(ServerLevel s, Zombie bot, Estilo estilo, Nivel nivel) {
+    private static void equipar(ServerLevel s, Zombie bot, Estilo estilo, Nivel nivel, boolean escudo) {
         Item[][] piezas = {
             {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS},
             {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS},
@@ -164,7 +176,7 @@ public final class Bots {
         }
         bot.setItemSlot(EquipmentSlot.MAINHAND, arma(s, estilo, nivel));
         bot.setDropChance(EquipmentSlot.MAINHAND, 0f);
-        if (nivel.escudo() && estilo != Estilo.MAZO) bot.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+        if (nivel.escudo() && escudo) bot.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
         bot.setDropChance(EquipmentSlot.OFFHAND, 0f);
     }
 
@@ -210,10 +222,6 @@ public final class Bots {
     }
 
     // ---------- Estadísticas ----------
-
-    static void registrarGolpeDelBot(Zombie bot, LivingEntity victima) {
-        // El daño real se cuenta en AFTER_DAMAGE; aquí no hace falta nada más.
-    }
 
     static void alRecibirDano(LivingEntity victima, Entity atacante, float dano) {
         if (esBot(victima) && atacante instanceof ServerPlayer) {

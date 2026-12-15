@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Arena {
     private Arena() {}
 
-    public static final int ALTO = 12;
+    public static final int ALTO = 16;
 
     /** Construye la arena centrada en {@code centro} (el suelo queda justo debajo). Devuelve los bloques puestos. */
     public static int construir(ServerLevel s, BlockPos centro, int radio) {
@@ -62,8 +62,21 @@ public final class Arena {
                     s.setBlock(p.set(x, y + dy, z), b, flags);
                     puestos++;
                 }
+                // Techo invisible: que nadie se escape con perlas, cargas de viento o el mazo.
+                s.setBlock(p.set(x, y + ALTO + 1, z), barrera, flags);
+                puestos++;
             }
         }
         return puestos;
+    }
+
+    /** Quita todo lo que no sea jugador de la arena (objetos tirados, flechas, perlas, bots que sobren). */
+    public static void limpiar(ServerLevel s, BlockPos centro, int radio) {
+        net.minecraft.world.phys.AABB caja = new net.minecraft.world.phys.AABB(
+            centro.getX() - radio - 2, centro.getY() - 6, centro.getZ() - radio - 2,
+            centro.getX() + radio + 3, centro.getY() + ALTO + 3, centro.getZ() + radio + 3);
+        for (net.minecraft.world.entity.Entity e : s.getEntities((net.minecraft.world.entity.Entity) null, caja, e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
+            e.discard();
+        }
     }
 }

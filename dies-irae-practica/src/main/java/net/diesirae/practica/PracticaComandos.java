@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -59,19 +60,145 @@ public final class PracticaComandos {
         raiz.then(duelo);
 
         var kit = Commands.literal("kit");
-        for (String k : Kits.NOMBRES) kit.then(Commands.literal(k).executes(c -> kit(c, k)));
+        var exhibicion = Commands.literal("exhibicion");
+        for (Modo m : Modo.values()) {
+            kit.then(Commands.literal(m.id()).executes(c -> kit(c, m)));
+            exhibicion.then(Commands.literal(m.id())
+                .then(Commands.argument("tamano", IntegerArgument.integer(1, Practica.TAMANO_MAX))
+                    .then(Commands.argument("nivel", IntegerArgument.integer(1, 4))
+                        .executes(c -> exhibicion(c, m, IntegerArgument.getInteger(c, "tamano"), IntegerArgument.getInteger(c, "nivel"))))));
+        }
         raiz.then(kit);
+        raiz.then(exhibicion);
+        raiz.then(Commands.literal("servidor")
+            .then(Commands.literal("on").executes(c -> modoServidor(c, true)))
+            .then(Commands.literal("off").executes(c -> modoServidor(c, false))));
+        raiz.then(Commands.literal("lobby").executes(c -> {
+            Practica.fijarLobby(c.getSource().getPlayerOrException());
+            ok(c, "Lobby fijado aquí.");
+            return 1;
+        }));
 
         raiz.then(Commands.literal("curar").executes(PracticaComandos::curar));
         raiz.then(Commands.literal("quitar").executes(PracticaComandos::quitar));
         d.register(raiz);
+        registrarJugadores(d);
+    }
+
+    /** Comandos para todos (sin permisos). */
+    private static void registrarJugadores(CommandDispatcher<CommandSourceStack> d) {
+        d.register(Commands.literal("lobby").executes(c -> {
+            ServerPlayer p = c.getSource().getPlayerOrException();
+            Practica.Partida pa = Practica.PARTIDA_DE.get(p.getUUID());
+            if (pa != null) {
+                if (pa.estado != Practica.Partida.Estado.FIN && pa.vivo(p.getUUID())) pa.eliminar(pa.part(p.getUUID()), null);
+                Practica.PARTIDA_DE.remove(p.getUUID());
+            }
+            Practica.salirCola(p, false);
+            Practica.irALobby(p);
+            return 1;
+        }));
+        d.register(Commands.literal("rendirse").executes(c -> {
+            ServerPlayer p = c.getSource().getPlayerOrException();
+            Practica.Partida pa = Practica.PARTIDA_DE.get(p.getUUID());
+            if (pa == null || !pa.vivo(p.getUUID())) { Practica.aviso(p, "No estás peleando."); return 0; }
+            pa.eliminar(pa.part(p.getUUID()), null);
+            return 1;
+        }));
+        d.register(Commands.literal("salircola").executes(c -> { Practica.salirCola(c.getSource().getPlayerOrException(), true); return 1; }));
+        d.register(Commands.literal("jugar").executes(c -> { Menus.colas(c.getSource().getPlayerOrException(), false); return 1; }));
+        d.register(Commands.literal("ranked").executes(c -> { Menus.colas(c.getSource().getPlayerOrException(), true); return 1; }));
+
+        var cola = Commands.literal("cola");
+        var bots = Commands.literal("bots").executes(c -> { Menus.bots(c.getSource().getPlayerOrException()); return 1; });
+        var top = Commands.literal("top");
+        var duelo = Commands.literal("duelo");
+        for (Modo m : Modo.values()) {
+            for (String tipo : new String[]{"normal", "ranked"}) {
+                cola.then(Commands.literal(tipo).then(Commands.literal(m.id())
+                    .executes(c -> { Practica.entrarCola(c.getSource().getPlayerOrException(), m, tipo.equals("ranked"), 1); return 1; })
+                    .then(Commands.argument("tamano", IntegerArgument.integer(1, Practica.TAMANO_MAX))
+                        .executes(c -> { Practica.entrarCola(c.getSource().getPlayerOrException(), m, tipo.equals("ranked"), IntegerArgument.getInteger(c, "tamano")); return 1; }))));
+            }
+            bots.then(Commands.literal(m.id())
+                .executes(c -> { Practica.contraBot(c.getSource().getPlayerOrException(), m, 2, 1); return 1; })
+                .then(Commands.argument("nivel", IntegerArgument.integer(1, 4))
+                    .executes(c -> { Practica.contraBot(c.getSource().getPlayerOrException(), m, IntegerArgument.getInteger(c, "nivel"), 1); return 1; })
+                    .then(Commands.argument("cantidad", IntegerArgument.integer(1, 5))
+                        .executes(c -> { Practica.contraBot(c.getSource().getPlayerOrException(), m, IntegerArgument.getInteger(c, "nivel"), IntegerArgument.getInteger(c, "cantidad")); return 1; }))));
+            top.then(Commands.literal(m.id()).executes(c -> top(c, m)));
+        }
+        d.register(cola);
+        d.register(bots);
+        d.register(top);
+
+        var objetivo = Commands.argument("jugador", EntityArgument.player());
+        objetivo.executes(c -> { Practica.invitar(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "jugador"), Modo.ESPADA); return 1; });
+        for (Modo m : Modo.values())
+            objetivo.then(Commands.literal(m.id()).executes(c -> { Practica.invitar(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "jugador"), m); return 1; }));
+        duelo.then(Commands.literal("aceptar").then(Commands.argument("de", EntityArgument.player())
+            .executes(c -> { Practica.aceptar(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "de")); return 1; })));
+        duelo.then(objetivo);
+        d.register(duelo);
+
+        d.register(Commands.literal("espectar").executes(c -> { Menus.partidas(c.getSource().getPlayerOrException()); return 1; })
+            .then(Commands.argument("jugador", EntityArgument.player()).executes(c -> {
+                ServerPlayer p = c.getSource().getPlayerOrException();
+                ServerPlayer o = EntityArgument.getPlayer(c, "jugador");
+                Practica.Partida pa = Practica.PARTIDA_DE.get(o.getUUID());
+                if (pa == null) { Practica.aviso(p, o.getGameProfile().name() + " no está en una partida."); return 0; }
+                Practica.espectar(p, pa);
+                return 1;
+            })));
+        d.register(Commands.literal("stats").executes(c -> {
+                ServerPlayer p = c.getSource().getPlayerOrException();
+                Menus.estadisticas(p, p.getUUID(), p.getGameProfile().name());
+                return 1;
+            })
+            .then(Commands.argument("jugador", EntityArgument.player()).executes(c -> {
+                ServerPlayer o = EntityArgument.getPlayer(c, "jugador");
+                Menus.estadisticas(c.getSource().getPlayerOrException(), o.getUUID(), o.getGameProfile().name());
+                return 1;
+            })));
+    }
+
+    private static int top(CommandContext<CommandSourceStack> c, Modo m) {
+        List<Estadisticas.Jugador> lista = Estadisticas.top(m, 10);
+        c.getSource().sendSystemMessage(Component.literal("Top ELO · " + m.nombre).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        if (lista.isEmpty()) c.getSource().sendSystemMessage(Component.literal("Todavía nadie jugó ranked.").withStyle(ChatFormatting.GRAY));
+        for (int i = 0; i < lista.size(); i++) {
+            Estadisticas.Jugador j = lista.get(i);
+            Estadisticas.DeModo st = j.de(m);
+            c.getSource().sendSystemMessage(Component.literal(String.format("%d. %s §7- §f%d %s §7(%dV %dD)",
+                i + 1, j.nombre, st.elo, Estadisticas.rango(st.elo), st.victorias, st.derrotas)));
+        }
+        return lista.size();
+    }
+
+    private static int exhibicion(CommandContext<CommandSourceStack> c, Modo m, int tamano, int nivel) throws CommandSyntaxException {
+        Practica.Partida pa = Practica.exhibicion(m, tamano, nivel);
+        if (pa == null) { c.getSource().sendFailure(Component.literal("No hay arenas libres.")); return 0; }
+        ok(c, "Exhibición de bots " + tamano + "v" + tamano + " empezada.");
+        if (c.getSource().getEntity() instanceof ServerPlayer p) Practica.espectar(p, pa);
+        return 1;
+    }
+
+    private static int modoServidor(CommandContext<CommandSourceStack> c, boolean on) {
+        Practica.config.modoServidor = on;
+        Practica.config.save();
+        ok(c, on ? "Modo servidor de práctica activado: todos van al lobby." : "Modo servidor de práctica desactivado.");
+        if (on) for (ServerPlayer p : c.getSource().getServer().getPlayerList().getPlayers()) if (Practica.libre(p.getUUID())) Practica.irALobby(p);
+        return 1;
     }
 
     private static int ayuda(CommandContext<CommandSourceStack> c) {
         String[] lineas = {
             "§6§lMundo de práctica Dies Irae",
             "§e/practica arena [radio]§7: arena con luces, pared invisible y piscina para el tridente.",
-            "§e/practica kit basico|mazo|diesirae§7: te reemplaza el inventario por un kit.",
+            "§e/practica kit espada|hacha|mazo|diesirae§7: te reemplaza el inventario por un kit.",
+            "§e/practica servidor on|off§7 · §e/practica lobby§7: servidor de práctica (lobby, colas, ELO).",
+            "§e/practica exhibicion <modo> <1-5> <nivel>§7: bots contra bots.",
+            "§7Jugadores: §e/jugar /ranked /bots /duelo /espectar /stats /top /lobby /rendirse",
             "§e/practica duelo espada|hacha|mazo [1-4]§7: te cura y saca un bot delante tuyo.",
             "§e/practica bot espada|hacha|mazo [1-4] [cantidad]§7: saca bots (para 1 contra varios).",
             "§e/practica curar§7 · §e/practica quitar",
@@ -127,10 +254,10 @@ public final class PracticaComandos {
         return new Vec3(pos.x, b.getY(), pos.z);
     }
 
-    private static int kit(CommandContext<CommandSourceStack> c, String kit) throws CommandSyntaxException {
+    private static int kit(CommandContext<CommandSourceStack> c, Modo kit) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
         List<String> faltan = Kits.dar(p, kit);
-        ok(c, "Kit " + kit + " listo.");
+        ok(c, "Kit " + kit.nombre + " listo.");
         if (faltan != null && !faltan.isEmpty())
             c.getSource().sendSystemMessage(Component.literal("No están instalados (faltan sus mods): " + String.join(", ", faltan) + ".").withStyle(ChatFormatting.GRAY));
         return 1;

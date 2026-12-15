@@ -22,82 +22,89 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Kits para practicar. Reemplazan el inventario entero. */
+/** Kits de cada modo. Reemplazan el inventario entero. */
 public final class Kits {
     private Kits() {}
 
-    public static final String[] NOMBRES = {"basico", "mazo", "diesirae"};
-
-    /** Devuelve los objetos de Dies Irae que no están instalados (para avisar), o null si el kit no existe. */
-    public static List<String> dar(ServerPlayer p, String kit) {
-        if (!List.of(NOMBRES).contains(kit)) return null;
+    /** Devuelve los objetos de Dies Irae que no están instalados (para avisar). */
+    public static List<String> dar(ServerPlayer p, Modo modo) {
         ServerLevel s = (ServerLevel) p.level();
         List<String> faltan = new ArrayList<>();
         Inventory inv = p.getInventory();
         inv.clearContent();
+        p.getCooldowns().removeCooldown(Identifier.withDefaultNamespace("shield"));
 
-        // Armadura netherite completa.
-        ItemStack casco = enc(s, new ItemStack(Items.NETHERITE_HELMET), Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3);
-        ItemStack peto = enc(s, new ItemStack(Items.NETHERITE_CHESTPLATE), Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3);
-        ItemStack pantalon = enc(s, new ItemStack(Items.NETHERITE_LEGGINGS), Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3);
-        ItemStack botas = enc(s, new ItemStack(Items.NETHERITE_BOOTS), Enchantments.PROTECTION, 4, Enchantments.FEATHER_FALLING, 4);
-        enc(s, botas, Enchantments.UNBREAKING, 3, null, 0);
-        p.setItemSlot(EquipmentSlot.HEAD, casco);
-        p.setItemSlot(EquipmentSlot.CHEST, peto);
-        p.setItemSlot(EquipmentSlot.LEGS, pantalon);
-        p.setItemSlot(EquipmentSlot.FEET, botas);
-        p.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+        armadura(s, p);
+        if (modo.escudo) p.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
 
         ItemStack espada = enc(s, new ItemStack(Items.NETHERITE_SWORD), Enchantments.SHARPNESS, 5, Enchantments.UNBREAKING, 3);
         ItemStack hacha = enc(s, new ItemStack(Items.NETHERITE_AXE), Enchantments.SHARPNESS, 5, Enchantments.UNBREAKING, 3);
-        if (kit.equals("diesirae")) {
-            if (!encantarMod(s, espada, "vampirismo")) faltan.add("Vampirismo");
-            if (!encantarMod(s, hacha, "desangrado")) faltan.add("Desangrado");
-        }
+        ItemStack mazo = enc(s, new ItemStack(Items.MACE), Enchantments.DENSITY, 5, Enchantments.WIND_BURST, 1);
 
-        // Barra rápida: 1 espada, 2 hacha, 3 manzanas, 4 perlas, 5 curación, 6 comida, 7-9 según el kit.
-        inv.setItem(0, espada);
-        inv.setItem(1, hacha);
-        inv.setItem(2, new ItemStack(Items.GOLDEN_APPLE, 16));
-        inv.setItem(3, new ItemStack(Items.ENDER_PEARL, 16));
-        inv.setItem(4, pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 4));
-        inv.setItem(5, new ItemStack(Items.COOKED_BEEF, 64));
-
-        if (kit.equals("mazo") || kit.equals("diesirae")) {
-            ItemStack mazo = enc(s, new ItemStack(Items.MACE), Enchantments.DENSITY, 5, Enchantments.WIND_BURST, 1);
-            inv.setItem(6, mazo);
-            inv.setItem(7, new ItemStack(Items.WIND_CHARGE, 64));
-        } else {
-            inv.setItem(6, pocion(Items.POTION, Potions.STRONG_STRENGTH, 2));
-            inv.setItem(7, pocion(Items.POTION, Potions.STRONG_SWIFTNESS, 2));
-        }
-        inv.setItem(8, new ItemStack(Items.WATER_BUCKET));
-
-        // Resto del inventario.
-        inv.add(pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 8));
-        inv.add(new ItemStack(Items.COBWEB, 16));
-
-        if (kit.equals("diesirae")) {
-            darMod(inv, "gancho", "Gancho", faltan);
-            darMod(inv, "perla_infinita", "Perla infinita", faltan);
-            darMod(inv, "bolsa_armadura", "Bolsa de armadura", faltan);
-            darMod(inv, "estandarte_heroe", "Estandarte del héroe", faltan);
-            darMod(inv, "brujula_auxilio", "Brújula de auxilio", faltan);
-            darMod(inv, "totem_juicio", "Tótem del Juicio", faltan);
-            Optional<Holder.Reference<Potion>> antimazo = BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath("diesirae", "antimazo"));
-            if (antimazo.isPresent()) inv.add(pocion(Items.POTION, antimazo.get(), 3));
-            else faltan.add("Poción de Antimazo");
-            ItemStack tridente = enc(s, new ItemStack(Items.TRIDENT), Enchantments.LOYALTY, 3, Enchantments.UNBREAKING, 3);
-            if (!encantarMod(s, tridente, "diluvio")) {
-                faltan.add("Diluvio");
-                enc(s, tridente, Enchantments.RIPTIDE, 3, null, 0);
+        switch (modo) {
+            case ESPADA -> {
+                inv.setItem(0, espada);
+                inv.setItem(1, new ItemStack(Items.GOLDEN_APPLE, 4));
+                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 32));
             }
-            inv.add(tridente);
-            inv.add(new ItemStack(Items.ELYTRA));
-            inv.add(new ItemStack(Items.FIREWORK_ROCKET, 32));
+            case HACHA -> {
+                inv.setItem(0, hacha);
+                inv.setItem(1, espada);
+                inv.setItem(2, new ItemStack(Items.BOW));
+                inv.setItem(3, new ItemStack(Items.GOLDEN_APPLE, 6));
+                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 32));
+                inv.setItem(9, new ItemStack(Items.ARROW, 16));
+            }
+            case MAZO -> {
+                inv.setItem(0, espada);
+                inv.setItem(1, hacha);
+                inv.setItem(2, mazo);
+                inv.setItem(3, new ItemStack(Items.WIND_CHARGE, 64));
+                inv.setItem(4, new ItemStack(Items.ENDER_PEARL, 8));
+                inv.setItem(5, new ItemStack(Items.GOLDEN_APPLE, 8));
+                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 32));
+            }
+            case DIESIRAE -> {
+                if (!encantarMod(s, espada, "vampirismo")) faltan.add("Vampirismo");
+                if (!encantarMod(s, hacha, "desangrado")) faltan.add("Desangrado");
+                inv.setItem(0, espada);
+                inv.setItem(1, hacha);
+                inv.setItem(2, new ItemStack(Items.GOLDEN_APPLE, 16));
+                inv.setItem(3, new ItemStack(Items.ENDER_PEARL, 16));
+                inv.setItem(4, pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 4));
+                inv.setItem(5, new ItemStack(Items.COOKED_BEEF, 64));
+                inv.setItem(6, mazo);
+                inv.setItem(7, new ItemStack(Items.WIND_CHARGE, 64));
+                inv.setItem(8, new ItemStack(Items.WATER_BUCKET));
+                inv.add(pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 8));
+                inv.add(new ItemStack(Items.COBWEB, 16));
+                darMod(inv, "gancho", "Gancho", faltan);
+                darMod(inv, "perla_infinita", "Perla infinita", faltan);
+                darMod(inv, "bolsa_armadura", "Bolsa de armadura", faltan);
+                darMod(inv, "estandarte_heroe", "Estandarte del héroe", faltan);
+                darMod(inv, "brujula_auxilio", "Brújula de auxilio", faltan);
+                darMod(inv, "totem_juicio", "Tótem del Juicio", faltan);
+                Optional<Holder.Reference<Potion>> antimazo = BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath("diesirae", "antimazo"));
+                if (antimazo.isPresent()) inv.add(pocion(Items.POTION, antimazo.get(), 3));
+                else faltan.add("Poción de Antimazo");
+                ItemStack tridente = enc(s, new ItemStack(Items.TRIDENT), Enchantments.LOYALTY, 3, Enchantments.UNBREAKING, 3);
+                if (!encantarMod(s, tridente, "diluvio")) {
+                    faltan.add("Diluvio");
+                    tridente = enc(s, new ItemStack(Items.TRIDENT), Enchantments.RIPTIDE, 3, Enchantments.UNBREAKING, 3);
+                }
+                inv.add(tridente);
+            }
         }
         p.inventoryMenu.broadcastChanges();
         return faltan;
+    }
+
+    private static void armadura(ServerLevel s, ServerPlayer p) {
+        p.setItemSlot(EquipmentSlot.HEAD, enc(s, new ItemStack(Items.NETHERITE_HELMET), Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3));
+        p.setItemSlot(EquipmentSlot.CHEST, enc(s, new ItemStack(Items.NETHERITE_CHESTPLATE), Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3));
+        p.setItemSlot(EquipmentSlot.LEGS, enc(s, new ItemStack(Items.NETHERITE_LEGGINGS), Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3));
+        ItemStack botas = enc(s, new ItemStack(Items.NETHERITE_BOOTS), Enchantments.PROTECTION, 4, Enchantments.FEATHER_FALLING, 4);
+        p.setItemSlot(EquipmentSlot.FEET, enc(s, botas, Enchantments.UNBREAKING, 3, null, 0));
     }
 
     private static ItemStack pocion(Item tipo, Holder<Potion> pocion, int cantidad) {
