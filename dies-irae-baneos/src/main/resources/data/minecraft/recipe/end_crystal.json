@@ -1,9 +1,11 @@
 {
   "fabric:load_conditions": [
-    { "condition": "dies-irae-baneos:receta_permitida", "objeto": "end_crystal" }
+    {
+      "condition": "dies-irae-baneos:receta_permitida",
+      "objeto": "end_crystal"
+    }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "E": "minecraft:ender_eye",
     "G": "minecraft:glass",
@@ -15,7 +17,6 @@
     "GTG"
   ],
   "result": {
-    "count": 1,
     "id": "minecraft:end_crystal"
   }
 }
