@@ -6,7 +6,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -248,7 +247,7 @@ public class BotCombateGoal extends Goal {
 
     private void saltarConMazo(LivingEntity t, double d) {
         Vec3 haciaEl = new Vec3(t.getX() - bot.getX(), 0, t.getZ() - bot.getZ());
-        double vh = Mth.clamp(d / 11.0, 0.15, 0.7);
+        double vh = Math.clamp(d / 11.0, 0.15, 0.7);
         Vec3 h = haciaEl.lengthSqr() > 0.01 ? haciaEl.normalize().scale(vh) : Vec3.ZERO;
         bot.getNavigation().stop();
         bot.setDeltaMovement(h.x, nivel.saltoMazo(), h.z);

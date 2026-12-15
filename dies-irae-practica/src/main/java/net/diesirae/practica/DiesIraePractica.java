@@ -13,7 +13,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -103,7 +102,7 @@ public class DiesIraePractica implements ModInitializer {
 
     private static Map<UUID, Float> AUDITORIA;
     private static final List<Zombie> BOTS_AUDITORIA = new ArrayList<>();
-    private static final List<Husk> MUNECOS = new ArrayList<>();
+    private static final List<Zombie> MUNECOS = new ArrayList<>();
     private static int ticksAuditoria;
 
     /** Arena + un bot de cada estilo contra un muñeco quieto; a los 20 s se comprueba que les pegaron. */
@@ -120,7 +119,7 @@ public class DiesIraePractica implements ModInitializer {
             int i = 0;
             for (Estilo e : Estilo.values()) {
                 double x = -9 + i * 9;
-                Husk muneco = new Husk(net.minecraft.world.entity.EntityType.HUSK, s);
+                Zombie muneco = new Zombie(s);
                 muneco.snapTo(x, y, 6, 0, 0);
                 muneco.setNoAi(true);
                 muneco.setPersistenceRequired();
@@ -146,7 +145,7 @@ public class DiesIraePractica implements ModInitializer {
     private static void terminarAuditoria(MinecraftServer server) {
         try {
             for (int i = 0; i < MUNECOS.size(); i++) {
-                Husk m = MUNECOS.get(i);
+                Zombie m = MUNECOS.get(i);
                 Zombie b = BOTS_AUDITORIA.get(i);
                 float dano = AUDITORIA.getOrDefault(m.getUUID(), 0f);
                 LOGGER.info("bot {}: vivo={} pos={} dano al muneco={} vida muneco={}", b.getCustomName().getString(), b.isAlive(),

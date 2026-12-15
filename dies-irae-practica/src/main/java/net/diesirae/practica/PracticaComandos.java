@@ -34,7 +34,7 @@ public final class PracticaComandos {
     }
 
     private static void registrar(CommandDispatcher<CommandSourceStack> d) {
-        var admin = Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS);
+        net.minecraft.server.permissions.PermissionProviderCheck<CommandSourceStack> admin = Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS);
         var raiz = Commands.literal("practica").requires(admin).executes(PracticaComandos::ayuda);
 
         raiz.then(Commands.literal("arena")
