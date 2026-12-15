@@ -30,6 +30,7 @@ public class DiesIraeArmas implements ModInitializer {
         net.diesirae.armas.antimazo.Antimazo.register();
         net.diesirae.armas.ojo.OjoDelJuicio.register();
         net.diesirae.armas.estandarte.EstandarteItem.register();
+        net.diesirae.armas.brujula.BrujulaAuxilioItem.register();
         net.diesirae.armas.totem.Totems.register();
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
             (handler, server) -> net.diesirae.armas.totem.Totems.olvidar(handler.getPlayer().getUUID()));
@@ -76,7 +77,7 @@ public class DiesIraeArmas implements ModInitializer {
     /** Solo en CI: comprueba que las recetas cargan y cierra el servidor. */
     private static void auditarYSalir(MinecraftServer server) {
         try {
-            for (String receta : java.util.List.of("gancho", "bolsa_armadura", "perla_infinita", "casco_antiradiacion", "pechera_antiradiacion", "pantalones_antiradiacion", "botas_antiradiacion", "bolsa_armadura_tenida", "antimazo", "antimazo_larga", "ojo_del_juicio", "disco_cobre", "disco_hierro", "disco_oro", "disco_diamante", "disco_netherita", "estandarte_heroe", "totem_juicio")) {
+            for (String receta : java.util.List.of("gancho", "bolsa_armadura", "perla_infinita", "casco_antiradiacion", "pechera_antiradiacion", "pantalones_antiradiacion", "botas_antiradiacion", "bolsa_armadura_tenida", "antimazo", "antimazo_larga", "ojo_del_juicio", "disco_cobre", "disco_hierro", "disco_oro", "disco_diamante", "disco_netherita", "estandarte_heroe", "totem_juicio", "brujula_auxilio")) {
                 var clave = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("diesirae", receta));
                 if (server.getRecipeManager().byKey(clave).isEmpty())
                     throw new IllegalStateException("no se cargo la receta " + receta);
@@ -98,6 +99,8 @@ public class DiesIraeArmas implements ModInitializer {
             if (!totem) throw new IllegalStateException("el mixin de los totems no se aplico");
             if (!BuiltInRegistries.ITEM.containsKey(ArmasRegistro.ESTANDARTE_ID.identifier()))
                 throw new IllegalStateException("no se registro el estandarte");
+            if (!BuiltInRegistries.ITEM.containsKey(ArmasRegistro.BRUJULA_ID.identifier()))
+                throw new IllegalStateException("no se registro la brujula de auxilio");
             var cfgEst = config().estandarte;
             if (net.diesirae.armas.estandarte.EstandarteItem.notasMelodia() != 19) throw new IllegalStateException("estandarte: melodia");
             if (cfgEst.efectos.size() != 4) throw new IllegalStateException("estandarte: efectos por defecto");

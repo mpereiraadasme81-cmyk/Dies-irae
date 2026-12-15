@@ -23,6 +23,22 @@ public class ArmasConfig {
     public Antimazo antimazo = new Antimazo();
     public Disco disco = new Disco();
     public Estandarte estandarte = new Estandarte();
+    public BrujulaAuxilio brujulaAuxilio = new BrujulaAuxilio();
+
+    public static class BrujulaAuxilio {
+        /** Si se desactiva, la brujula no teletransporta. */
+        public boolean activado = true;
+        /** Segundos manteniendo clic derecho antes del teletransporte (se cancela si entras en combate). */
+        public double segundosCanalizar = 3.0;
+        /** Segundos de espera tras teletransportarte. */
+        public double segundosCooldown = 90.0;
+        /** Solo puedes ir a aliados de tu misma dimension. */
+        public boolean mismaDimension = true;
+        /** Distancia maxima en bloques al aliado (0 = sin limite). */
+        public double distanciaMaxima = 0.0;
+        /** Durabilidad que gasta cada teletransporte. */
+        public int durabilidadPorUso = 1;
+    }
 
     public static class Estandarte {
         /** Si se desactiva, el estandarte se puede llevar pero no da buffos. */
@@ -184,6 +200,7 @@ public class ArmasConfig {
         if (config.antimazo == null) config.antimazo = new Antimazo();
         if (config.disco == null) config.disco = new Disco();
         if (config.estandarte == null) config.estandarte = new Estandarte();
+        if (config.brujulaAuxilio == null) config.brujulaAuxilio = new BrujulaAuxilio();
         if (config.ojoDelJuicio == null) config.ojoDelJuicio = new OjoDelJuicio();
         if (config.totems == null) config.totems = new Totems();
         config.save();

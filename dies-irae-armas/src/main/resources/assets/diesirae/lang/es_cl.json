@@ -38,5 +38,9 @@
   "item.diesirae.estandarte_heroe": "Estandarte del héroe",
   "item.diesirae.estandarte_heroe.desc1": "A dos manos: la mano secundaria debe ir vacía",
   "item.diesirae.estandarte_heroe.desc2": "Mantén clic derecho para alzarlo: buffos a tu clan cerca",
-  "item.diesirae.estandarte_heroe.desc3": "Fuerza, Resistencia, Velocidad y Regeneración · espera de 60 s"
+  "item.diesirae.estandarte_heroe.desc3": "Fuerza, Resistencia, Velocidad y Regeneración · espera de 60 s",
+  "item.diesirae.brujula_auxilio": "Brújula de auxilio",
+  "item.diesirae.brujula_auxilio.desc1": "Agachado + clic derecho: elige un aliado en combate",
+  "item.diesirae.brujula_auxilio.desc2": "Mantén clic derecho 3 s: te teletransporta a él",
+  "item.diesirae.brujula_auxilio.desc3": "No funciona si TÚ estás en combate · espera de 90 s"
 }

@@ -45,6 +45,8 @@ public final class ArmasRegistro {
 
     public static Item GANCHO;
     public static Item ESTANDARTE;
+    public static final ResourceKey<Item> BRUJULA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "brujula_auxilio"));
+    public static Item BRUJULA_AUXILIO;
     public static Item TOTEM_JUICIO;
     public static Item OJO_DEL_JUICIO;
     public static final java.util.List<Item> ANTIRADIACION = new java.util.ArrayList<>();
@@ -154,6 +156,18 @@ public final class ArmasRegistro {
                 Component.translatable("item.diesirae.estandarte_heroe.desc3").withStyle(ChatFormatting.DARK_GRAY))))
             .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "estandarte_heroe")))
             .setId(ESTANDARTE_ID)));
+
+        BRUJULA_AUXILIO = Registry.register(BuiltInRegistries.ITEM, BRUJULA_ID, new net.diesirae.armas.brujula.BrujulaAuxilioItem(new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.EPIC)
+            .durability(20)
+            .repairable(Items.ENDER_PEARL)
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.brujula_auxilio.desc1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.brujula_auxilio.desc2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.brujula_auxilio.desc3").withStyle(ChatFormatting.DARK_GRAY))))
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "brujula_auxilio")))
+            .setId(BRUJULA_ID)));
 
         // Discos arrojadizos: material, dano, durabilidad, encantabilidad.
         Object[][] discos = {

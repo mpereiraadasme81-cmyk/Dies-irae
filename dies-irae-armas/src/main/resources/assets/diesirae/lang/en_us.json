@@ -38,5 +38,9 @@
   "item.diesirae.estandarte_heroe": "Hero's Banner",
   "item.diesirae.estandarte_heroe.desc1": "Two-handed: your off hand must stay empty",
   "item.diesirae.estandarte_heroe.desc2": "Hold right click to raise it: buffs your clan nearby",
-  "item.diesirae.estandarte_heroe.desc3": "Strength, Resistance, Speed and Regeneration · 60 s cooldown"
+  "item.diesirae.estandarte_heroe.desc3": "Strength, Resistance, Speed and Regeneration · 60 s cooldown",
+  "item.diesirae.brujula_auxilio": "Rescue Compass",
+  "item.diesirae.brujula_auxilio.desc1": "Sneak + right click: choose an ally in combat",
+  "item.diesirae.brujula_auxilio.desc2": "Hold right click 3 s: teleport to them",
+  "item.diesirae.brujula_auxilio.desc3": "Doesn't work while YOU are in combat · 90 s cooldown"
 }
