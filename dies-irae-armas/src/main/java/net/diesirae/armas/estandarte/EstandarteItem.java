@@ -154,7 +154,8 @@ public class EstandarteItem extends Item {
             if (!estandarteEnSecundaria && !p.getMainHandItem().is(ArmasRegistro.ESTANDARTE)) continue;
             // Saca lo de la mano secundaria al inventario (o al suelo si no cabe).
             p.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-            p.getInventory().placeItemBackInInventory(secundaria);
+            p.getInventory().add(secundaria);
+            if (!secundaria.isEmpty()) p.spawnAtLocation(p.level(), secundaria);
             p.sendSystemMessage(Component.literal(estandarteEnSecundaria
                     ? "El Estandarte del héroe se lleva en la mano principal"
                     : "El Estandarte del héroe ocupa las dos manos")
