@@ -93,6 +93,7 @@ public class DiesIraeEncantamientos implements ModInitializer {
             ((net.diesirae.encantamientos.mixin.EntityInvulnerableAccessor) cerdo).diesirae$encSetInvulnerableTime(0);
             cerdo.hurtServer(mundo, mundo.damageSources().mobAttack(zombi), 1.0f);
             vidas[i] = cerdo.getHealth();
+            LOGGER.info("Sangria prueba: golpe {} -> vida {}, marcas {}", i, vidas[i], net.diesirae.encantamientos.efectos.Sangria.marcas(cerdo));
             if (i < 3 && net.diesirae.encantamientos.efectos.Sangria.marcas(cerdo) != i)
                 throw new IllegalStateException("Sangria: tras el golpe " + i + " hay " + net.diesirae.encantamientos.efectos.Sangria.marcas(cerdo) + " marcas");
         }
