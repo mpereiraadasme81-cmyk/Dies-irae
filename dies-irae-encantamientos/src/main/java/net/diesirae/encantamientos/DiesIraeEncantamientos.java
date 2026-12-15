@@ -108,12 +108,16 @@ public class DiesIraeEncantamientos implements ModInitializer {
         jugador.snapTo(10.5, 101, 10.5, 0f, 10f); // mirando hacia +Z, un poco hacia abajo
         cerdo.snapTo(10.5, 100.8, 16.5, 0, 0);
         cerdo.setHealth(100);
+        ((net.diesirae.encantamientos.mixin.EntityInvulnerableAccessor) cerdo).diesirae$encSetInvulnerableTime(0); // venia de la prueba de Sangria
         var lanza = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SPEAR);
         lanza.enchant(registro.getOrThrow(Encantamientos.JABALINA), 1);
         jugador.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         var lanzada = new net.diesirae.encantamientos.jabalina.JabalinaEntity(mundo, jugador, lanza, net.minecraft.world.InteractionHand.MAIN_HAND, false);
         mundo.addFreshEntity(lanzada);
-        for (int t = 0; t < 10 && cerdo.getHealth() >= 100; t++) lanzada.tick();
+        for (int t = 0; t < 10 && cerdo.getHealth() >= 100; t++) {
+            lanzada.tick();
+            LOGGER.info("Jabalina prueba: tick {} pos {} vel {} (cerdo {})", t, lanzada.position(), lanzada.getDeltaMovement(), cerdo.getBoundingBox());
+        }
         float quitado = 100 - cerdo.getHealth();
         if (quitado <= 0) throw new IllegalStateException("la Jabalina no le pego al cerdo");
         for (int t = 0; t < 400 && !lanzada.isRemoved(); t++) lanzada.tick();
