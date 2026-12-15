@@ -10,7 +10,7 @@
     "TotemMixin"
   ],
   "client": [
-    "EstandartePoseMixin"
+    "EstandarteBrazosMixin"
   ],
   "injectors": {
     "defaultRequire": 1
