@@ -42,11 +42,6 @@ jobs:
           javap -cp "$JAR" net.minecraft.world.effect.MobEffectInstance | grep -iE 'MobEffectInstance\(' || true
           javap -cp "$JAR" net.minecraft.world.level.material.PushReaction
           javap -cp "$JAR" net.minecraft.world.item.Items | grep -iE 'PANE|BARRIER' | head -30
-      - name: Cuando manda el cliente el paquete punch (temporal)
-        run: |
-          JAR=$(find ~/.gradle/caches -path '*26.4*' -name 'minecraft-merged*26.4*.jar' | grep -v sources | head -1)
-          javap -c -p -cp "$JAR" net.minecraft.client.Minecraft | awk '/boolean startAttack\(/,/^$/' | grep -E 'invoke|getfield|if|goto|instanceof|ServerboundPunch' | head -80
-          javap -c -p -cp "$JAR" net.minecraft.client.multiplayer.MultiPlayerGameMode | grep -n -B3 -A3 'Punch' | head -40
       # El zip de artefactos no se puede bajar desde el entorno de Claude: el jar va tambien en el log, en base64.
       - name: Jar en base64
         run: |
