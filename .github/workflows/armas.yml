@@ -29,6 +29,11 @@ jobs:
           for t in textures/block/iron_chain.png textures/item/leather_helmet_overlay.png textures/entity/equipment/humanoid/leather_overlay.png; do
             unzip -l "$MC" "assets/minecraft/$t" > /dev/null || { echo "Falta $t en Minecraft"; exit 1; }
           done
+      - name: Sonda (temporal)
+        run: |
+          MC=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged*26.4*.jar" | head -1)
+          javap -p -cp "$MC" net.minecraft.sounds.SoundEvents | grep -i "NOTE_BLOCK\|HORN\|TRUMPET"
+          javap -p -cp "$MC" net.minecraft.world.level.block.state.properties.NoteBlockInstrument | head -40
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-armas
