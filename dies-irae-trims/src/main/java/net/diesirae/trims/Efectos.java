@@ -233,7 +233,12 @@ public final class Efectos {
             }
             nivel.playSound(null, victima.getX(), victima.getY(), victima.getZ(), SONIDO_ONDA, SoundSource.PLAYERS, 1.5f, 1.2f);
             if (c.guardianDanoOnda > 0) atacante.hurtServer(nivel, nivel.damageSources().sonicBoom(victima), (float) c.guardianDanoOnda);
-            if (c.guardianEmpuje > 0) atacante.knockback(c.guardianEmpuje, victima.getX() - atacante.getX(), victima.getZ() - atacante.getZ());
+            Vec3 lejos = atacante.position().subtract(victima.position()).multiply(1, 0, 1);
+            if (c.guardianEmpuje > 0 && lejos.lengthSqr() > 1e-6) {
+                Vec3 empuje = lejos.normalize().scale(c.guardianEmpuje * 0.8);
+                atacante.push(empuje.x, 0.25 * c.guardianEmpuje, empuje.z);
+                atacante.hurtMarked = true;
+            }
         }
         int costilla = rv.patron("rib");
         int ticksWither = (int) Math.round(costilla * c.costillaSegundosWither * 20);
