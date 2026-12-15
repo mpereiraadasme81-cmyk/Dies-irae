@@ -12,5 +12,11 @@ public class DiesIraeEncantamientosCliente implements ClientModInitializer {
     public void onInitializeClient() {
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
             MesaEncantamientos.MENU, MesaArcanaScreen::new);
+        // 26.4: los renderers de entidades van a un registro de cliente.
+        net.minecraft.resources.ResourceKey<net.minecraft.client.renderer.entity.EntityRendererProvider<?>> clave =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.client.core.registries.ClientRegistries.ENTITY_RENDERER,
+                net.diesirae.encantamientos.jabalina.Jabalina.ID.identifier());
+        net.minecraft.core.Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, clave,
+            (net.minecraft.client.renderer.entity.EntityRendererProvider<net.diesirae.encantamientos.jabalina.JabalinaEntity>) JabalinaRenderer::new);
     }
 }

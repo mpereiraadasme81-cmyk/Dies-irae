@@ -29,6 +29,32 @@ public class EncantamientosConfig {
     public Mesa mesa = new Mesa();
     public Ancla ancla = new Ancla();
     public Diluvio diluvio = new Diluvio();
+    public Jabalina jabalina = new Jabalina();
+    public Sangria sangria = new Sangria();
+
+    /** Jabalina (lanza): shift + clic derecho lanza la lanza como un tridente; vuelve sola a tu mano. */
+    public static class Jabalina {
+        public boolean activado = true;
+        /** Segundos desde que la lanzas hasta que vuelve sola (este clavada, en el suelo o donde sea). */
+        public int segundosVuelta = 5;
+        /** Velocidad del lanzamiento en bloques por tick (el tridente va a 2.5). */
+        public double velocidad = 2.5;
+        /** Dano del impacto = (1 + dano de ataque de la lanza) x este valor; luego se suma Afilado y demas. */
+        public double multiplicadorDano = 1.5;
+    }
+
+    /** Sangria (lanza): cada golpe deja una marca; con 3 marcas explotan. */
+    public static class Sangria {
+        public boolean activado = true;
+        /** Marcas necesarias para que explote. */
+        public int marcas = 3;
+        /** Dano de la explosion por nivel (2 = un corazon). */
+        public double danoPorNivel = 4.0;
+        /** Segundos sin recibir un golpe con Sangria tras los que se pierden las marcas. */
+        public int segundosMarcas = 8;
+        /** true = solo marca a jugadores. */
+        public boolean soloContraJugadores = false;
+    }
 
     /** Ancla (tridente): al golpear, el objetivo queda Anclado unos segundos. */
     public static class Ancla {
@@ -119,6 +145,8 @@ public class EncantamientosConfig {
         if (cfg.mesa == null) cfg.mesa = new Mesa();
         if (cfg.ancla == null) cfg.ancla = new Ancla();
         if (cfg.diluvio == null) cfg.diluvio = new Diluvio();
+        if (cfg.jabalina == null) cfg.jabalina = new Jabalina();
+        if (cfg.sangria == null) cfg.sangria = new Sangria();
         try {
             Files.createDirectories(PATH.getParent());
             try (Writer w = Files.newBufferedWriter(PATH)) { GSON.toJson(cfg, w); }

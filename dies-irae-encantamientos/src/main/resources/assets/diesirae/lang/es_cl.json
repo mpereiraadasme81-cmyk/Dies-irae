@@ -14,5 +14,9 @@
   "effect.diesirae.anclado": "Anclado",
   "mensaje.diesirae.anclado": "Anclado: sin Riptide, perlas ni élitros",
   "mensaje.diesirae.diluvio_usado": "Diluvio: recarga de %s s",
-  "mensaje.diesirae.diluvio_recarga": "Diluvio recargando: %s s"
+  "mensaje.diesirae.diluvio_recarga": "Diluvio recargando: %s s",
+  "enchantment.diesirae.jabalina": "Jabalina",
+  "enchantment.diesirae.sangria": "Sangría",
+  "mensaje.diesirae.sangria_marcas": "Sangría: %s/3",
+  "mensaje.diesirae.sangria_explota": "¡Sangría! %s de daño"
 }

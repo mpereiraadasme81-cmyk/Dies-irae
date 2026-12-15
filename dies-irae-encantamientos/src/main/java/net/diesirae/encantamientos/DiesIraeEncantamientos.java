@@ -29,6 +29,8 @@ public class DiesIraeEncantamientos implements ModInitializer {
         Desangrado.register();
         Discos.register();
         net.diesirae.encantamientos.efectos.Ancla.register();
+        net.diesirae.encantamientos.efectos.Sangria.register();
+        net.diesirae.encantamientos.jabalina.Jabalina.register();
         net.diesirae.encantamientos.mesa.MesaEncantamientos.register();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> LOGGER.info("Dies Irae - Encantamientos activos"));
         // La auditoria va en SERVER_STARTING (registros y tags ya cargados) para correr antes que la de otros
@@ -60,12 +62,65 @@ public class DiesIraeEncantamientos implements ModInitializer {
             if (!net.diesirae.encantamientos.mesa.EstrellaMesa.estrellas(mundo, pos).isEmpty())
                 throw new IllegalStateException("la estrella no se quito");
             LOGGER.info("Estrella de la mesa OK");
+            auditarLanza(mundo);
             LOGGER.info("DIESIRAE_AUDIT OK (encantamientos)");
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {
             LOGGER.error("DIESIRAE_AUDIT FALLO", t);
             Runtime.getRuntime().halt(1);
         }
+    }
+
+    /** Solo en CI: prueba de verdad Sangria (3 golpes = explosion) y Jabalina (lanzar, golpear y volver a la mano). */
+    private static void auditarLanza(net.minecraft.server.level.ServerLevel mundo) {
+        var registro = mundo.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        // Sangria: un zombi con una lanza con Sangria III golpea 3 veces a un cerdo; el tercer golpe explota (+12).
+        var lanzaSangria = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SPEAR);
+        lanzaSangria.enchant(registro.getOrThrow(Encantamientos.SANGRIA), 3);
+        var zombi = net.minecraft.world.entity.EntityType.ZOMBIE.create(mundo, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        var cerdo = net.minecraft.world.entity.EntityType.PIG.create(mundo, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        zombi.snapTo(2, 101, 2, 0, 0);
+        cerdo.snapTo(2, 101, 3, 0, 0);
+        zombi.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, lanzaSangria);
+        mundo.addFreshEntity(zombi);
+        mundo.addFreshEntity(cerdo);
+        var cerdoAtributo = cerdo.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        cerdoAtributo.setBaseValue(100);
+        cerdo.setHealth(100);
+        float[] vidas = new float[4];
+        vidas[0] = cerdo.getHealth();
+        for (int i = 1; i <= 3; i++) {
+            ((net.diesirae.encantamientos.mixin.EntityInvulnerableAccessor) cerdo).diesirae$encSetInvulnerableTime(0);
+            cerdo.hurtServer(mundo, mundo.damageSources().mobAttack(zombi), 1.0f);
+            vidas[i] = cerdo.getHealth();
+            if (i < 3 && net.diesirae.encantamientos.efectos.Sangria.marcas(cerdo) != i)
+                throw new IllegalStateException("Sangria: tras el golpe " + i + " hay " + net.diesirae.encantamientos.efectos.Sangria.marcas(cerdo) + " marcas");
+        }
+        float tercer = vidas[2] - vidas[3];
+        if (tercer < 12.5f || net.diesirae.encantamientos.efectos.Sangria.marcas(cerdo) != 0)
+            throw new IllegalStateException("Sangria no exploto al tercer golpe (perdio " + tercer + ")");
+        LOGGER.info("Sangria OK: el tercer golpe quito {} (1 + 12 de la explosion)", tercer);
+        zombi.discard();
+
+        // Jabalina: un jugador falso lanza la lanza a un cerdo que esta a 6 bloques; le pega y a los 5 s vuelve a su mano.
+        var jugador = net.fabricmc.fabric.api.entity.FakePlayer.get(mundo);
+        jugador.snapTo(10.5, 101, 10.5, 0f, 10f); // mirando hacia +Z, un poco hacia abajo
+        cerdo.snapTo(10.5, 100.8, 16.5, 0, 0);
+        cerdo.setHealth(100);
+        var lanza = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SPEAR);
+        lanza.enchant(registro.getOrThrow(Encantamientos.JABALINA), 1);
+        jugador.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        var lanzada = new net.diesirae.encantamientos.jabalina.JabalinaEntity(mundo, jugador, lanza, net.minecraft.world.InteractionHand.MAIN_HAND, false);
+        mundo.addFreshEntity(lanzada);
+        for (int t = 0; t < 10 && cerdo.getHealth() >= 100; t++) lanzada.tick();
+        float quitado = 100 - cerdo.getHealth();
+        if (quitado <= 0) throw new IllegalStateException("la Jabalina no le pego al cerdo");
+        for (int t = 0; t < 400 && !lanzada.isRemoved(); t++) lanzada.tick();
+        var enMano = jugador.getMainHandItem();
+        if (!lanzada.isRemoved() || !enMano.is(net.minecraft.world.item.Items.IRON_SPEAR))
+            throw new IllegalStateException("la Jabalina no volvio a la mano (mano: " + enMano + ")");
+        LOGGER.info("Jabalina OK: le quito {} al cerdo y volvio a la mano (durabilidad {}/{})", quitado, enMano.getDamageValue(), enMano.getMaxDamage());
+        cerdo.discard();
     }
 
     /** Solo en CI: comprueba que cada encantamiento cargo del datapack y sale en la mesa, y cierra el servidor. */
@@ -99,6 +154,19 @@ public class DiesIraeEncantamientos implements ModInitializer {
                 if (!net.minecraft.world.item.enchantment.Enchantment.areCompatible(h, riptide))
                     throw new IllegalStateException(c.identifier() + " no es compatible con Riptide");
             }
+            // Lanza: Jabalina y Sangria van en todas las lanzas, y la entidad de la lanza lanzada existe.
+            for (var lanza : java.util.List.of(net.minecraft.world.item.Items.WOODEN_SPEAR, net.minecraft.world.item.Items.NETHERITE_SPEAR)) {
+                var stack = new net.minecraft.world.item.ItemStack(lanza);
+                for (var c : java.util.List.of(Encantamientos.JABALINA, Encantamientos.SANGRIA))
+                    if (!registro.getOrThrow(c).value().canEnchant(stack))
+                        throw new IllegalStateException(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(lanza) + " no acepta " + c.identifier());
+            }
+            if (registro.getOrThrow(Encantamientos.JABALINA).value().canEnchant(tridente))
+                throw new IllegalStateException("Jabalina no deberia ir en el tridente");
+            if (net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.diesirae.encantamientos.jabalina.Jabalina.ID.identifier())
+                    .orElse(null) != net.diesirae.encantamientos.jabalina.Jabalina.TIPO)
+                throw new IllegalStateException("la entidad de la Jabalina no esta registrada");
+            LOGGER.info("Lanza OK: Jabalina y Sangria en las lanzas");
             if (net.diesirae.encantamientos.efectos.Ancla.ANCLADO == null
                     || !net.diesirae.encantamientos.efectos.Ancla.ANCLADO.is(net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", "anclado")))
                 throw new IllegalStateException("el efecto Anclado no esta registrado");

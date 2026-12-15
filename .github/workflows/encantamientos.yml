@@ -31,8 +31,9 @@ jobs:
           for c in net.minecraft.world.inventory.AbstractContainerMenu net.minecraft.world.inventory.ChestMenu \
                    net.minecraft.world.item.enchantment.Enchantment net.minecraft.world.item.enchantment.EnchantmentHelper \
                    net.minecraft.world.item.enchantment.ItemEnchantments net.minecraft.world.entity.player.Player \
-                   net.minecraft.world.entity.player.Inventory net.minecraft.world.level.block.Block net.minecraft.world.entity.Entity net.minecraft.world.level.Level; do
-            javap -cp "$JAR" "$c" | grep -iE 'clicked|enchant|getFullname|areCompatible|description|getWeight|getMaxLevel|ItemLore\(|listElements|experienceLevel|giveExperience|hasInfinite|getSelectedSlot|sendAllData|quickMove|stillValid|transmute|getLevel|keySet|setPlacedBy|getTags|getEntitiesOfClass|withSuppressed|withLevel' || true
+                   net.minecraft.world.entity.player.Inventory net.minecraft.world.level.block.Block net.minecraft.world.entity.Entity net.minecraft.world.level.Level \
+                   net.minecraft.world.item.component.ItemAttributeModifiers net.minecraft.util.Mth net.minecraft.world.damagesource.DamageSources; do
+            javap -cp "$JAR" "$c" | grep -iE 'clicked|enchant|getFullname|areCompatible|description|getWeight|getMaxLevel|ItemLore\(|listElements|experienceLevel|giveExperience|hasInfinite|getSelectedSlot|sendAllData|quickMove|stillValid|transmute|getLevel|keySet|setPlacedBy|getTags|getEntitiesOfClass|withSuppressed|withLevel|forEach|rotLerp|RAD_TO|trident|indirectMagic|doPostAttack' || true
           done
           javap -cp "$JAR" net.minecraft.world.entity.Entity | grep -i tag
           javap -c -p -cp "$JAR" net.minecraft.world.item.TridentItem | grep -iE 'Method|isInWater|use|release' || true
@@ -86,5 +87,8 @@ jobs:
           grep -q "Mesa catalogo OK" server.log
           grep -q "Tridente OK" server.log
           grep -q "Estrella de la mesa OK" server.log
+          grep -q "Lanza OK" server.log
+          grep -q "Sangria OK" server.log
+          grep -q "Jabalina OK" server.log
           # La receta, el loot table y el tag de la mesa arcana deben cargar sin errores.
           ! grep -iE "mesa_arcana" server.log | grep -iE "error|couldn't|failed|unknown"

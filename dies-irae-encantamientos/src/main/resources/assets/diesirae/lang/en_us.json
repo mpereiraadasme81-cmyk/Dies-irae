@@ -14,5 +14,9 @@
   "effect.diesirae.anclado": "Anchored",
   "mensaje.diesirae.anclado": "Anchored: no Riptide, pearls or elytra",
   "mensaje.diesirae.diluvio_usado": "Deluge: %s s cooldown",
-  "mensaje.diesirae.diluvio_recarga": "Deluge recharging: %s s"
+  "mensaje.diesirae.diluvio_recarga": "Deluge recharging: %s s",
+  "enchantment.diesirae.jabalina": "Javelin",
+  "enchantment.diesirae.sangria": "Bloodletting",
+  "mensaje.diesirae.sangria_marcas": "Bloodletting: %s/3",
+  "mensaje.diesirae.sangria_explota": "Bloodletting! %s damage"
 }
