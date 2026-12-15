@@ -7,13 +7,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.level.block.entity.BannerPattern;
-import net.minecraft.world.level.block.entity.BannerPatternLayers;
-import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -75,7 +68,7 @@ public class EstandarteItem extends Item {
 
     @Override
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
-        // Sin animacion de brazo: el estandarte 3D se queda en alto, como al llevarlo.
+        // Sin animacion de brazo: el estandarte se queda en alto, como al llevarlo.
         return ItemUseAnimation.NONE;
     }
 
@@ -220,24 +213,11 @@ public class EstandarteItem extends Item {
         ServerTickEvents.END_SERVER_TICK.register(EstandarteItem::tick);
     }
 
-    /** Dibujo del estandarte 3D (sobre fondo rojo): borde dorado y una flor dorada en el centro. */
-    private static BannerPatternLayers dibujo(MinecraftServer server) {
-        HolderGetter<BannerPattern> patrones = server.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
-        return new BannerPatternLayers.Builder()
-            .addIfRegistered(patrones, BannerPatterns.BORDER, DyeColor.YELLOW)
-            .addIfRegistered(patrones, BannerPatterns.FLOWER, DyeColor.YELLOW)
-            .build();
-    }
-
     private static void tick(MinecraftServer server) {
         tickActual++;
         sonarPendientes();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.isSpectator()) continue;
-            ItemStack principal = p.getMainHandItem();
-            if (principal.is(ArmasRegistro.ESTANDARTE) && !principal.has(DataComponents.BANNER_PATTERNS)) {
-                principal.set(DataComponents.BANNER_PATTERNS, dibujo(server));
-            }
             if (!cfg().dosManos) continue;
             ItemStack secundaria = p.getOffhandItem();
             if (secundaria.isEmpty()) continue;
