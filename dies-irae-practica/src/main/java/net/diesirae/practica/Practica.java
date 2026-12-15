@@ -536,13 +536,13 @@ public final class Practica {
 
         private void colocar() {
             Scoreboard sb = servidor.getScoreboard();
-            ChatFormatting[] colores = {ChatFormatting.RED, ChatFormatting.BLUE};
+            net.minecraft.world.scores.TeamColor[] colores = {net.minecraft.world.scores.TeamColor.RED, net.minecraft.world.scores.TeamColor.BLUE};
             for (int e = 0; e < 2; e++) {
                 String nombre = "dip" + id + (e == 0 ? "r" : "a");
                 PlayerTeam viejo = sb.getPlayerTeam(nombre);
                 if (viejo != null) sb.removePlayerTeam(viejo);
                 PlayerTeam t = sb.addPlayerTeam(nombre);
-                t.setColor(colores[e]);
+                t.setColor(java.util.Optional.of(colores[e]));
                 t.setAllowFriendlyFire(false);
                 t.setSeeFriendlyInvisibles(true);
                 equiposMarcador.add(t);

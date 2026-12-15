@@ -25,6 +25,15 @@ jobs:
           gradle-version: '9.8.0'
       - name: Build
         run: gradle build --stacktrace
+      - name: API (temporal)
+        if: always()
+        run: |
+          jar=$(find ~/.gradle/caches -name 'minecraft-merged*26.4*.jar' | head -1)
+          mkdir -p /tmp/c && cd /tmp/c && unzip -q -o "$jar" 'net/minecraft/*'
+          ls net/minecraft/world/scores/
+          javap -cp /tmp/c -p net.minecraft.world.scores.TeamColor | head -30 || true
+          javap -cp /tmp/c -p net.minecraft.world.scores.PlayerTeam | grep -i color
+          javap -cp /tmp/c -p net.minecraft.world.item.Items | grep -i glass_pane | head
       - name: Jar en base64
         run: for j in build/libs/*.jar; do case "$j" in *sources*) continue;; esac; echo "JAR $(basename $j)"; base64 -w0 "$j"; echo; done
 

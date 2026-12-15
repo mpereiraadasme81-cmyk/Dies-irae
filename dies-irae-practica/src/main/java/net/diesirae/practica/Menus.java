@@ -67,7 +67,7 @@ public final class Menus {
         Constructor(int filas) {
             this.filas = filas;
             this.cont = new SimpleContainer(filas * 9);
-            ItemStack vidrio = icono(Items.GRAY_STAINED_GLASS_PANE, " ", ChatFormatting.DARK_GRAY);
+            ItemStack vidrio = icono(Items.GLASS_PANE, " ", ChatFormatting.DARK_GRAY);
             for (int i = 0; i < filas * 9; i++) cont.setItem(i, vidrio.copy());
         }
 
