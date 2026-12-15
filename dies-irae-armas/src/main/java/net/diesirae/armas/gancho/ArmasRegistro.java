@@ -39,7 +39,10 @@ public final class ArmasRegistro {
 
     public static final ResourceKey<Item> OJO_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "ojo_del_juicio"));
 
+    public static final ResourceKey<Item> ESTANDARTE_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "estandarte_heroe"));
+
     public static Item GANCHO;
+    public static Item ESTANDARTE;
     public static Item OJO_DEL_JUICIO;
     public static final java.util.List<Item> ANTIRADIACION = new java.util.ArrayList<>();
     public static Item PERLA_INFINITA;
@@ -125,6 +128,18 @@ public final class ArmasRegistro {
                 Component.translatable("item.diesirae.ojo_del_juicio.desc2").withStyle(ChatFormatting.GRAY))))
             .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "ojo_del_juicio")))
             .setId(OJO_ID)));
+
+        ESTANDARTE = Registry.register(BuiltInRegistries.ITEM, ESTANDARTE_ID, new net.diesirae.armas.estandarte.EstandarteItem(new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.EPIC)
+            .durability(64)
+            .repairable(Items.GOLD_INGOT)
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.estandarte_heroe.desc1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.estandarte_heroe.desc2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.estandarte_heroe.desc3").withStyle(ChatFormatting.DARK_GRAY))))
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "estandarte_heroe")))
+            .setId(ESTANDARTE_ID)));
 
         // Discos arrojadizos: material, dano, durabilidad, encantabilidad.
         Object[][] discos = {

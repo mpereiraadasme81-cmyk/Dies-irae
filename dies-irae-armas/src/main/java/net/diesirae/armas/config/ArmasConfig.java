@@ -22,6 +22,44 @@ public class ArmasConfig {
     public Antiradiacion antiradiacion = new Antiradiacion();
     public Antimazo antimazo = new Antimazo();
     public Disco disco = new Disco();
+    public Estandarte estandarte = new Estandarte();
+
+    public static class Estandarte {
+        /** Si se desactiva, el estandarte se puede llevar pero no da buffos. */
+        public boolean activado = true;
+        /** Ocupa las dos manos: con el estandarte en la mano principal la secundaria se vacia al inventario. */
+        public boolean dosManos = true;
+        /** Segundos manteniendo clic derecho para alzarlo. */
+        public double segundosAlzar = 1.0;
+        /** Bloques alrededor del portador en los que llegan los buffos. */
+        public double radio = 12.0;
+        /** El portador tambien recibe los buffos. */
+        public boolean incluirPortador = true;
+        /** Segundos de espera tras alzarlo. */
+        public double segundosCooldown = 60.0;
+        /** Durabilidad que gasta cada vez que se alza. */
+        public int durabilidadPorUso = 1;
+        /** Buffos para los aliados (id del efecto, nivel desde 1, segundos). */
+        public java.util.List<Efecto> efectos = new java.util.ArrayList<>(java.util.List.of(
+            new Efecto("minecraft:strength", 1, 15),
+            new Efecto("minecraft:resistance", 1, 15),
+            new Efecto("minecraft:speed", 1, 15),
+            new Efecto("minecraft:regeneration", 1, 8)));
+
+        public static class Efecto {
+            public String id;
+            public int nivel = 1;
+            public double segundos = 10;
+
+            public Efecto() {}
+
+            public Efecto(String id, int nivel, double segundos) {
+                this.id = id;
+                this.nivel = nivel;
+                this.segundos = segundos;
+            }
+        }
+    }
 
     public static class Disco {
         public boolean activado = true;
@@ -131,6 +169,7 @@ public class ArmasConfig {
         if (config.antiradiacion == null) config.antiradiacion = new Antiradiacion();
         if (config.antimazo == null) config.antimazo = new Antimazo();
         if (config.disco == null) config.disco = new Disco();
+        if (config.estandarte == null) config.estandarte = new Estandarte();
         if (config.ojoDelJuicio == null) config.ojoDelJuicio = new OjoDelJuicio();
         config.save();
         return config;

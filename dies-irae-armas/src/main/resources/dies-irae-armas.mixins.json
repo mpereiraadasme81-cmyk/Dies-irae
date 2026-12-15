@@ -8,6 +8,9 @@
     "CortarCadenaMixin",
     "EntityInvulnerabilidadAccessor"
   ],
+  "client": [
+    "EstandartePoseMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

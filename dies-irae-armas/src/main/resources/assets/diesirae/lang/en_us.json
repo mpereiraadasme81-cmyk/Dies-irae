@@ -30,5 +30,9 @@
   "item.diesirae.disco_netherita": "Netherite Throwing Disc",
   "item.diesirae.disco.desc1": "Right click: throw it; it bounces and comes back",
   "item.diesirae.disco.desc2": "%s damage per hit",
-  "entity.diesirae.disco": "Throwing Disc"
+  "entity.diesirae.disco": "Throwing Disc",
+  "item.diesirae.estandarte_heroe": "Hero's Banner",
+  "item.diesirae.estandarte_heroe.desc1": "Two-handed: your off hand must stay empty",
+  "item.diesirae.estandarte_heroe.desc2": "Hold right click to raise it: buffs your clan nearby",
+  "item.diesirae.estandarte_heroe.desc3": "Strength, Resistance, Speed and Regeneration · 60 s cooldown"
 }
