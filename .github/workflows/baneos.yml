@@ -25,19 +25,17 @@ jobs:
           gradle-version: '9.8.0'
       - name: Build
         run: gradle build --stacktrace
-      # Nuestras recetas tapan a las vanilla: tienen que ser iguales (sin la condicion de carga).
+      # Nuestras recetas (y los logros que las desbloquean) tapan a los vanilla: tienen que ser iguales (sin la condicion de carga).
       - name: Comparar recetas con las vanilla
         run: |
           jar=$(find ~/.gradle/caches -name '*26.4*.jar' -path '*minecraft*' | while read j; do unzip -l "$j" 2>/dev/null | grep -q 'data/minecraft/recipe/end_crystal.json' && echo "$j" && break; done)
           echo "jar: $jar"; test -n "$jar"
-          # Sonda temporal: que archivos de data/ nombran estas recetas
-          mkdir -p /tmp/mc && (cd /tmp/mc && unzip -q -o "$jar" 'data/*')
-          for f in $(grep -rlE 'end_crystal|respawn_anchor' /tmp/mc/data); do echo "### $f"; cat "$f"; echo; done
           for r in end_crystal respawn_anchor; do
-            unzip -p "$jar" data/minecraft/recipe/$r.json | jq -S . > /tmp/vanilla.json
-            jq -S 'del(."fabric:load_conditions")' src/main/resources/data/minecraft/recipe/$r.json > /tmp/nuestra.json
-            echo "== $r"; cat /tmp/vanilla.json
-            diff /tmp/vanilla.json /tmp/nuestra.json
+            for f in recipe/$r.json advancement/recipes/decorations/$r.json; do
+              unzip -p "$jar" data/minecraft/$f | jq -S . > /tmp/vanilla.json
+              jq -S 'del(."fabric:load_conditions")' src/main/resources/data/minecraft/$f > /tmp/nuestra.json
+              echo "== $f"; diff /tmp/vanilla.json /tmp/nuestra.json
+            done
           done
       - uses: actions/upload-artifact@v4
         with:
