@@ -218,6 +218,13 @@ public class DiesIraePractica implements ModInitializer {
                 bx += 100;
             }
             auditarKits(s);
+            var presets = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET);
+            if (presets.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.WORLD_PRESET,
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("diesirae", "practica"))).isEmpty())
+                throw new IllegalStateException("falta el tipo de mundo diesirae:practica");
+            if (Practica.mundoVacio(s) || !Practica.mundoVacio(server.getLevel(Practica.DIM_ARENAS)))
+                throw new IllegalStateException("la detección de mundo vacío falla");
+            LOGGER.info("tipo de mundo diesirae:practica registrado");
             EXHIBICIONES.add(Practica.exhibicion(Modo.ESPADA, 1, 4));
             EXHIBICIONES.add(Practica.exhibicion(Modo.MAZO, 2, 3));
             EXHIBICIONES.add(Practica.exhibicion(Modo.HACHA, 5, 2));

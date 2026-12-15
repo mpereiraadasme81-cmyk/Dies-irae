@@ -81,6 +81,18 @@ public final class Practica {
     public static void alArrancar(MinecraftServer server) {
         servidor = server;
         config = PracticaConfig.load();
+        // Mundo "Práctica Dies Irae (vacío)": el lobby se construye solo y se activa el servidor de práctica.
+        if (config.lobbyDimension.isEmpty() && mundoVacio(server.overworld())) {
+            config.modoServidor = true;
+            config.save();
+            asegurarLobby();
+            DiesIraePractica.LOGGER.info("Mundo vacío: lobby construido y servidor de práctica activado");
+        }
+    }
+
+    static boolean mundoVacio(ServerLevel ow) {
+        ow.getChunk(0, 0);
+        return ow.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0) <= ow.getMinY() + 1;
     }
 
     public static void alParar() {
@@ -144,6 +156,8 @@ public final class Practica {
             if (!libre(p.getUUID()) || ESPECTANDO.containsKey(p.getUUID()) || p.isCreative() || p.isSpectator()
                 || KitsCustom.editando(p.getUUID())) continue;
             p.getFoodData().setFoodLevel(20);
+            // Si alguien se cae del lobby (el mundo es vacío), vuelve arriba.
+            if (p.level() == nivelLobby() && p.getY() < config.lobbyY - 20) { irALobby(p); continue; }
             if (p.gameMode() != GameType.ADVENTURE) p.setGameMode(GameType.ADVENTURE);
             if (!esObjeto(p.getInventory().getItem(0), "jugar")) darBarraLobby(p);
         }
