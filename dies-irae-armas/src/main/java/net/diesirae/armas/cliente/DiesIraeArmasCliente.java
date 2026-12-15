@@ -26,6 +26,12 @@ public class DiesIraeArmasCliente implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(StatsRivalPayload.TYPE, (payload, context) -> PanelRival.actualizar(payload));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PanelRival.actualizar(StatsRivalPayload.oculto()));
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("diesirae", "ojo_del_juicio"), PanelRival::dibujar);
+        // Aviso en el totem vanilla: ya no salva en PvP (para eso esta el Totem del Juicio).
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, contexto, flag, lineas) -> {
+            if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING))
+                lineas.add(net.minecraft.network.chat.Component.translatable("tooltip.diesirae.totem_vanilla")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+        });
     }
 
     private static <T extends Entity> void registrarRenderer(EntityType<T> tipo, EntityRendererProvider<T> proveedor) {

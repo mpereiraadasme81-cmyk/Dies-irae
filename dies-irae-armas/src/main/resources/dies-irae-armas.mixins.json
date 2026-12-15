@@ -6,7 +6,8 @@
   "mixins": [
     "MaceItemMixin",
     "CortarCadenaMixin",
-    "EntityInvulnerabilidadAccessor"
+    "EntityInvulnerabilidadAccessor",
+    "TotemMixin"
   ],
   "client": [
     "EstandartePoseMixin"

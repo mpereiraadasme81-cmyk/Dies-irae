@@ -73,6 +73,14 @@ public class ArmasConfig {
         public int rebotesMaximos = 3;
     }
     public OjoDelJuicio ojoDelJuicio = new OjoDelJuicio();
+    public Totems totems = new Totems();
+
+    public static class Totems {
+        /** false = sin reglas: cualquier totem (normal o del juicio) salva de cualquier muerte, como en vanilla. */
+        public boolean activado = true;
+        /** Segundos tras un golpe de otro jugador en los que cualquier muerte (lava, caida, vacio...) cuenta como PvP. 0 = solo el golpe directo. */
+        public int segundosCombate = 10;
+    }
 
     public static class Antimazo {
         /** Efecto Antimazo. Si se desactiva, las pociones se pueden hacer y beber pero no hacen nada. */
@@ -171,6 +179,7 @@ public class ArmasConfig {
         if (config.disco == null) config.disco = new Disco();
         if (config.estandarte == null) config.estandarte = new Estandarte();
         if (config.ojoDelJuicio == null) config.ojoDelJuicio = new OjoDelJuicio();
+        if (config.totems == null) config.totems = new Totems();
         config.save();
         return config;
     }
