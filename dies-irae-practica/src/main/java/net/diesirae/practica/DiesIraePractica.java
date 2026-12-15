@@ -80,7 +80,14 @@ public class DiesIraePractica implements ModInitializer {
             if (Bots.esBot(entidad)) Bots.IA.remove(entidad.getUUID());
         });
 
+        // Las armaduras de los pabellones del lobby no se rompen ni se les quita nada.
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((jugador, nivel, mano, entidad, golpe) ->
+            entidad.entityTags().contains(Lobby.TAG) && !jugador.isCreative() ? InteractionResult.FAIL : InteractionResult.PASS);
+        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((jugador, nivel, mano, entidad, golpe) ->
+            entidad.entityTags().contains(Lobby.TAG) && !jugador.isCreative() ? InteractionResult.FAIL : InteractionResult.PASS);
+
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entidad, fuente, cantidad) -> {
+            if (entidad.entityTags().contains(Lobby.TAG) && !(fuente.getEntity() instanceof net.minecraft.world.entity.player.Player pl && pl.isCreative())) return false;
             if (!Practica.permitirDano(entidad, fuente.getEntity())) return false;
             if (Bots.esBot(entidad)) {
                 // Los bots no se hacen daño al caer (el salto del mazo).

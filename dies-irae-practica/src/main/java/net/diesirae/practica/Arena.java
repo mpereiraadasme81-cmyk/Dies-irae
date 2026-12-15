@@ -343,7 +343,7 @@ public final class Arena {
         for (int y = techo; y > centro.getY() - FONDO; y--) {
             BlockState st = s.getBlockState(p.set(x, y, z));
             if (st.isAir() || st.is(Blocks.BARRIER) || st.is(net.minecraft.tags.BlockTags.LEAVES)) continue;
-            if (st.blocksMotion()) return y + 1;
+            if (!st.getCollisionShape(s, p).isEmpty()) return y + 1;
         }
         return centro.getY();
     }

@@ -29,7 +29,7 @@ public final class Lobby {
 
     public static final int RADIO = 30;
     private static final int ALTO_LIMPIEZA = 24;
-    private static final String TAG = "diesirae_lobby";
+    static final String TAG = "diesirae_lobby";
 
     private static BlockState b(String id, Block porDefecto) {
         return Arena.b(id, porDefecto);
@@ -138,7 +138,7 @@ public final class Lobby {
         int[][] dirs = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
         for (int i = 0; i < 4; i++) {
             int px = cx + dirs[i][0] * 20, pz = cz + dirs[i][1] * 20;
-            pabellon(s, p, px, y, pz, b(colores[i], Blocks.WHITE_WOOL), modos[i], dirs[i]);
+            pabellon(s, p, px, y, pz, b(colores[i], Blocks.QUARTZ_BLOCK), modos[i], dirs[i]);
         }
 
         return new Vec3(cx + 0.5, y, cz + 7.5);
@@ -166,7 +166,6 @@ public final class Lobby {
         float yaw = (float) Math.toDegrees(Math.atan2(dir[0], -dir[1]));
         soporte.snapTo(px + 0.5, y + 1, pz + 0.5, yaw, 0);
         soporte.addTag(TAG);
-        soporte.setInvulnerable(true);
         soporte.setNoGravity(true);
         soporte.setShowArms(true);
         soporte.setCustomName(Component.literal(modo.nombre).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
