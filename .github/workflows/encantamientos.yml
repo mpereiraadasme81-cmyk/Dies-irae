@@ -92,3 +92,8 @@ jobs:
           grep -q "Jabalina OK" server.log
           # La receta, el loot table y el tag de la mesa arcana deben cargar sin errores.
           ! grep -iE "mesa_arcana" server.log | grep -iE "error|couldn't|failed|unknown"
+      - name: Firmas de LivingEntity.hurtServer (solo si falla la prueba)
+        if: failure()
+        run: |
+          JAR=$(find ~/.gradle/caches -path '*26.4*' -name 'minecraft-merged*26.4*.jar' | grep -v sources | head -1)
+          javap -c -p -cp "$JAR" net.minecraft.world.entity.LivingEntity | awk '/public boolean hurtServer/,/^$/' | grep -iE 'getfield|putfield|invoke' | head -80
