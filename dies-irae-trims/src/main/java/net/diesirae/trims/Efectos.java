@@ -136,7 +136,7 @@ public final class Efectos {
         Recuento rv = Recuento.de(victima);
 
         // Vex: esquivar (solo si el golpe de verdad iba a entrar, no durante la invulnerabilidad)
-        if (atacante != null && atacante != victima && victima.invulnerableTime <= 10) {
+        if (atacante != null && atacante != victima && ((net.diesirae.trims.mixin.EntityAccessor) victima).diesirae$getInvulnerableTime() <= 10) {
             int n = rv.patron("vex");
             if (n > 0 && ThreadLocalRandom.current().nextDouble() < n * c.vexEsquivar) {
                 nivel.sendParticles(ParticleTypes.CLOUD, victima.getX(), victima.getY() + victima.getBbHeight() * 0.5, victima.getZ(), 6, 0.3, 0.3, 0.3, 0.02);

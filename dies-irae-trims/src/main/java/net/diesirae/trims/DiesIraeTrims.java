@@ -3,13 +3,13 @@ package net.diesirae.trims;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -63,7 +63,7 @@ public class DiesIraeTrims implements ModInitializer {
 
             ServerLevel nivel = server.overworld();
             // Zombi con las 4 piezas: patron Flujo, material Hierro
-            LivingEntity z = EntityType.ZOMBIE.create(nivel, EntitySpawnReason.COMMAND);
+            LivingEntity z = (LivingEntity) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("zombie")).create(nivel, EntitySpawnReason.COMMAND);
             z.snapTo(0.5, 100, 0.5, 0f, 0f);
             nivel.addFreshEntity(z);
             vestir(server, z, "flow", "iron");
