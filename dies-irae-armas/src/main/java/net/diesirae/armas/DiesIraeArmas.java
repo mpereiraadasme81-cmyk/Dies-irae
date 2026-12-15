@@ -44,7 +44,7 @@ public class DiesIraeArmas implements ModInitializer {
         var casco = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_HELMET);
         bolsa.set(net.minecraft.core.component.DataComponents.CONTAINER,
             net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.List.of(casco)));
-        var tinte = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RED_DYE);
+        var tinte = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("red_dye")));
         var entrada = net.minecraft.world.item.crafting.CraftingInput.of(2, 1, java.util.List.of(bolsa, tinte));
         var receta = server.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, entrada, server.overworld())
             .orElseThrow(() -> new IllegalStateException("no hay receta para tenir la bolsa"));
