@@ -25,27 +25,28 @@ jobs:
           gradle-version: '9.8.0'
       - name: Build
         run: gradle build --stacktrace
-      - name: API (temporal)
-        run: |
-          jar=$(find ~/.gradle/caches -name 'minecraft-merged*26.4*.jar' | head -1)
-          [ -n "$jar" ] || jar=$(find ~/.gradle/caches -name '*26.4*.jar' -path '*minecraft*' | grep -v sources | head -1)
-          echo "jar: $jar"
-          unzip -l "$jar" | awk '{print $4}' | grep -E '^net/minecraft/world/entity/(monster/|ai/goal/|ai/control/|Mob|PathfinderMob|LivingEntity|EquipmentSlot)' | grep -v '\$' | head -150
-          mkdir -p /tmp/c && cd /tmp/c && unzip -q "$jar" 'net/minecraft/*' 
-          for c in net.minecraft.world.entity.Mob net.minecraft.world.entity.ai.goal.Goal net.minecraft.world.entity.ai.control.MoveControl net.minecraft.world.entity.ai.goal.GoalSelector net.minecraft.world.entity.ai.control.JumpControl; do javap -cp /tmp/c -p $c | grep -vE 'lambda\$' ; done
-          javap -cp /tmp/c -p net.minecraft.world.entity.LivingEntity | grep -iE 'swing|jump|useItem|startUsing|stopUsing|isBlocking|heal|setItemSlot|getItemBySlot|knockback|doHurtTarget|attackStrength|getAttribute|setSprinting|xxa|zza|setSpeed|lookAt|getLastHurtByMob|addEffect|hurtServer|isDamageSourceBlocked|isUsingItem|eat|getTicksUsingItem|completeUsing|Strafe|travel'
-          javap -cp /tmp/c -p net.minecraft.world.entity.Entity | grep -iE 'fallDistance|setDeltaMovement|getDeltaMovement|onGround|setPos|teleportTo|addTag|getTags|setCustomName|discard|distanceTo|level\(|isInWater|position\('
-          javap -cp /tmp/c -p net.minecraft.world.entity.EntityType | grep -E ' (ZOMBIE|HUSK|PIGLIN_BRUTE|SKELETON|ZOMBIFIED_PIGLIN|DROWNED|VINDICATOR);| create|spawn\('
-          for c in $(unzip -l "$jar" | awk '{print $4}' | grep -E 'monster/(zombie/)?Zombie\.class$|monster/Vindicator\.class$|ai/goal/MeleeAttackGoal|ai/goal/RangedCrossbow'); do javap -cp /tmp/c -p ${c%.class} | grep -vE 'lambda\$'; done
-          javap -cp /tmp/c -p net.minecraft.world.item.ItemStack | grep -iE 'static|enchant|set\(' | head -40
-          javap -cp /tmp/c -p net.minecraft.world.item.enchantment.EnchantmentHelper | grep -i ' static' | head -30
-          javap -cp /tmp/c -p net.minecraft.server.level.ServerLevel | grep -iE 'setBlock|addFreshEntity|getEntities|sendParticles|getBlockState'
-          javap -cp /tmp/c -p net.minecraft.world.entity.player.Player | grep -iE 'getInventory|getCooldowns|isBlocking|disableShield|blockUsing|attack\('
-          javap -cp /tmp/c -p net.minecraft.world.entity.player.Inventory | grep -iE 'public' | head -40
-          javap -cp /tmp/c -p net.minecraft.world.item.alchemy.PotionContents | grep -iE 'static|public' | head -20
-          javap -cp /tmp/c -p net.minecraft.world.item.MaceItem | grep -vE 'lambda'
-          javap -cp /tmp/c -p net.minecraft.world.entity.ai.attributes.Attributes | head -50
-          javap -cp /tmp/c -p net.minecraft.world.entity.EntitySpawnReason | head -40
-          javap -cp /tmp/c -p net.minecraft.commands.Commands | grep -iE 'static'
       - name: Jar en base64
         run: for j in build/libs/*.jar; do case "$j" in *sources*) continue;; esac; echo "JAR $(basename $j)"; base64 -w0 "$j"; echo; done
+
+  # Arranca un servidor real: arena + un bot de cada estilo contra un muñeco; comprueba que pegan.
+  prueba-servidor:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+      - name: Arrancar servidor y auditar
+        env:
+          DIESIRAE_AUDIT: '1'
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\ndifficulty=normal\n' > run/server.properties
+          timeout 900 gradle runServer --args="nogui" 2>&1 | tee server.log || true
+          grep -q "DIESIRAE_AUDIT OK" server.log

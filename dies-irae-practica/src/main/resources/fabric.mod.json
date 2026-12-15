@@ -3,17 +3,24 @@
   "id": "dies-irae-practica",
   "version": "${version}",
   "name": "Dies Irae - Práctica",
-  "description": "Mundo de práctica PvP: bots que pelean como jugadores, arena y kits del servidor.",
-  "authors": ["Martín"],
+  "description": "Mundo de práctica PvP: bots que pelean como jugadores (espada, hacha, mazo; niveles 1-4), arena, kits del servidor y estadísticas de cada duelo. Comando /practica.",
+  "authors": [
+    "Martín"
+  ],
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
-    "main": ["net.diesirae.practica.DiesIraePractica"]
+    "main": [
+      "net.diesirae.practica.DiesIraePractica"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.4",
     "java": ">=25",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "dies-irae-practica.mixins.json"
+  ]
 }
