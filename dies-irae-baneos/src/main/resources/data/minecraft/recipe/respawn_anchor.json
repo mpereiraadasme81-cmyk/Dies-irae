@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "dies-irae-baneos:receta_permitida",
+      "objeto": "respawn_anchor"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "G": "minecraft:glowstone",
+    "O": "minecraft:crying_obsidian"
+  },
+  "pattern": [
+    "OOO",
+    "GGG",
+    "OOO"
+  ],
+  "result": {
+    "id": "minecraft:respawn_anchor"
+  }
+}
