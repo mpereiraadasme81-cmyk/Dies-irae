@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:ender_pearl",
+    {
+      "id": "diesirae:perla_infinita",
+      "required": false
+    }
+  ]
+}

@@ -7,5 +7,16 @@
   "enchantment.diesirae.alcance": "Reach",
   "enchantment.diesirae.retraccion": "Retraction",
   "enchantment.diesirae.doble_cadena": "Double Chain",
-  "enchantment.diesirae.rebote": "Rebound"
+  "enchantment.diesirae.rebote": "Rebound",
+  "block.diesirae.mesa_arcana": "Arcane Table",
+  "enchantment.diesirae.ancla": "Anchor",
+  "enchantment.diesirae.diluvio": "Deluge",
+  "effect.diesirae.anclado": "Anchored",
+  "mensaje.diesirae.anclado": "Anchored: no Riptide, pearls or elytra",
+  "mensaje.diesirae.diluvio_usado": "Deluge: %s s cooldown",
+  "mensaje.diesirae.diluvio_recarga": "Deluge recharging: %s s",
+  "enchantment.diesirae.jabalina": "Javelin",
+  "enchantment.diesirae.sangria": "Bloodletting",
+  "mensaje.diesirae.sangria_marcas": "Bloodletting: %s/3",
+  "mensaje.diesirae.sangria_explota": "Bloodletting! %s damage"
 }

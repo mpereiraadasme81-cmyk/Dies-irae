@@ -12,6 +12,9 @@
   "entrypoints": {
     "main": [
       "net.diesirae.encantamientos.DiesIraeEncantamientos"
+    ],
+    "client": [
+      "net.diesirae.encantamientos.cliente.DiesIraeEncantamientosCliente"
     ]
   },
   "depends": {

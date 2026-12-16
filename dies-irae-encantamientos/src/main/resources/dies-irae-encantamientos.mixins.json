@@ -4,7 +4,10 @@
   "package": "net.diesirae.encantamientos.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "LivingEntityMixin"
+    "EntityInvulnerableAccessor",
+    "LivingEntityMixin",
+    "TeletransporteJabalinaMixin",
+    "TridentItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1

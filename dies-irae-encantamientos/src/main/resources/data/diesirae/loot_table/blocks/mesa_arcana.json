@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "diesirae:blocks/mesa_arcana",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [{ "type": "minecraft:item", "name": "diesirae:mesa_arcana" }],
+      "conditions": [{ "condition": "minecraft:survives_explosion" }]
+    }
+  ]
+}
