@@ -74,17 +74,27 @@ public final class Kits {
                 }
             }
             case "mazo" -> {
-                ItemStack brecha = enc(s, new ItemStack(Items.MACE), Enchantments.BREACH, 4, Enchantments.UNBREAKING, 3);
-                ItemStack densidad = enc(s, new ItemStack(Items.MACE), Enchantments.DENSITY, 5, Enchantments.WIND_BURST, 3);
+                // Dos ganchos con los encantamientos del mazo (Densidad V + Ráfaga de viento III, y Brecha IV).
+                Optional<Item> g = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("diesirae", "gancho"));
+                Item base = g.isPresent() && g.get() != Items.AIR ? g.get() : Items.MACE;
+                if (base == Items.MACE) faltan.add("Gancho");
+                ItemStack densidad = enc(s, new ItemStack(base), Enchantments.DENSITY, 5, Enchantments.WIND_BURST, 3);
                 Bots.encantar(s, densidad, Enchantments.UNBREAKING, 3);
+                ItemStack brecha = enc(s, new ItemStack(base), Enchantments.BREACH, 4, Enchantments.UNBREAKING, 3);
                 inv.setItem(0, espada);
                 inv.setItem(1, densidad);
                 inv.setItem(2, brecha);
                 inv.setItem(3, hacha);
                 inv.setItem(4, new ItemStack(Items.WIND_CHARGE, 64));
-                inv.setItem(5, new ItemStack(Items.ENDER_PEARL, 16));
-                inv.setItem(6, new ItemStack(Items.GOLDEN_APPLE, 12));
+                ponerMod(inv, 5, "perla_infinita", "Perla infinita", faltan);
+                inv.setItem(6, new ItemStack(Items.GOLDEN_APPLE, 64));
+                inv.setItem(7, pocion(Items.SPLASH_POTION, Potions.STRONG_STRENGTH, 1));
                 inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
+                inv.setItem(9, new ItemStack(Items.WIND_CHARGE, 64));
+                inv.setItem(10, new ItemStack(Items.WIND_CHARGE, 64));
+                for (int i = 0; i < 5; i++) inv.setItem(18 + i, pocion(Items.SPLASH_POTION, Potions.STRONG_STRENGTH, 1));
+                for (int i = 0; i < 6; i++) inv.setItem(27 + i, pocion(Items.SPLASH_POTION, Potions.STRONG_SWIFTNESS, 1));
+                for (int i = 0; i < 4; i++) inv.setItem(11 + i, pocion(Items.SPLASH_POTION, Potions.LONG_FIRE_RESISTANCE, 1));
             }
             case "diesirae" -> {
                 if (!encantarMod(s, espada, "vampirismo")) faltan.add("Vampirismo");

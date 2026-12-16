@@ -15,7 +15,7 @@ import java.util.Locale;
  */
 public final class Modo {
     public static final Modo ESPADA = new Modo("espada", "Espada", "minecraft:netherite_sword", Estilo.ESPADA, false, "Estilo NoDebuff: espada, pociones de curación y velocidad.");
-    public static final Modo MAZO = new Modo("mazo", "Mazo", "minecraft:mace", Estilo.MAZO, true, "Dos mazos (Densidad y Brecha), cargas de viento y escudo.");
+    public static final Modo MAZO = new Modo("mazo", "Mazo", "minecraft:mace", Estilo.MAZO, true, "Dos ganchos con encantamientos de mazo, perla infinita y cargas de viento.");
     public static final Modo DIESIRAE = new Modo("diesirae", "Dies Irae", "minecraft:nether_star", Estilo.ESPADA, true, "El kit del servidor real, con los objetos de Dies Irae.");
     public static final Modo DISCOS = new Modo("discos", "Discos", "diesirae:disco_netherita", Estilo.ESPADA, true, "Los 5 discos con Rebote, Escarcha, Abanico, Imán y Aspecto ígneo.");
     public static final Modo GANCHO = new Modo("gancho", "Gancho", "diesirae:gancho", Estilo.MAZO, true, "Gancho y mazo: engancha y cáele encima.");
