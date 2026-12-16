@@ -21,6 +21,7 @@ public class ReglasConfig {
     public Clanes clanes = new Clanes();
     public CabezaAlMorir cabezaAlMorir = new CabezaAlMorir();
     public Afk afk = new Afk();
+    public CartelMuerte cartelMuerte = new CartelMuerte();
 
     public static class CombatLog {
         public boolean activado = true;
@@ -55,6 +56,32 @@ public class ReglasConfig {
         public int radioBusqueda = 3;
         /** Si no hay sitio para la valla, soltar la cabeza como objeto en el suelo. */
         public boolean soltarSiNoHaySitio = true;
+    }
+
+    /** Cartel "Dies irae" en la pantalla de todos los conectados cuando muere un jugador, con musica. */
+    public static class CartelMuerte {
+        public boolean activado = true;
+        /** true = solo cuando lo mata otro jugador. false = en cualquier muerte. */
+        public boolean soloPvp = false;
+        public String titulo = "Dies irae";
+        /** Color de Minecraft en ingles: dark_red, red, gold, gray, white, dark_purple... */
+        public String colorTitulo = "dark_red";
+        public boolean tituloNegrita = true;
+        /** Texto de abajo. {jugador} = el que murio. */
+        public String subtitulo = "{jugador} ha caído";
+        /** Texto de abajo si lo mato otro jugador. {asesino} = quien lo mato. Vacio = usar subtitulo. */
+        public String subtituloPvp = "{jugador} ha caído a manos de {asesino}";
+        public String colorSubtitulo = "gray";
+        /** Duracion del cartel en ticks (20 ticks = 1 segundo): aparecer, quedarse y desvanecerse. */
+        public int ticksEntrada = 10;
+        public int ticksEnPantalla = 180;
+        public int ticksSalida = 30;
+        /** Tocar la melodia del Dies irae en piano (sonido del bloque musical, no hace falta mod en el cliente). */
+        public boolean musica = true;
+        /** Volumen de 0 a 1. */
+        public double volumen = 1.0;
+        /** Ticks por silaba del canto: mas = mas lento. 10 = medio segundo por silaba, unos 10 segundos en total. */
+        public int ticksPorSilaba = 10;
     }
 
     /** /afk: inmortal mientras estas quieto. Se aplica en caliente con /afk recargar. */
@@ -93,6 +120,7 @@ public class ReglasConfig {
                 if (cfg.clanes == null) cfg.clanes = new Clanes();
                 if (cfg.cabezaAlMorir == null) cfg.cabezaAlMorir = new CabezaAlMorir();
                 if (cfg.afk == null) cfg.afk = new Afk();
+                if (cfg.cartelMuerte == null) cfg.cartelMuerte = new CartelMuerte();
                 if (cfg.afk.danosQueAtraviesan == null) cfg.afk.danosQueAtraviesan = new java.util.ArrayList<>();
             } catch (IOException | RuntimeException e) {
                 DiesIraeReglas.LOGGER.error("No se pudo leer {}, usando valores por defecto", PATH, e);

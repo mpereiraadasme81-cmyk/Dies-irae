@@ -40,6 +40,7 @@ public class DiesIraeReglas implements ModInitializer {
         PvpGlow.register();
         net.diesirae.reglas.clanes.Etiquetas.register();
         CabezaAlMorir.register();
+        net.diesirae.reglas.reglas.CartelMuerte.register();
         net.diesirae.reglas.afk.Afk.register();
         net.diesirae.reglas.afk.AfkComandos.register();
         compartir();
@@ -83,6 +84,7 @@ public class DiesIraeReglas implements ModInitializer {
                 throw new IllegalStateException("AFK: dos jugadores sin clan no deberian ser aliados");
             if (!net.diesirae.reglas.afk.AfkComandos.registrado)
                 throw new IllegalStateException("no se registro /afk");
+            net.diesirae.reglas.reglas.CartelMuerte.auditar();
             LOGGER.info("DIESIRAE_AUDIT OK (shared flags id {}, afk)", id);
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {
