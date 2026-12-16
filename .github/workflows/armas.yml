@@ -29,10 +29,6 @@ jobs:
           for t in textures/block/iron_chain.png textures/item/leather_helmet_overlay.png textures/entity/equipment/humanoid/leather_overlay.png; do
             unzip -l "$MC" "assets/minecraft/$t" > /dev/null || { echo "Falta $t en Minecraft"; exit 1; }
           done
-      - name: Texturas vanilla en base64 (temporal)
-        run: |
-          MC=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged.jar" | head -1)
-          for t in golden_apple apple; do echo "TEX $t"; unzip -p "$MC" "assets/minecraft/textures/item/$t.png" | base64 -w0; echo; done
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-armas
