@@ -42,5 +42,10 @@
   "item.diesirae.brujula_auxilio": "Brújula de auxilio",
   "item.diesirae.brujula_auxilio.desc1": "Agachado + clic derecho: elige un aliado en combate",
   "item.diesirae.brujula_auxilio.desc2": "Mantén clic derecho 3 s: te teletransporta a él",
-  "item.diesirae.brujula_auxilio.desc3": "No funciona si TÚ estás en combate · espera de 90 s"
+  "item.diesirae.brujula_auxilio.desc3": "No funciona si TÚ estás en combate · espera de 90 s",
+  "item.diesirae.manzana_cabeza_dorada": "Manzana de cabeza dorada",
+  "item.diesirae.manzana_cabeza_dorada.de": "Cabeza de %s",
+  "item.diesirae.manzana_cabeza_dorada.desc1": "Se come rápido · cura 4 corazones al instante",
+  "item.diesirae.manzana_cabeza_dorada.desc2": "Llena la saturación, absorción IV y quita efectos negativos",
+  "item.diesirae.manzana_cabeza_dorada.desc3": "Espera de 30 s · no sirve tu propia cabeza"
 }

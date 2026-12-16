@@ -24,6 +24,30 @@ public class ArmasConfig {
     public Disco disco = new Disco();
     public Estandarte estandarte = new Estandarte();
     public BrujulaAuxilio brujulaAuxilio = new BrujulaAuxilio();
+    public ManzanaCabeza manzanaCabeza = new ManzanaCabeza();
+
+    /** Manzana de cabeza dorada: pensada para ultra late game con regeneracion natural activa. */
+    public static class ManzanaCabeza {
+        /** Si se desactiva, se come como comida normal sin efectos extra. */
+        public boolean activado = true;
+        /** Segundos que tarda en comerse (la manzana dorada vanilla tarda 1.6). */
+        public double segundosComer = 1.0;
+        /** Vida que cura AL INSTANTE al terminar de comerla (2 = 1 corazon). */
+        public double curacionInstantanea = 8.0;
+        /** Llena la saturacion al maximo: con la regeneracion natural activa eso cura muy rapido durante unos segundos. */
+        public boolean llenarSaturacion = true;
+        /** Quita los efectos negativos (veneno, wither, debilidad, lentitud...). */
+        public boolean quitarEfectosNegativos = true;
+        /** Segundos de espera entre manzanas (se ve en la barra como cualquier cooldown vanilla). 0 = sin espera. */
+        public double segundosCooldown = 30.0;
+        /** No puedes comerte la manzana hecha con tu propia cabeza. */
+        public boolean bloquearPropiaCabeza = true;
+        /** Efectos al comerla (id del efecto, nivel desde 1, segundos). */
+        public java.util.List<Estandarte.Efecto> efectos = new java.util.ArrayList<>(java.util.List.of(
+            new Estandarte.Efecto("minecraft:absorption", 4, 120),
+            new Estandarte.Efecto("minecraft:regeneration", 3, 5),
+            new Estandarte.Efecto("minecraft:resistance", 1, 6)));
+    }
 
     public static class BrujulaAuxilio {
         /** Si se desactiva, la brujula no teletransporta. */
@@ -201,6 +225,7 @@ public class ArmasConfig {
         if (config.disco == null) config.disco = new Disco();
         if (config.estandarte == null) config.estandarte = new Estandarte();
         if (config.brujulaAuxilio == null) config.brujulaAuxilio = new BrujulaAuxilio();
+        if (config.manzanaCabeza == null) config.manzanaCabeza = new ManzanaCabeza();
         if (config.ojoDelJuicio == null) config.ojoDelJuicio = new OjoDelJuicio();
         if (config.totems == null) config.totems = new Totems();
         config.save();

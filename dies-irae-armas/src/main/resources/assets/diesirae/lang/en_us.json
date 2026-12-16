@@ -42,5 +42,10 @@
   "item.diesirae.brujula_auxilio": "Rescue Compass",
   "item.diesirae.brujula_auxilio.desc1": "Sneak + right click: choose an ally in combat",
   "item.diesirae.brujula_auxilio.desc2": "Hold right click 3 s: teleport to them",
-  "item.diesirae.brujula_auxilio.desc3": "Doesn't work while YOU are in combat · 90 s cooldown"
+  "item.diesirae.brujula_auxilio.desc3": "Doesn't work while YOU are in combat · 90 s cooldown",
+  "item.diesirae.manzana_cabeza_dorada": "Golden Head Apple",
+  "item.diesirae.manzana_cabeza_dorada.de": "Head of %s",
+  "item.diesirae.manzana_cabeza_dorada.desc1": "Quick to eat · heals 4 hearts instantly",
+  "item.diesirae.manzana_cabeza_dorada.desc2": "Fills saturation, Absorption IV and clears negative effects",
+  "item.diesirae.manzana_cabeza_dorada.desc3": "30 s cooldown · your own head doesn't work"
 }

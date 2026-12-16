@@ -74,10 +74,32 @@ public class DiesIraeArmas implements ModInitializer {
         LOGGER.info("Bolsa tenida OK: color {}", resultado.get(net.minecraft.core.component.DataComponents.DYED_COLOR));
     }
 
+    /** Craftea la manzana con una cabeza de jugador y comprueba que la receta sale y guarda el nombre del dueno. */
+    private static void auditarManzana(MinecraftServer server) {
+        var cabeza = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PLAYER_HEAD);
+        var perfil = net.minecraft.world.item.component.ResolvableProfile.createResolved(
+            new com.mojang.authlib.GameProfile(java.util.UUID.fromString("00000000-0000-0000-0000-0000000000aa"), "Caido"));
+        cabeza.set(net.minecraft.core.component.DataComponents.PROFILE, perfil);
+        var oro = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT);
+        var celdas = new java.util.ArrayList<net.minecraft.world.item.ItemStack>();
+        for (int i = 0; i < 9; i++) celdas.add(i == 4 ? cabeza : oro.copy());
+        var entrada = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, celdas);
+        var receta = server.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, entrada, server.overworld())
+            .orElseThrow(() -> new IllegalStateException("no hay receta para la manzana de cabeza"));
+        if (!receta.id().identifier().getPath().equals("manzana_cabeza_dorada"))
+            throw new IllegalStateException("la cabeza + oro da otra receta: " + receta.id());
+        var manzana = new net.minecraft.world.item.ItemStack(ArmasRegistro.MANZANA_CABEZA);
+        net.diesirae.armas.manzana.ManzanaCabezaItem.marcarDuenio(manzana, perfil);
+        var tag = manzana.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
+        if (!"Caido".equals(tag.getStringOr("diesirae_cabeza_nombre", ""))) throw new IllegalStateException("la manzana no guarda el nombre: " + tag);
+        if (!manzana.has(net.minecraft.core.component.DataComponents.FOOD)) throw new IllegalStateException("la manzana no se come");
+        LOGGER.info("Manzana de cabeza OK: {}", tag);
+    }
+
     /** Solo en CI: comprueba que las recetas cargan y cierra el servidor. */
     private static void auditarYSalir(MinecraftServer server) {
         try {
-            for (String receta : java.util.List.of("gancho", "bolsa_armadura", "perla_infinita", "casco_antiradiacion", "pechera_antiradiacion", "pantalones_antiradiacion", "botas_antiradiacion", "bolsa_armadura_tenida", "antimazo", "antimazo_larga", "ojo_del_juicio", "disco_cobre", "disco_hierro", "disco_oro", "disco_diamante", "disco_netherita", "estandarte_heroe", "totem_juicio", "brujula_auxilio")) {
+            for (String receta : java.util.List.of("gancho", "bolsa_armadura", "perla_infinita", "casco_antiradiacion", "pechera_antiradiacion", "pantalones_antiradiacion", "botas_antiradiacion", "bolsa_armadura_tenida", "antimazo", "antimazo_larga", "ojo_del_juicio", "disco_cobre", "disco_hierro", "disco_oro", "disco_diamante", "disco_netherita", "estandarte_heroe", "totem_juicio", "brujula_auxilio", "manzana_cabeza_dorada")) {
                 var clave = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("diesirae", receta));
                 if (server.getRecipeManager().byKey(clave).isEmpty())
                     throw new IllegalStateException("no se cargo la receta " + receta);
@@ -101,6 +123,9 @@ public class DiesIraeArmas implements ModInitializer {
                 throw new IllegalStateException("no se registro el estandarte");
             if (!BuiltInRegistries.ITEM.containsKey(ArmasRegistro.BRUJULA_ID.identifier()))
                 throw new IllegalStateException("no se registro la brujula de auxilio");
+            if (!BuiltInRegistries.ITEM.containsKey(ArmasRegistro.MANZANA_CABEZA_ID.identifier()))
+                throw new IllegalStateException("no se registro la manzana de cabeza dorada");
+            auditarManzana(server);
             var cfgEst = config().estandarte;
             if (net.diesirae.armas.estandarte.EstandarteItem.notasMelodia() != 19) throw new IllegalStateException("estandarte: melodia");
             if (cfgEst.efectos.size() != 4) throw new IllegalStateException("estandarte: efectos por defecto");

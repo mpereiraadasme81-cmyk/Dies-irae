@@ -1,5 +1,6 @@
 package net.diesirae.armas.gancho;
 
+import net.diesirae.armas.DiesIraeArmas;
 import net.diesirae.armas.antiradiacion.Antiradiacion;
 import net.diesirae.armas.bolsa.BolsaArmaduraItem;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -47,6 +48,8 @@ public final class ArmasRegistro {
     public static Item ESTANDARTE;
     public static final ResourceKey<Item> BRUJULA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "brujula_auxilio"));
     public static Item BRUJULA_AUXILIO;
+    public static final ResourceKey<Item> MANZANA_CABEZA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "manzana_cabeza_dorada"));
+    public static Item MANZANA_CABEZA;
     public static Item TOTEM_JUICIO;
     public static Item OJO_DEL_JUICIO;
     public static final java.util.List<Item> ANTIRADIACION = new java.util.ArrayList<>();
@@ -168,6 +171,21 @@ public final class ArmasRegistro {
                 Component.translatable("item.diesirae.brujula_auxilio.desc3").withStyle(ChatFormatting.DARK_GRAY))))
             .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "brujula_auxilio")))
             .setId(BRUJULA_ID)));
+
+        // Manzana de cabeza dorada: comida de ultra late game (efectos en manzana.ManzanaCabezaItem).
+        float segundosComer = (float) Math.max(0.1, DiesIraeArmas.config().manzanaCabeza.segundosComer);
+        MANZANA_CABEZA = Registry.register(BuiltInRegistries.ITEM, MANZANA_CABEZA_ID, new net.diesirae.armas.manzana.ManzanaCabezaItem(new Item.Properties()
+            .stacksTo(16)
+            .rarity(Rarity.EPIC)
+            .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationModifier(1.2f).alwaysEdible().build(),
+                net.minecraft.world.item.component.Consumables.defaultFood().consumeSeconds(segundosComer).build())
+            .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.manzana_cabeza_dorada.desc1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.manzana_cabeza_dorada.desc2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.manzana_cabeza_dorada.desc3").withStyle(ChatFormatting.DARK_GRAY))))
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "manzana_cabeza_dorada")))
+            .setId(MANZANA_CABEZA_ID)));
 
         // Discos arrojadizos: material, dano, durabilidad, encantabilidad.
         Object[][] discos = {
