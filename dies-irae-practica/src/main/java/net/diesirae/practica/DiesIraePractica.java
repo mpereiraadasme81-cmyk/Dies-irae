@@ -255,7 +255,7 @@ public class DiesIraePractica implements ModInitializer {
             }
             LOGGER.info("kit {}: {} objetos, {} pociones en shulkers, faltan (mods no cargados en CI): {}", m.id(), n, pociones, faltan);
             if (n < 4) throw new IllegalStateException("kit " + m.id() + " casi vacío");
-            boolean conExtras = m == Modo.DIESIRAE || m == Modo.DISCOS || m == Modo.GANCHO;
+            boolean conExtras = m == Modo.DIESIRAE;
             if (conExtras && pociones != 54) throw new IllegalStateException("kit " + m.id() + ": los shulkers tienen " + pociones + " pociones");
         }
         // Kit custom de un admin.

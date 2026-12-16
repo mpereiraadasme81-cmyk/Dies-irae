@@ -138,7 +138,7 @@ public final class Lobby {
         int[][] dirs = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
         for (int i = 0; i < 4; i++) {
             int px = cx + dirs[i][0] * 20, pz = cz + dirs[i][1] * 20;
-            pabellon(s, p, px, y, pz, b(colores[i], Blocks.QUARTZ_BLOCK), modos[i], dirs[i]);
+            pabellon(s, p, px, y, pz, b(colores[i], Blocks.QUARTZ_BLOCK), i < modos.length ? modos[i] : null, dirs[i]);
         }
 
         return new Vec3(cx + 0.5, y, cz + 7.5);
@@ -168,14 +168,19 @@ public final class Lobby {
         soporte.addTag(TAG);
         soporte.setNoGravity(true);
         soporte.setShowArms(true);
-        soporte.setCustomName(Component.literal(modo.nombre).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        soporte.setCustomName(Component.literal(modo == null ? "Contra bots" : modo.nombre).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         soporte.setCustomNameVisible(true);
         soporte.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
         soporte.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
         soporte.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
         soporte.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
-        soporte.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(modo.icono()));
-        if (modo.escudo) soporte.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+        if (modo == null) {
+            soporte.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.ZOMBIE_HEAD));
+            soporte.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        } else {
+            soporte.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(modo.icono()));
+            if (modo.escudo) soporte.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+        }
         s.addFreshEntity(soporte);
     }
 

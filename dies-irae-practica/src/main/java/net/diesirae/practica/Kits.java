@@ -158,62 +158,6 @@ public final class Kits {
                 if (antimazo.isEmpty()) faltan.add("Antimazo");
                 extras(s, inv, faltan);
             }
-            case "discos" -> {
-                inv.setItem(0, espada);
-                ItemStack net = disco(s, "netherita", faltan);
-                ItemStack dia = disco(s, "diamante", faltan);
-                ItemStack hie = disco(s, "hierro", faltan);
-                ItemStack oro = disco(s, "oro", faltan);
-                ItemStack cob = disco(s, "cobre", faltan);
-                if (net != null) { modMax(s, net, "rebote", faltan); modMax(s, net, "escarcha", faltan); inv.setItem(1, net); }
-                if (dia != null) { modMax(s, dia, "abanico", faltan); inv.setItem(2, dia); }
-                if (hie != null) { modMax(s, hie, "iman", faltan); inv.setItem(3, hie); }
-                if (oro != null) { Bots.encantar(s, oro, Enchantments.FIRE_ASPECT, 2); inv.setItem(4, oro); }
-                if (cob != null) inv.setItem(5, cob);
-                inv.setItem(6, new ItemStack(Items.GOLDEN_APPLE, 12));
-                inv.setItem(7, new ItemStack(Items.ENDER_PEARL, 16));
-                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
-                inv.setItem(9, new ItemStack(Items.COBWEB, 16));
-                inv.setItem(10, new ItemStack(Items.WATER_BUCKET));
-                for (int i = 0; i < 6; i++) inv.add(pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1));
-                extras(s, inv, faltan);
-            }
-            case "gancho" -> {
-                ItemStack densidad = enc(s, new ItemStack(Items.MACE), Enchantments.DENSITY, 5, Enchantments.WIND_BURST, 1);
-                inv.setItem(0, espada);
-                Optional<Item> g = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("diesirae", "gancho"));
-                if (g.isPresent() && g.get() != Items.AIR) {
-                    ItemStack gancho = enc(s, new ItemStack(g.get()), Enchantments.UNBREAKING, 3, null, 0);
-                    modMax(s, gancho, "alcance", faltan);
-                    modMax(s, gancho, "retraccion", faltan);
-                    modMax(s, gancho, "doble_cadena", faltan);
-                    inv.setItem(1, gancho);
-                } else faltan.add("Gancho");
-                inv.setItem(2, densidad);
-                inv.setItem(3, hacha);
-                inv.setItem(4, new ItemStack(Items.WIND_CHARGE, 64));
-                inv.setItem(5, new ItemStack(Items.ENDER_PEARL, 16));
-                inv.setItem(6, new ItemStack(Items.GOLDEN_APPLE, 12));
-                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
-                inv.setItem(9, new ItemStack(Items.WATER_BUCKET));
-                for (int i = 0; i < 6; i++) inv.add(pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1));
-                extras(s, inv, faltan);
-            }
-            case "construccion" -> {
-                inv.setItem(0, espada);
-                inv.setItem(1, hacha);
-                inv.setItem(2, new ItemStack(Items.COBBLESTONE, 64));
-                inv.setItem(3, new ItemStack(Items.WATER_BUCKET));
-                inv.setItem(4, new ItemStack(Items.LAVA_BUCKET));
-                inv.setItem(5, new ItemStack(Items.COBWEB, 16));
-                inv.setItem(6, new ItemStack(Items.ENDER_PEARL, 8));
-                inv.setItem(7, new ItemStack(Items.GOLDEN_APPLE, 8));
-                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
-                inv.setItem(9, new ItemStack(Items.COBBLESTONE, 64));
-                inv.setItem(10, new ItemStack(Items.WATER_BUCKET));
-                inv.setItem(11, new ItemStack(Items.LAVA_BUCKET));
-                inv.setItem(12, enc(s, new ItemStack(Items.DIAMOND_PICKAXE), Enchantments.EFFICIENCY, 5, Enchantments.UNBREAKING, 3));
-            }
             default -> inv.setItem(0, espada);
         }
     }
