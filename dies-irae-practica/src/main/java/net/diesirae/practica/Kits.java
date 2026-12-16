@@ -97,25 +97,65 @@ public final class Kits {
                 for (int i = 0; i < 4; i++) inv.setItem(11 + i, pocion(Items.SPLASH_POTION, Potions.LONG_FIRE_RESISTANCE, 1));
             }
             case "diesirae" -> {
+                // Espada: Vampirismo + Filo V + Aspecto ígneo II. Hacha: Desangrado.
                 if (!encantarMod(s, espada, "vampirismo")) faltan.add("Vampirismo");
+                Bots.encantar(s, espada, Enchantments.FIRE_ASPECT, 2);
                 if (!encantarMod(s, hacha, "desangrado")) faltan.add("Desangrado");
+                // Dos ganchos: Densidad V + Ráfaga de viento I, y Brecha IV + Retracción.
+                Optional<Item> g = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("diesirae", "gancho"));
+                Item baseG = g.isPresent() && g.get() != Items.AIR ? g.get() : Items.MACE;
+                if (baseG == Items.MACE) faltan.add("Gancho");
+                ItemStack ganchoDensidad = enc(s, new ItemStack(baseG), Enchantments.DENSITY, 5, Enchantments.WIND_BURST, 1);
+                Bots.encantar(s, ganchoDensidad, Enchantments.UNBREAKING, 3);
+                ItemStack ganchoBrecha = enc(s, new ItemStack(baseG), Enchantments.BREACH, 4, Enchantments.UNBREAKING, 3);
+                modMax(s, ganchoBrecha, "retraccion", faltan);
+                // Lanza: Embestida III + Jabalina + Filo V.
+                Optional<Item> lanzaItem = BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace("netherite_spear"));
+                ItemStack lanza;
+                if (lanzaItem.isPresent() && lanzaItem.get() != Items.AIR) {
+                    lanza = enc(s, new ItemStack(lanzaItem.get()), Enchantments.SHARPNESS, 5, Enchantments.UNBREAKING, 3);
+                    encVanilla(s, lanza, "lunge", 3, faltan);
+                    modMax(s, lanza, "jabalina", faltan);
+                } else {
+                    faltan.add("Lanza de netherita");
+                    lanza = ItemStack.EMPTY;
+                }
                 ItemStack tridente = enc(s, new ItemStack(Items.TRIDENT), Enchantments.RIPTIDE, 3, Enchantments.IMPALING, 5);
                 Bots.encantar(s, tridente, Enchantments.UNBREAKING, 3);
                 modMax(s, tridente, "diluvio", faltan);
+                // Dos discos distintos: Rebote + Escarcha, y Abanico + Imán.
+                ItemStack discoRebote = disco(s, "netherita", faltan);
+                ItemStack discoAbanico = disco(s, "diamante", faltan);
+                if (discoRebote != null) { modMax(s, discoRebote, "rebote", faltan); modMax(s, discoRebote, "escarcha", faltan); }
+                if (discoAbanico != null) { modMax(s, discoAbanico, "abanico", faltan); modMax(s, discoAbanico, "iman", faltan); }
+
                 inv.setItem(0, espada);
                 inv.setItem(1, hacha);
-                inv.setItem(2, mazo);
-                ponerMod(inv, 3, "gancho", "Gancho", faltan);
-                ponerMod(inv, 4, "perla_infinita", "Perla infinita", faltan);
-                inv.setItem(5, new ItemStack(Items.GOLDEN_APPLE, 16));
-                inv.setItem(6, tridente);
+                inv.setItem(2, ganchoDensidad);
+                inv.setItem(3, ganchoBrecha);
+                inv.setItem(4, lanza);
+                ponerMod(inv, 5, "perla_infinita", "Perla infinita", faltan);
+                inv.setItem(6, new ItemStack(Items.GOLDEN_APPLE, 64));
                 inv.setItem(7, new ItemStack(Items.WIND_CHARGE, 64));
-                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
-                ponerMod(inv, 9, "estandarte_heroe", "Estandarte del héroe", faltan);
-                ponerMod(inv, 10, "brujula_auxilio", "Brújula de auxilio", faltan);
-                ponerMod(inv, 11, "totem_juicio", "Tótem del Juicio", faltan);
-                inv.setItem(12, new ItemStack(Items.WATER_BUCKET));
-                for (int i = 0; i < 8; i++) inv.add(pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1));
+                inv.setItem(8, tridente);
+                inv.setItem(9, new ItemStack(Items.WIND_CHARGE, 64));
+                inv.setItem(10, new ItemStack(Items.WIND_CHARGE, 64));
+                if (discoRebote != null) inv.setItem(11, discoRebote);
+                if (discoAbanico != null) inv.setItem(12, discoAbanico);
+                ponerMod(inv, 13, "estandarte_heroe", "Estandarte del héroe", faltan);
+                ponerMod(inv, 14, "brujula_auxilio", "Brújula de auxilio", faltan);
+                ponerMod(inv, 15, "totem_juicio", "Tótem del Juicio", faltan);
+                inv.setItem(16, new ItemStack(Items.WATER_BUCKET));
+                // Sin carne: las 64 manzanas alcanzan y así caben la bolsa y los 2 shulkers.
+                // Pociones arrojadizas: Fuerza II, Velocidad II, Resistencia al fuego 8 min, Antimazo 8 min.
+                Optional<Holder.Reference<Potion>> antimazo = BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath("diesirae", "long_antimazo"));
+                for (int i = 0; i < 4; i++) {
+                    inv.setItem(18 + i, pocion(Items.SPLASH_POTION, Potions.STRONG_STRENGTH, 1));
+                    inv.setItem(22 + i, pocion(Items.SPLASH_POTION, Potions.STRONG_SWIFTNESS, 1));
+                    inv.setItem(27 + i, pocion(Items.SPLASH_POTION, Potions.LONG_FIRE_RESISTANCE, 1));
+                    if (antimazo.isPresent()) inv.setItem(31 + i, pocion(Items.SPLASH_POTION, antimazo.get(), 1));
+                }
+                if (antimazo.isEmpty()) faltan.add("Antimazo");
                 extras(s, inv, faltan);
             }
             case "discos" -> {
@@ -176,6 +216,14 @@ public final class Kits {
             }
             default -> inv.setItem(0, espada);
         }
+    }
+
+    /** Encantamiento vanilla buscado por id (por si la constante no existe en esta versión). */
+    private static void encVanilla(ServerLevel s, ItemStack st, String id, int nivel, List<String> faltan) {
+        ResourceKey<Enchantment> clave = ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace(id));
+        var h = s.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(clave);
+        if (h.isPresent()) st.enchant(h.get(), nivel);
+        else faltan.add(id);
     }
 
     private static void ponerMod(Inventory inv, int hueco, String id, String nombre, List<String> faltan) {
