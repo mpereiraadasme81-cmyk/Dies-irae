@@ -227,7 +227,7 @@ public class DiesIraePractica implements ModInitializer {
             LOGGER.info("tipo de mundo diesirae:practica registrado");
             EXHIBICIONES.add(Practica.exhibicion(Modo.ESPADA, 1, 4));
             EXHIBICIONES.add(Practica.exhibicion(Modo.MAZO, 2, 3));
-            EXHIBICIONES.add(Practica.exhibicion(Modo.HACHA, 5, 2));
+            EXHIBICIONES.add(Practica.exhibicion(Modo.ESPADA, 5, 2));
             for (Practica.Partida pa : EXHIBICIONES) {
                 if (pa == null) throw new IllegalStateException("no se pudo crear la exhibición");
                 if (pa.parts.size() != pa.tamano * 2) throw new IllegalStateException("faltan bots en la exhibición " + pa.modo);

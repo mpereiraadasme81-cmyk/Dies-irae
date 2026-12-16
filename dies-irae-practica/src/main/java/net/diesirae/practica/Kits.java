@@ -73,17 +73,6 @@ public final class Kits {
                     inv.setItem(18 + i, pocion(Items.SPLASH_POTION, Potions.STRONG_SWIFTNESS, 1));
                 }
             }
-            case "hacha" -> {
-                ItemStack arco = enc(s, new ItemStack(Items.BOW), Enchantments.POWER, 5, Enchantments.PUNCH, 1);
-                Bots.encantar(s, arco, Enchantments.UNBREAKING, 3);
-                inv.setItem(0, hacha);
-                inv.setItem(1, espada);
-                inv.setItem(2, arco);
-                inv.setItem(3, new ItemStack(Items.GOLDEN_APPLE, 8));
-                inv.setItem(4, new ItemStack(Items.ENDER_PEARL, 8));
-                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
-                inv.setItem(9, new ItemStack(Items.ARROW, 32));
-            }
             case "mazo" -> {
                 ItemStack brecha = enc(s, new ItemStack(Items.MACE), Enchantments.BREACH, 4, Enchantments.UNBREAKING, 3);
                 ItemStack densidad = enc(s, new ItemStack(Items.MACE), Enchantments.DENSITY, 5, Enchantments.WIND_BURST, 3);
