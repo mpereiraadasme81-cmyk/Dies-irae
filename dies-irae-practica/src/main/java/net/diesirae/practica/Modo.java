@@ -14,15 +14,15 @@ import java.util.Locale;
  * Los de serie están aquí; los kits custom que crean los admins (/practica kit crear) se añaden como modos más.
  */
 public final class Modo {
-    public static final Modo ESPADA = new Modo("espada", "Espada", "minecraft:netherite_sword", Estilo.ESPADA, false, "Solo espada y armadura: combos, críticos y w-tap.");
-    public static final Modo HACHA = new Modo("hacha", "Hacha", "minecraft:netherite_axe", Estilo.HACHA, true, "Hacha, espada y escudo: rompe el escudo y castiga.");
-    public static final Modo MAZO = new Modo("mazo", "Mazo", "minecraft:mace", Estilo.MAZO, true, "Mazo, cargas de viento, hacha y escudo.");
+    public static final Modo ESPADA = new Modo("espada", "Espada", "minecraft:netherite_sword", Estilo.ESPADA, false, "Estilo NoDebuff: espada, pociones de curación y velocidad.");
+    public static final Modo HACHA = new Modo("hacha", "Hacha", "minecraft:netherite_axe", Estilo.HACHA, true, "Hacha, espada, escudo y arco: rompe el escudo y castiga.");
+    public static final Modo MAZO = new Modo("mazo", "Mazo", "minecraft:mace", Estilo.MAZO, true, "Dos mazos (Densidad y Brecha), cargas de viento y escudo.");
     public static final Modo DIESIRAE = new Modo("diesirae", "Dies Irae", "minecraft:nether_star", Estilo.ESPADA, true, "El kit del servidor real, con los objetos de Dies Irae.");
-    public static final Modo DISCOS = new Modo("discos", "Discos", "diesirae:disco_netherita", Estilo.ESPADA, true, "Discos con Rebote, Escarcha, Imán y Abanico.");
-    public static final Modo GANCHO = new Modo("gancho", "Gancho", "diesirae:gancho", Estilo.MAZO, true, "Gancho con Alcance, Retracción y Doble cadena.");
-    public static final Modo TRIDENTE = new Modo("tridente", "Lanza y tridente", "minecraft:trident", Estilo.ESPADA, true, "Lanza con Jabalina y Sangría, tridentes con Diluvio y Ancla.");
+    public static final Modo DISCOS = new Modo("discos", "Discos", "diesirae:disco_netherita", Estilo.ESPADA, true, "Los 5 discos con Rebote, Escarcha, Abanico, Imán y Aspecto ígneo.");
+    public static final Modo GANCHO = new Modo("gancho", "Gancho", "diesirae:gancho", Estilo.MAZO, true, "Gancho y mazo: engancha y cáele encima.");
+    public static final Modo CONSTRUCCION = new Modo("construccion", "Construcción", "minecraft:cobblestone", Estilo.ESPADA, false, "Bloques, cubos y telarañas: clutches y defensa.");
 
-    public static final List<Modo> DE_SERIE = List.of(ESPADA, HACHA, MAZO, DIESIRAE, DISCOS, GANCHO, TRIDENTE);
+    public static final List<Modo> DE_SERIE = List.of(ESPADA, HACHA, MAZO, DIESIRAE, DISCOS, GANCHO, CONSTRUCCION);
 
     private final String id;
     public final String nombre;

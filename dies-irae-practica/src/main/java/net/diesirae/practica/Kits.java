@@ -61,123 +61,125 @@ public final class Kits {
 
         switch (modo.id()) {
             case "espada" -> {
+                // NoDebuff: espada, curación II arrojadiza y velocidad II.
                 inv.setItem(0, espada);
-                inv.setItem(1, new ItemStack(Items.GOLDEN_APPLE, 4));
-                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 32));
+                inv.setItem(1, new ItemStack(Items.ENDER_PEARL, 16));
+                inv.setItem(2, pocion(Items.SPLASH_POTION, Potions.STRONG_SWIFTNESS, 1));
+                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
+                for (int i = 0; i < 3; i++) inv.setItem(9 + i, pocion(Items.SPLASH_POTION, Potions.STRONG_SWIFTNESS, 1));
+                for (int i = 3; i <= 7; i++) inv.setItem(i, pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1));
+                for (int i = 0; i < 24; i++) inv.add(pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1)); // llena el inventario (29 en total)
             }
             case "hacha" -> {
+                ItemStack arco = enc(s, new ItemStack(Items.BOW), Enchantments.POWER, 5, Enchantments.PUNCH, 1);
+                Bots.encantar(s, arco, Enchantments.UNBREAKING, 3);
                 inv.setItem(0, hacha);
                 inv.setItem(1, espada);
-                inv.setItem(2, new ItemStack(Items.BOW));
-                inv.setItem(3, new ItemStack(Items.GOLDEN_APPLE, 6));
-                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 32));
-                inv.setItem(9, new ItemStack(Items.ARROW, 16));
+                inv.setItem(2, arco);
+                inv.setItem(3, new ItemStack(Items.GOLDEN_APPLE, 8));
+                inv.setItem(4, new ItemStack(Items.ENDER_PEARL, 8));
+                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
+                inv.setItem(9, new ItemStack(Items.ARROW, 32));
             }
             case "mazo" -> {
+                ItemStack brecha = enc(s, new ItemStack(Items.MACE), Enchantments.BREACH, 4, Enchantments.UNBREAKING, 3);
+                ItemStack densidad = enc(s, new ItemStack(Items.MACE), Enchantments.DENSITY, 5, Enchantments.WIND_BURST, 3);
+                Bots.encantar(s, densidad, Enchantments.UNBREAKING, 3);
                 inv.setItem(0, espada);
-                inv.setItem(1, hacha);
-                inv.setItem(2, mazo);
-                inv.setItem(3, new ItemStack(Items.WIND_CHARGE, 64));
-                inv.setItem(4, new ItemStack(Items.ENDER_PEARL, 8));
-                inv.setItem(5, new ItemStack(Items.GOLDEN_APPLE, 8));
-                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 32));
+                inv.setItem(1, densidad);
+                inv.setItem(2, brecha);
+                inv.setItem(3, hacha);
+                inv.setItem(4, new ItemStack(Items.WIND_CHARGE, 64));
+                inv.setItem(5, new ItemStack(Items.ENDER_PEARL, 16));
+                inv.setItem(6, new ItemStack(Items.GOLDEN_APPLE, 12));
+                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
             }
             case "diesirae" -> {
                 if (!encantarMod(s, espada, "vampirismo")) faltan.add("Vampirismo");
                 if (!encantarMod(s, hacha, "desangrado")) faltan.add("Desangrado");
+                ItemStack tridente = enc(s, new ItemStack(Items.TRIDENT), Enchantments.RIPTIDE, 3, Enchantments.IMPALING, 5);
+                Bots.encantar(s, tridente, Enchantments.UNBREAKING, 3);
+                modMax(s, tridente, "diluvio", faltan);
                 inv.setItem(0, espada);
                 inv.setItem(1, hacha);
-                inv.setItem(2, new ItemStack(Items.GOLDEN_APPLE, 16));
-                inv.setItem(3, new ItemStack(Items.ENDER_PEARL, 16));
-                inv.setItem(4, pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 4));
-                inv.setItem(5, new ItemStack(Items.COOKED_BEEF, 64));
-                inv.setItem(6, mazo);
+                inv.setItem(2, mazo);
+                ponerMod(inv, 3, "gancho", "Gancho", faltan);
+                ponerMod(inv, 4, "perla_infinita", "Perla infinita", faltan);
+                inv.setItem(5, new ItemStack(Items.GOLDEN_APPLE, 16));
+                inv.setItem(6, tridente);
                 inv.setItem(7, new ItemStack(Items.WIND_CHARGE, 64));
-                inv.setItem(8, new ItemStack(Items.WATER_BUCKET));
-                inv.add(pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 8));
-                inv.add(new ItemStack(Items.COBWEB, 16));
-                darMod(inv, "gancho", "Gancho", faltan);
-                darMod(inv, "perla_infinita", "Perla infinita", faltan);
-                darMod(inv, "estandarte_heroe", "Estandarte del héroe", faltan);
-                darMod(inv, "brujula_auxilio", "Brújula de auxilio", faltan);
-                darMod(inv, "totem_juicio", "Tótem del Juicio", faltan);
-                Optional<Holder.Reference<Potion>> antimazo = BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath("diesirae", "antimazo"));
-                if (antimazo.isPresent()) inv.add(pocion(Items.POTION, antimazo.get(), 3));
-                ItemStack tridente = enc(s, new ItemStack(Items.TRIDENT), Enchantments.LOYALTY, 3, Enchantments.UNBREAKING, 3);
-                if (!encantarMod(s, tridente, "diluvio")) {
-                    faltan.add("Diluvio");
-                    tridente = enc(s, new ItemStack(Items.TRIDENT), Enchantments.RIPTIDE, 3, Enchantments.UNBREAKING, 3);
-                }
-                inv.add(tridente);
+                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
+                ponerMod(inv, 9, "estandarte_heroe", "Estandarte del héroe", faltan);
+                ponerMod(inv, 10, "brujula_auxilio", "Brújula de auxilio", faltan);
+                ponerMod(inv, 11, "totem_juicio", "Tótem del Juicio", faltan);
+                inv.setItem(12, new ItemStack(Items.WATER_BUCKET));
+                for (int i = 0; i < 8; i++) inv.add(pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1));
                 extras(s, inv, faltan);
             }
             case "discos" -> {
                 inv.setItem(0, espada);
                 ItemStack net = disco(s, "netherita", faltan);
                 ItemStack dia = disco(s, "diamante", faltan);
+                ItemStack hie = disco(s, "hierro", faltan);
                 ItemStack oro = disco(s, "oro", faltan);
+                ItemStack cob = disco(s, "cobre", faltan);
                 if (net != null) { modMax(s, net, "rebote", faltan); modMax(s, net, "escarcha", faltan); inv.setItem(1, net); }
-                if (dia != null) { modMax(s, dia, "abanico", faltan); modMax(s, dia, "iman", faltan); inv.setItem(2, dia); }
-                if (oro != null) { Bots.encantar(s, oro, Enchantments.FIRE_ASPECT, 2); modMax(s, oro, "iman", faltan); inv.setItem(3, oro); }
-                inv.setItem(4, new ItemStack(Items.GOLDEN_APPLE, 12));
-                inv.setItem(5, new ItemStack(Items.ENDER_PEARL, 16));
-                inv.setItem(6, pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1));
-                inv.setItem(7, new ItemStack(Items.COOKED_BEEF, 64));
-                inv.setItem(8, new ItemStack(Items.WATER_BUCKET));
+                if (dia != null) { modMax(s, dia, "abanico", faltan); inv.setItem(2, dia); }
+                if (hie != null) { modMax(s, hie, "iman", faltan); inv.setItem(3, hie); }
+                if (oro != null) { Bots.encantar(s, oro, Enchantments.FIRE_ASPECT, 2); inv.setItem(4, oro); }
+                if (cob != null) inv.setItem(5, cob);
+                inv.setItem(6, new ItemStack(Items.GOLDEN_APPLE, 12));
+                inv.setItem(7, new ItemStack(Items.ENDER_PEARL, 16));
+                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
+                inv.setItem(9, new ItemStack(Items.COBWEB, 16));
+                inv.setItem(10, new ItemStack(Items.WATER_BUCKET));
                 for (int i = 0; i < 6; i++) inv.add(pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1));
-                inv.add(new ItemStack(Items.COBWEB, 16));
                 extras(s, inv, faltan);
             }
             case "gancho" -> {
+                ItemStack densidad = enc(s, new ItemStack(Items.MACE), Enchantments.DENSITY, 5, Enchantments.WIND_BURST, 1);
                 inv.setItem(0, espada);
                 Optional<Item> g = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("diesirae", "gancho"));
-                if (g.isPresent()) {
+                if (g.isPresent() && g.get() != Items.AIR) {
                     ItemStack gancho = enc(s, new ItemStack(g.get()), Enchantments.UNBREAKING, 3, null, 0);
                     modMax(s, gancho, "alcance", faltan);
                     modMax(s, gancho, "retraccion", faltan);
                     modMax(s, gancho, "doble_cadena", faltan);
                     inv.setItem(1, gancho);
                 } else faltan.add("Gancho");
-                inv.setItem(2, hacha);
-                inv.setItem(3, mazo);
+                inv.setItem(2, densidad);
+                inv.setItem(3, hacha);
                 inv.setItem(4, new ItemStack(Items.WIND_CHARGE, 64));
                 inv.setItem(5, new ItemStack(Items.ENDER_PEARL, 16));
                 inv.setItem(6, new ItemStack(Items.GOLDEN_APPLE, 12));
-                inv.setItem(7, new ItemStack(Items.COOKED_BEEF, 64));
-                inv.setItem(8, new ItemStack(Items.WATER_BUCKET));
+                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
+                inv.setItem(9, new ItemStack(Items.WATER_BUCKET));
                 for (int i = 0; i < 6; i++) inv.add(pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1));
                 extras(s, inv, faltan);
             }
-            case "tridente" -> {
-                Optional<Item> lanzaItem = BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace("netherite_spear"));
-                if (lanzaItem.isPresent() && lanzaItem.get() != Items.AIR) {
-                    ItemStack lanza = enc(s, new ItemStack(lanzaItem.get()), Enchantments.SHARPNESS, 5, Enchantments.UNBREAKING, 3);
-                    modMax(s, lanza, "jabalina", faltan);
-                    modMax(s, lanza, "sangria", faltan);
-                    inv.setItem(0, lanza);
-                } else {
-                    faltan.add("Lanza de netherita");
-                    inv.setItem(0, espada.copy());
-                }
-                ItemStack riptide = enc(s, new ItemStack(Items.TRIDENT), Enchantments.RIPTIDE, 3, Enchantments.IMPALING, 5);
-                Bots.encantar(s, riptide, Enchantments.UNBREAKING, 3);
-                modMax(s, riptide, "diluvio", faltan);
-                ItemStack leal = enc(s, new ItemStack(Items.TRIDENT), Enchantments.LOYALTY, 3, Enchantments.IMPALING, 5);
-                Bots.encantar(s, leal, Enchantments.UNBREAKING, 3);
-                modMax(s, leal, "ancla", faltan);
-                inv.setItem(1, riptide);
-                inv.setItem(2, leal);
-                inv.setItem(3, espada);
-                inv.setItem(4, new ItemStack(Items.GOLDEN_APPLE, 12));
-                inv.setItem(5, new ItemStack(Items.ENDER_PEARL, 16));
-                inv.setItem(6, pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1));
-                inv.setItem(7, new ItemStack(Items.COOKED_BEEF, 64));
-                inv.setItem(8, new ItemStack(Items.WATER_BUCKET));
-                for (int i = 0; i < 6; i++) inv.add(pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1));
-                extras(s, inv, faltan);
+            case "construccion" -> {
+                inv.setItem(0, espada);
+                inv.setItem(1, hacha);
+                inv.setItem(2, new ItemStack(Items.COBBLESTONE, 64));
+                inv.setItem(3, new ItemStack(Items.WATER_BUCKET));
+                inv.setItem(4, new ItemStack(Items.LAVA_BUCKET));
+                inv.setItem(5, new ItemStack(Items.COBWEB, 16));
+                inv.setItem(6, new ItemStack(Items.ENDER_PEARL, 8));
+                inv.setItem(7, new ItemStack(Items.GOLDEN_APPLE, 8));
+                inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
+                inv.setItem(9, new ItemStack(Items.COBBLESTONE, 64));
+                inv.setItem(10, new ItemStack(Items.WATER_BUCKET));
+                inv.setItem(11, new ItemStack(Items.LAVA_BUCKET));
+                inv.setItem(12, enc(s, new ItemStack(Items.DIAMOND_PICKAXE), Enchantments.EFFICIENCY, 5, Enchantments.UNBREAKING, 3));
             }
             default -> inv.setItem(0, espada);
         }
+    }
+
+    private static void ponerMod(Inventory inv, int hueco, String id, String nombre, List<String> faltan) {
+        Optional<Item> item = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("diesirae", id));
+        if (item.isPresent() && item.get() != Items.AIR) inv.setItem(hueco, new ItemStack(item.get()));
+        else faltan.add(nombre);
     }
 
     /** Bolsa con una armadura de repuesto y 2 shulkers de pociones (kits de Dies Irae). */
