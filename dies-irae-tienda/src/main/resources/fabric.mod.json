@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-tienda",
+  "version": "${version}",
+  "name": "Dies Irae - Tienda",
+  "description": "Tienda con dos monedas: Almas (kills de jugadores) y Esencia (jefes y ventas), con pantalla propia. Hay que instalarlo en el servidor y en el cliente.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.diesirae.tienda.DiesIraeTienda"],
+    "client": ["net.diesirae.tienda.cliente.DiesIraeTiendaCliente"]
+  },
+  "mixins": ["dies-irae-tienda.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
