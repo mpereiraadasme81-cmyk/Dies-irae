@@ -56,17 +56,9 @@ jobs:
           mkdir -p dies-irae-config/run/mods otros
           # Los que estan en esta rama
           (gradle build -x test --stacktrace -q) && cp $(ls build/libs/*.jar | grep -v sources) dies-irae-config/run/mods/
-          for m in dies-irae-armas dies-irae-tormenta dies-irae-episodios dies-irae-encantamientos; do
+          for m in dies-irae-armas dies-irae-tormenta dies-irae-episodios dies-irae-encantamientos dies-irae-aldeanos dies-irae-sintradeos dies-irae-tienda; do
             (cd $m && gradle build --stacktrace -q)
             cp $(ls $m/build/libs/*.jar | grep -v sources) dies-irae-config/run/mods/
-          done
-          # Los que aun estan en sus PR
-          for par in aldeanos:9o2jr2 sintradeos:nn8a8d tienda:t0p6rr; do
-            m=dies-irae-${par%%:*}; rama=claude/project-thread-${par##*:}
-            git fetch -q origin $rama
-            git archive FETCH_HEAD $m | tar -x -C otros
-            (cd otros/$m && gradle build --stacktrace -q)
-            cp $(ls otros/$m/build/libs/*.jar | grep -v sources) dies-irae-config/run/mods/
           done
           ls -la dies-irae-config/run/mods
       - name: Arrancar servidor y auditar
@@ -99,17 +91,9 @@ jobs:
           mkdir -p dies-irae-config/build/run/clientGameTest/mods otros
           # Los que estan en esta rama
           (gradle build -x test --stacktrace -q) && cp $(ls build/libs/*.jar | grep -v sources) dies-irae-config/build/run/clientGameTest/mods/
-          for m in dies-irae-armas dies-irae-tormenta dies-irae-episodios dies-irae-encantamientos; do
+          for m in dies-irae-armas dies-irae-tormenta dies-irae-episodios dies-irae-encantamientos dies-irae-aldeanos dies-irae-sintradeos dies-irae-tienda; do
             (cd $m && gradle build --stacktrace -q)
             cp $(ls $m/build/libs/*.jar | grep -v sources) dies-irae-config/build/run/clientGameTest/mods/
-          done
-          # Los que aun estan en sus PR
-          for par in aldeanos:9o2jr2 sintradeos:nn8a8d tienda:t0p6rr; do
-            m=dies-irae-${par%%:*}; rama=claude/project-thread-${par##*:}
-            git fetch -q origin $rama
-            git archive FETCH_HEAD $m | tar -x -C otros
-            (cd otros/$m && gradle build --stacktrace -q)
-            cp $(ls otros/$m/build/libs/*.jar | grep -v sources) dies-irae-config/build/run/clientGameTest/mods/
           done
           ls -la dies-irae-config/build/run/clientGameTest/mods
       - name: Cliente de prueba
