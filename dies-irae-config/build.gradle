@@ -1,0 +1,47 @@
+plugins {
+    // 26.x no esta ofuscado: se usa fabric-loom (sin remap ni mappings)
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
+
+// Prueba con un cliente de verdad (CI): abre el menu, cambia valores, guarda y comprueba que el servidor los aplica.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "dies-irae-config-prueba"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+        clearRunDirectory = false
+    }
+}
+
+// Como la CI de Fabric API: Vulkan por software (lavapipe) sin pantalla.
+loom {
+    runs {
+        clientGameTest {
+            vmArg "-Drenderpearl.vulkan.allowcpudevice=true"
+        }
+    }
+}

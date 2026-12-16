@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-config",
+  "version": "${version}",
+  "name": "Dies Irae - Configuración",
+  "description": "Menú in-game (/diesirae) para que los admins cambien la configuración de todos los mods Dies Irae. Los cambios se guardan y se aplican en el servidor al momento. Hay que instalarlo en el servidor y en el cliente.",
+  "authors": [
+    "Martín"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.diesirae.config.DiesIraeConfig"
+    ],
+    "client": [
+      "net.diesirae.config.cliente.DiesIraeConfigCliente"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
