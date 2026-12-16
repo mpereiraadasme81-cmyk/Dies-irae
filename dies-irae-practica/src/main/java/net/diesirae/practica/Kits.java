@@ -61,14 +61,17 @@ public final class Kits {
 
         switch (modo.id()) {
             case "espada" -> {
-                // NoDebuff: espada, curación II arrojadiza y velocidad II.
+                // Espada, manzanas y pociones arrojadizas de Fuerza II y Velocidad II.
                 inv.setItem(0, espada);
-                inv.setItem(1, new ItemStack(Items.ENDER_PEARL, 16));
-                inv.setItem(2, pocion(Items.SPLASH_POTION, Potions.STRONG_SWIFTNESS, 1));
+                inv.setItem(1, new ItemStack(Items.GOLDEN_APPLE, 8));
+                inv.setItem(2, pocion(Items.SPLASH_POTION, Potions.STRONG_STRENGTH, 1));
+                inv.setItem(3, pocion(Items.SPLASH_POTION, Potions.STRONG_SWIFTNESS, 1));
+                inv.setItem(4, new ItemStack(Items.ENDER_PEARL, 16));
                 inv.setItem(8, new ItemStack(Items.COOKED_BEEF, 64));
-                for (int i = 0; i < 3; i++) inv.setItem(9 + i, pocion(Items.SPLASH_POTION, Potions.STRONG_SWIFTNESS, 1));
-                for (int i = 3; i <= 7; i++) inv.setItem(i, pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1));
-                for (int i = 0; i < 24; i++) inv.add(pocion(Items.SPLASH_POTION, Potions.STRONG_HEALING, 1)); // llena el inventario (29 en total)
+                for (int i = 0; i < 5; i++) {
+                    inv.setItem(9 + i, pocion(Items.SPLASH_POTION, Potions.STRONG_STRENGTH, 1));
+                    inv.setItem(18 + i, pocion(Items.SPLASH_POTION, Potions.STRONG_SWIFTNESS, 1));
+                }
             }
             case "hacha" -> {
                 ItemStack arco = enc(s, new ItemStack(Items.BOW), Enchantments.POWER, 5, Enchantments.PUNCH, 1);
