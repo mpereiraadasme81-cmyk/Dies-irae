@@ -74,7 +74,8 @@ public final class Explosivos {
         c.level = level;
         c.bloque = bloque.immutable();
         c.cara = cara;
-        c.ticksTotales = c.ticksRestantes = 20 * Math.max(1, tipo == Tipo.C4 ? DiesIraeRaideos.config().segundosC4 : DiesIraeRaideos.config().segundosPolvora);
+        // El C4 (como en ARK) no tiene mecha: espera armado hasta que su dueno aprieta el mando.
+        c.ticksTotales = c.ticksRestantes = tipo == Tipo.C4 ? -1 : 20 * Math.max(1, DiesIraeRaideos.config().segundosPolvora);
         c.colocador = colocador;
         c.objeto = objeto.copyWithCount(1);
 
@@ -90,6 +91,25 @@ public final class Explosivos {
         c.visual = d;
         CARGAS.add(c);
         level.playSound(null, centro.x, centro.y, centro.z, SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 0.8f, tipo == Tipo.C4 ? 1.4f : 1.0f);
+    }
+
+    /** Mando de C4: detona todos los C4 de ese jugador a su alcance. Devuelve cuantos. */
+    public static int detonar(ServerLevel level, UUID dueno, Vec3 desde) {
+        double alcance = DiesIraeRaideos.config().alcanceMando;
+        int n = 0;
+        for (Carga c : CARGAS) {
+            if (c.tipo != Tipo.C4 || c.ticksRestantes >= 0 || c.level != level || !c.colocador.equals(dueno)) continue;
+            if (c.visual == null || c.visual.position().distanceTo(desde) > alcance) continue;
+            c.ticksRestantes = Math.max(1, DiesIraeRaideos.config().ticksDetonacion) + 2 * n++;
+        }
+        return n;
+    }
+
+    /** C4 armados de ese jugador (en cualquier sitio). */
+    public static int c4Armados(UUID dueno) {
+        int n = 0;
+        for (Carga c : CARGAS) if (c.tipo == Tipo.C4 && c.ticksRestantes < 0 && c.colocador.equals(dueno)) n++;
+        return n;
     }
 
     public static void registrarCohete(Entity entidad, ServerPlayer tirador) {
@@ -128,10 +148,18 @@ public final class Explosivos {
                 it.remove();
                 continue;
             }
-            c.ticksRestantes--;
             Vec3 pos = c.visual.position();
-            // Pitido cada vez mas rapido, como el C4 de Rust.
-            int intervalo = c.ticksRestantes > c.ticksTotales / 2 ? 20 : c.ticksRestantes > 40 ? 10 : 4;
+            if (c.ticksRestantes < 0) {
+                // C4 armado: luz roja que parpadea cada segundo.
+                if (c.level.getGameTime() % 20 == 0) {
+                    c.level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFF2020, 1.0f), pos.x, pos.y, pos.z, 2, 0.02, 0.02, 0.02, 0);
+                    c.level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.BLOCKS, 0.4f, 2.0f);
+                }
+                continue;
+            }
+            c.ticksRestantes--;
+            // Pitido cada vez mas rapido (el C4 detonado pita muy rapido hasta explotar).
+            int intervalo = c.tipo == Tipo.C4 ? 3 : c.ticksRestantes > c.ticksTotales / 2 ? 20 : c.ticksRestantes > 40 ? 10 : 4;
             if (c.ticksRestantes % intervalo == 0) {
                 c.level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.BLOCKS, 1.2f, c.tipo == Tipo.C4 ? 2.0f : 1.5f);
                 c.level.sendParticles(c.tipo == Tipo.C4 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 4, 0.05, 0.05, 0.05, 0.01);
@@ -213,7 +241,10 @@ public final class Explosivos {
     }
 
     static void limpiar() {
-        for (Carga c : CARGAS) quitarVisual(c);
+        for (Carga c : CARGAS) {
+            quitarVisual(c);
+            soltar(c);
+        }
         CARGAS.clear();
         COHETES.clear();
     }

@@ -16,6 +16,7 @@ import java.util.UUID;
 final class Auditoria {
     private static int tick = -1;
     private static Nucleos.Nucleo base;
+    private static UUID mio;
     private static final BlockPos NUCLEO = new BlockPos(0, -60, 0);
     private static final BlockPos PIEDRA = new BlockPos(4, -60, 0), OBSIDIANA = new BlockPos(10, -60, 0),
         MADERA = new BlockPos(-8, -60, 0), HIERRO = new BlockPos(0, -60, -8), HIERRO2 = new BlockPos(0, -60, 8),
@@ -51,11 +52,13 @@ final class Auditoria {
                 ok(VidaBloques.tier(l.getBlockState(HIERRO)) == VidaBloques.Tier.METAL, "hierro = metal");
                 ok(VidaBloques.tier(Blocks.BEDROCK.defaultBlockState()) == null, "bedrock indestructible");
 
+                for (int i = 0; i < 3; i++) Explosivos.explotar(l, Vec3.atCenterOf(PIEDRA), PIEDRA, Explosivos.Tipo.C4, null);
+                ok(l.getBlockState(PIEDRA).is(Blocks.STONE_BRICKS), "la piedra aguanta 3 C4 (" + VidaBloques.vidaActual(l, PIEDRA, VidaBloques.Tier.PIEDRA) + "/1500)");
                 Explosivos.explotar(l, Vec3.atCenterOf(PIEDRA), PIEDRA, Explosivos.Tipo.C4, null);
-                ok(l.getBlockState(PIEDRA).isAir(), "un C4 rompe piedra");
+                ok(l.getBlockState(PIEDRA).isAir(), "el 4o C4 rompe la piedra");
                 Explosivos.explotar(l, Vec3.atCenterOf(OBSIDIANA), OBSIDIANA, Explosivos.Tipo.COHETE, null);
-                ok(l.getBlockState(OBSIDIANA).is(Blocks.OBSIDIAN) && VidaBloques.vidaActual(l, OBSIDIANA, VidaBloques.Tier.BLINDADO) == 1080,
-                    "cohete quita 120 a la obsidiana");
+                ok(l.getBlockState(OBSIDIANA).is(Blocks.OBSIDIAN) && VidaBloques.vidaActual(l, OBSIDIANA, VidaBloques.Tier.BLINDADO) == 4800,
+                    "cohete quita 200 a la obsidiana");
 
                 l.explode(null, MADERA.getX() + 0.5, MADERA.getY() + 1.0, MADERA.getZ() + 0.5, 3f, Level.ExplosionInteraction.MOB);
                 ok(l.getBlockState(MADERA).is(Blocks.OAK_PLANKS), "explosion de creeper no rompe la base");
@@ -65,26 +68,33 @@ final class Auditoria {
                 PrimedTnt tnt = new PrimedTnt(l, MADERA.getX() + 0.5, MADERA.getY() + 1.0, MADERA.getZ() + 0.5, null);
                 l.explode(tnt, MADERA.getX() + 0.5, MADERA.getY() + 1.0, MADERA.getZ() + 0.5, 4f, Level.ExplosionInteraction.TNT);
                 int vm = VidaBloques.vidaActual(l, MADERA, VidaBloques.Tier.MADERA);
-                ok(l.getBlockState(MADERA).is(Blocks.OAK_PLANKS) && vm < 100 && vm >= 70, "TNT solo quita vida (" + vm + "/100)");
+                ok(l.getBlockState(MADERA).is(Blocks.OAK_PLANKS) && vm < 350 && vm >= 320, "TNT solo quita vida (" + vm + "/350)");
 
                 base.ultimoConectado = System.currentTimeMillis() - 20 * 60_000L;
                 ok(base.protegidoOffline(), "proteccion offline activa tras 20 min");
                 Explosivos.explotar(l, Vec3.atCenterOf(HIERRO), HIERRO, Explosivos.Tipo.COHETE, null);
-                ok(VidaBloques.vidaActual(l, HIERRO, VidaBloques.Tier.METAL) == 588, "offline: cohete hace 10% (588/600)");
+                ok(VidaBloques.vidaActual(l, HIERRO, VidaBloques.Tier.METAL) == 2980, "offline: cohete hace 10% (2980/3000)");
                 base.ultimoConectado = System.currentTimeMillis();
 
-                DiesIraeRaideos.config().segundosC4 = 1;
-                Explosivos.plantar(l, UUID.randomUUID(), Explosivos.Tipo.C4, HIERRO2, Direction.UP, RaideosRegistro.C4.getDefaultInstance());
-                ok(Explosivos.cargasActivas() == 1, "C4 plantado");
+                UUID yo = UUID.randomUUID();
+                Explosivos.plantar(l, yo, Explosivos.Tipo.C4, HIERRO2, Direction.UP, RaideosRegistro.C4.getDefaultInstance());
+                ok(Explosivos.cargasActivas() == 1 && Explosivos.c4Armados(yo) == 1, "C4 plantado y armado");
+                ok(Explosivos.detonar(l, UUID.randomUUID(), Vec3.atCenterOf(HIERRO2)) == 0, "el mando de otro no detona mi C4");
+                ok(Explosivos.detonar(l, yo, Vec3.atCenterOf(HIERRO2).add(100, 0, 0)) == 0, "fuera de alcance el mando no detona");
+                mio = yo;
             }
-            if (tick == 40) {
+            if (tick == 60) {
+                ok(Explosivos.cargasActivas() == 1, "el C4 sigue armado sin apretar el mando");
+                ok(Explosivos.detonar(l, mio, Vec3.atCenterOf(HIERRO2).add(10, 0, 0)) == 1, "el mando detona mi C4");
+            }
+            if (tick == 90) {
                 ok(Explosivos.cargasActivas() == 0, "el C4 exploto");
                 int v = VidaBloques.vidaActual(l, HIERRO2, VidaBloques.Tier.METAL);
-                ok(l.getBlockState(HIERRO2).is(Blocks.IRON_BLOCK) && v == 200, "C4 plantado quita 400 al hierro (" + v + "/600)");
+                ok(l.getBlockState(HIERRO2).is(Blocks.IRON_BLOCK) && v == 2600, "C4 detonado quita 400 al hierro (" + v + "/3000)");
                 ok(l.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, new net.minecraft.world.phys.AABB(HIERRO2).inflate(2)).isEmpty(),
                     "la carga visible desaparece");
-                for (int i = 0; i < 4; i++) Explosivos.explotar(l, Vec3.atCenterOf(NUCLEO), NUCLEO, Explosivos.Tipo.C4, null);
-                ok(l.getBlockState(NUCLEO).isAir() && Nucleos.todos().isEmpty(), "4 C4 destruyen el nucleo y la base queda libre");
+                for (int i = 0; i < 8; i++) Explosivos.explotar(l, Vec3.atCenterOf(NUCLEO), NUCLEO, Explosivos.Tipo.C4, null);
+                ok(l.getBlockState(NUCLEO).isAir() && Nucleos.todos().isEmpty(), "8 C4 destruyen el nucleo y la base queda libre");
                 DiesIraeRaideos.LOGGER.info("DIESIRAE_AUDIT OK (raideos)");
                 Runtime.getRuntime().halt(0);
             }

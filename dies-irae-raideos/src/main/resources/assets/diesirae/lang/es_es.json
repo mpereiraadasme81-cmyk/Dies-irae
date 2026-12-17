@@ -4,12 +4,15 @@
   "block.diesirae.nucleo_base.desc2": "Clic derecho: ver la base o autorizarte (si lo alcanzas, la base es tuya)",
   "block.diesirae.nucleo_base.desc3": "Si lo destruyen, la base queda sin protección",
   "item.diesirae.carga_c4": "C4",
-  "item.diesirae.carga_c4.desc1": "Clic derecho en un bloque para pegarla. Explota a los 10 segundos",
-  "item.diesirae.carga_c4.desc2": "El explosivo más fuerte para raidear bases",
+  "item.diesirae.carga_c4.desc1": "Clic derecho en un bloque para pegarla (necesitas un mando de C4)",
+  "item.diesirae.carga_c4.desc2": "Explota cuando aprietas el mando. La piedra aguanta 4",
   "item.diesirae.carga_polvora": "Carga de pólvora",
   "item.diesirae.carga_polvora.desc1": "Clic derecho en un bloque para pegarla. Explota a los 6 segundos",
   "item.diesirae.carga_polvora.desc2": "Barata, pero a veces falla",
   "item.diesirae.cohete_asedio": "Cohete de asedio",
   "item.diesirae.cohete_asedio.desc1": "Clic derecho para dispararlo en línea recta",
-  "item.diesirae.cohete_asedio.desc2": "Explota al chocar y daña los bloques de la base"
+  "item.diesirae.cohete_asedio.desc2": "Explota al chocar y daña los bloques de la base",
+  "item.diesirae.mando_c4": "Mando de C4",
+  "item.diesirae.mando_c4.desc1": "Clic derecho: detona todos tus C4 a menos de 64 bloques",
+  "item.diesirae.mando_c4.desc2": "Sin mando no puedes colocar C4"
 }

@@ -14,6 +14,10 @@ public class RaideosConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("dies-irae-raideos.json");
 
+    /** No tocar: sirve para actualizar valores por defecto entre versiones del mod. */
+    public int versionConfig = 0;
+    private static final int VERSION = 2;
+
     /** Radio (en bloques, horizontal y vertical) que protege cada nucleo de base. */
     public int radioNucleo = 16;
     /** Cuantos nucleos puede tener puestos a la vez cada jugador (0 = sin limite). */
@@ -39,8 +43,11 @@ public class RaideosConfig {
     /** Los explosivos solo funcionan cuando el PvP esta activo (mod de episodios). Sin ese mod, siempre. */
     public boolean soloConPvp = true;
 
-    /** Segundos de mecha de cada carga plantada. */
-    public int segundosC4 = 10;
+    /** Distancia maxima (bloques) a la que el mando de C4 detona tus cargas. */
+    public double alcanceMando = 64;
+    /** Ticks entre apretar el mando y que explote el primer C4 (20 = 1 segundo). */
+    public int ticksDetonacion = 15;
+    /** Segundos de mecha de la carga de polvora. */
     public int segundosPolvora = 6;
     /** Probabilidad (0-1) de que la carga de polvora falle y se pueda recoger. */
     public double probabilidadFalloPolvora = 0.2;
@@ -49,21 +56,21 @@ public class RaideosConfig {
 
     public static class Vidas {
         /** Tierra, madera, cristal, lana y todo lo que no se pica con pico. */
-        public int madera = 100;
+        public int madera = 350;
         /** Lo que se pica con pico: piedra, ladrillo, hormigon, deepslate... */
-        public int piedra = 300;
+        public int piedra = 1500;
         /** Hierro, cobre, oro, diamante, esmeralda y puertas/trampillas de hierro. */
-        public int metal = 600;
+        public int metal = 3000;
         /** Obsidiana, netherita y todo lo muy resistente a explosiones. */
-        public int blindado = 1200;
+        public int blindado = 5000;
         /** El propio nucleo de base. */
-        public int nucleo = 1500;
+        public int nucleo = 3000;
     }
 
     public static class Danos {
         public double c4 = 400;
-        public double cohete = 120;
-        public double polvora = 75;
+        public double cohete = 200;
+        public double polvora = 100;
         /** TNT vanilla contra bases (los creepers, ghasts, camas, etc. no hacen nada). */
         public double tnt = 30;
     }
@@ -78,6 +85,7 @@ public class RaideosConfig {
 
     public static RaideosConfig load() {
         RaideosConfig config = new RaideosConfig();
+        config.versionConfig = VERSION;
         try {
             if (Files.exists(PATH)) {
                 try (Reader r = Files.newBufferedReader(PATH)) {
@@ -85,6 +93,12 @@ public class RaideosConfig {
                     if (leida != null) config = leida;
                 }
             }
+            // v2 (C4 estilo ARK): vidas x5 para que la piedra aguante 4 C4, cohete y polvora mas fuertes.
+            if (config.versionConfig < 2) {
+                config.vida = new Vidas();
+                config.dano = new Danos();
+            }
+            config.versionConfig = VERSION;
             if (config.vida == null) config.vida = new Vidas();
             if (config.dano == null) config.dano = new Danos();
             if (config.offline == null) config.offline = new Offline();

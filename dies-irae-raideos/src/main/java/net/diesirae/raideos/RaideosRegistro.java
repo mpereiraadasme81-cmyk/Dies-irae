@@ -25,6 +25,7 @@ public final class RaideosRegistro {
     public static Block NUCLEO;
     public static Item NUCLEO_ITEM;
     public static Item C4;
+    public static Item MANDO;
     public static Item POLVORA;
     public static Item COHETE;
 
@@ -63,6 +64,11 @@ public final class RaideosRegistro {
             .rarity(Rarity.RARE)
             .component(DataComponents.LORE, lore("carga_c4", 2))
             .setId(item("carga_c4")), Explosivos.Tipo.C4));
+        MANDO = Registry.register(BuiltInRegistries.ITEM, item("mando_c4"), new MandoItem(new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.RARE)
+            .component(DataComponents.LORE, lore("mando_c4", 2))
+            .setId(item("mando_c4"))));
         POLVORA = Registry.register(BuiltInRegistries.ITEM, item("carga_polvora"), new CargaItem(new Item.Properties()
             .stacksTo(16)
             .component(DataComponents.LORE, lore("carga_polvora", 2))
