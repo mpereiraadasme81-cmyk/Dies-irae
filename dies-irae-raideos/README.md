@@ -1,0 +1,19 @@
+# Dies Irae - Raideos
+
+Sistema de raideos inspirado en Rust y ARK. Va en el **servidor y en el cliente** (tiene bloque y objetos propios).
+
+- **Núcleo de base** (tablones, hierro y un cofre): protege 16 bloques alrededor. El dueño, su clan y los autorizados
+  construyen normal; el resto no puede romper ni poner bloques, ni abrir puertas, trampillas, portones, botones o palancas,
+  ni usar cubos o fuego. Los cofres sí se abren si logran entrar. Clic derecho en el núcleo: info, o autorizarte si no lo
+  estás (quien llega al núcleo se queda con la base, como en Rust). Agachado + clic: borra las autorizaciones extra.
+- **Vida de bloques**: madera 100, piedra 300, metal 600, blindado (obsidiana, netherita) 1200, núcleo 1500.
+  Se ven las grietas y, al golpear, la vida que queda. Se regeneran tras 10 minutos sin daño.
+- **Explosivos**: C4 (400, se pega y explota a los 10 s), carga de pólvora (75, 6 s, 20% de fallo), cohete de asedio
+  (120, se dispara con clic derecho). Los bloques de alrededor reciben 50% (y 25% a 2 bloques con el C4).
+  La TNT vanilla hace 30; creepers, camas, ghasts, etc. no hacen nada a las bases.
+- **Alarma** al clan cuando les raidean o alguien se autoriza en su núcleo. Si destruyen el núcleo, la base queda libre.
+- **Protección offline (ARK)**: si toda la base lleva 15 min desconectada, recibe solo el 10% del daño.
+- Los explosivos solo funcionan con el PvP activo (mod de episodios).
+
+Todo se cambia en `config/dies-irae-raideos.json` o en el menú `/diesirae`.
+Pruebas: `DIESIRAE_AUDIT=1 gradle runServer` (servidor) y `gradle runClientGameTest` (cliente con capturas).

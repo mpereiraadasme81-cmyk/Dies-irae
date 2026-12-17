@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "diesirae:block/nucleo_base_lado",
+    "top": "diesirae:block/nucleo_base_arriba",
+    "bottom": "diesirae:block/nucleo_base_abajo"
+  }
+}

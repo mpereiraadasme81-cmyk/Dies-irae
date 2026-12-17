@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" S ", "GLG", " G "],
+  "key": { "S": "minecraft:string", "G": "minecraft:gunpowder", "L": "minecraft:leather" },
+  "result": { "id": "diesirae:carga_polvora", "count": 1 }
+}
