@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" L ", "IRI", "IBI"],
+  "key": { "L": "minecraft:lightning_rod", "I": "minecraft:iron_ingot", "R": "minecraft:redstone", "B": "minecraft:stone_button" },
+  "result": { "id": "diesirae:mando_c4", "count": 1 }
+}

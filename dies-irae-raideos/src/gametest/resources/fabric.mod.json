@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-raideos-prueba",
+  "version": "1.0.0",
+  "name": "Dies Irae - Raideos (prueba)",
+  "environment": "*",
+  "license": "All-Rights-Reserved",
+  "entrypoints": {
+    "fabric-client-gametest": ["net.diesirae.raideos.prueba.PruebaRaideo"]
+  }
+}

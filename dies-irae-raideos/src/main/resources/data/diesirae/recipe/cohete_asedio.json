@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" T ", "IGI", " F "],
+  "key": { "T": "minecraft:tnt", "I": "minecraft:iron_ingot", "G": "minecraft:gunpowder", "F": "minecraft:firework_rocket" },
+  "result": { "id": "diesirae:cohete_asedio", "count": 2 }
+}
