@@ -81,14 +81,23 @@ public final class Episodios {
         share.put("dies-irae:items_custom_activos", (BooleanSupplier) () -> actual().itemsCustom);
         share.put("dies-irae:pvp_activo", (BooleanSupplier) () -> actual().pvp);
         share.put("dies-irae:hardcore_activo", (BooleanSupplier) () -> actual().hardcore);
-        share.put("dies-irae:episodio", (IntSupplier) () -> estado.iniciado ? estado.indice + 1 : 0);
+        share.put("dies-irae:episodio", (IntSupplier) () -> activos() && estado.iniciado ? estado.indice + 1 : 0);
         share.put("dies-irae:es_item_custom", (Predicate<ItemStack>) Episodios::esItemCustom);
     }
 
     // ---------------------------------------------------------------- consultas
 
-    /** Reglas que se aplican ahora. Antes de /episodio iniciar se usan las del primer episodio. */
+    /** false = el servidor juega sin episodios (config episodiosActivados). */
+    public static boolean activos() {
+        return cfg().episodiosActivados;
+    }
+
+    /**
+     * Reglas que se aplican ahora. Antes de /episodio iniciar se usan las del primer episodio.
+     * Con los episodios desactivados, siempre las de reglasSinEpisodios.
+     */
     public static Episodio actual() {
+        if (!activos()) return cfg().reglasSinEpisodios;
         var lista = cfg().episodios;
         int i = Math.max(0, Math.min(estado.indice, lista.size() - 1));
         return lista.get(i);
@@ -134,7 +143,7 @@ public final class Episodios {
     /** Milisegundos que le quedan al episodio actual, o -1 si no tiene limite. */
     public static long msRestantes() {
         long dur = actual().duracionMs();
-        if (!estado.iniciado || dur <= 0 || estado.esperandoSiguiente) return -1;
+        if (!activos() || !estado.iniciado || dur <= 0 || estado.esperandoSiguiente) return -1;
         return Math.max(0, dur - estado.msTranscurridos);
     }
 
@@ -181,10 +190,39 @@ public final class Episodios {
     }
 
     public static void recargar() {
+        sumarTiempo();
+        boolean antes = activos();
         DiesIraeEpisodios.recargarConfig();
+        cambioDeModo(antes);
         if (estado.indice >= cfg().episodios.size()) estado.indice = cfg().episodios.size() - 1;
         crearBarra();
         Reglas.alCambiarEpisodio(servidor);
+    }
+
+    /** /episodio activar | desactivar: cambia la opcion, la guarda en la config y la aplica al momento. */
+    public static void fijarActivos(boolean activar) {
+        sumarTiempo();
+        boolean antes = activos();
+        cfg().episodiosActivados = activar;
+        cfg().save();
+        cambioDeModo(antes);
+        crearBarra();
+        Reglas.alCambiarEpisodio(servidor);
+    }
+
+    /** Al pasar de con episodios a sin ellos (o al reves): el reloj no cuenta el tiempo desactivado y se avisa. */
+    private static void cambioDeModo(boolean antes) {
+        if (antes == activos()) return;
+        estado.ultimaMarca = System.currentTimeMillis();
+        guardar();
+        if (activos()) {
+            difundir(Component.literal("Los episodios vuelven a estar activados.").withStyle(ChatFormatting.GOLD));
+            if (estado.iniciado) for (Component linea : resumen(actual(), null)) difundir(linea);
+        } else {
+            difundir(Component.literal("Los episodios están desactivados: las reglas ya no cambian por fases.")
+                .withStyle(ChatFormatting.GOLD));
+            for (Component linea : resumen(actual(), null)) difundir(linea);
+        }
     }
 
     // ---------------------------------------------------------------- funcionamiento
@@ -195,7 +233,7 @@ public final class Episodios {
         estado = Estado.cargar(rutaEstado);
         if (estado.indice >= cfg().episodios.size()) estado.indice = cfg().episodios.size() - 1;
         long ahora = System.currentTimeMillis();
-        if (estado.iniciado && !estado.pausado && cfg().contarTiempoConServidorApagado && estado.ultimaMarca > 0) {
+        if (activos() && estado.iniciado && !estado.pausado && cfg().contarTiempoConServidorApagado && estado.ultimaMarca > 0) {
             estado.msTranscurridos += Math.max(0, ahora - estado.ultimaMarca);
         }
         estado.ultimaMarca = ahora;
@@ -206,7 +244,8 @@ public final class Episodios {
         }
         crearBarra();
         guardar();
-        DiesIraeEpisodios.LOGGER.info("Episodios: {} ({})", estado.iniciado ? actual().nombre : "sin empezar",
+        if (!activos()) DiesIraeEpisodios.LOGGER.info("Episodios desactivados (episodiosActivados=false)");
+        else DiesIraeEpisodios.LOGGER.info("Episodios: {} ({})", estado.iniciado ? actual().nombre : "sin empezar",
             estado.iniciado ? formatear(msRestantes()) : "usa /episodio iniciar");
     }
 
@@ -214,7 +253,7 @@ public final class Episodios {
         mostrarPendientes(server);
         if (server.getTickCount() % 20 != 0) return;
         sumarTiempo();
-        if (estado.iniciado && !estado.pausado && !estado.esperandoSiguiente) {
+        if (activos() && estado.iniciado && !estado.pausado && !estado.esperandoSiguiente) {
             long restante = msRestantes();
             if (restante == 0) {
                 int sig = siguienteHabilitado(estado.indice);
@@ -236,7 +275,7 @@ public final class Episodios {
 
     private static void sumarTiempo() {
         long ahora = System.currentTimeMillis();
-        if (estado.iniciado && !estado.pausado && !estado.esperandoSiguiente && estado.ultimaMarca > 0) {
+        if (activos() && estado.iniciado && !estado.pausado && !estado.esperandoSiguiente && estado.ultimaMarca > 0) {
             estado.msTranscurridos += Math.max(0, ahora - estado.ultimaMarca);
         }
         estado.ultimaMarca = ahora;
@@ -319,7 +358,7 @@ public final class Episodios {
 
     private static void alEntrarJugador(ServerPlayer p) {
         if (barra != null && cfg().barraDeJefe) barra.addPlayer(p);
-        if (!estado.iniciado) return;
+        if (!activos() || !estado.iniciado) return;
         Integer visto = estado.vistos.get(p.getUUID().toString());
         if (visto != null && visto == estado.indice) return;
         Episodio antes = visto == null || visto < 0 || visto >= cfg().episodios.size() ? null : cfg().episodios.get(visto);
@@ -338,6 +377,11 @@ public final class Episodios {
 
     private static void mostrarPendientes(MinecraftServer server) {
         if (PENDIENTES.isEmpty()) return;
+        if (!activos()) {
+            PENDIENTES.clear();
+            ANTES_PENDIENTE.clear();
+            return;
+        }
         var it = PENDIENTES.entrySet().iterator();
         while (it.hasNext()) {
             var e = it.next();
@@ -377,7 +421,7 @@ public final class Episodios {
     private static void crearBarra() {
         if (barra != null) barra.removeAllPlayers();
         barra = null;
-        if (servidor == null || !cfg().barraDeJefe) return;
+        if (servidor == null || !cfg().barraDeJefe || !activos()) return;
         barra = new ServerBossEvent(UUID.randomUUID(), textoBarra(), color(actual().colorBarra),
             BossEvent.BossBarOverlay.PROGRESS);
         for (ServerPlayer p : servidor.getPlayerList().getPlayers()) barra.addPlayer(p);

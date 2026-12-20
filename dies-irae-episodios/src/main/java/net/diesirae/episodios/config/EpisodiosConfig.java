@@ -77,6 +77,18 @@ public class EpisodiosConfig {
             true, true, true, true, true, true, "red")
     ));
 
+    /**
+     * false = el servidor juega SIN episodios: no hay fases, ni reloj, ni barra de jefe, ni anuncios, y siempre se
+     * aplican las reglas de "reglasSinEpisodios". Tambien se cambia con /episodio desactivar y /episodio activar.
+     */
+    public boolean episodiosActivados = true;
+    /** Reglas fijas cuando episodiosActivados es false (nombre, duracion, habilitado y colorBarra no se usan). */
+    public Episodio reglasSinEpisodios = sinEpisodiosPorDefecto();
+
+    public static Episodio sinEpisodiosPorDefecto() {
+        return new Episodio("Sin episodios", "", "", true, true, false, true, true, true, "white");
+    }
+
     /** Version del formato de este archivo. El mod la usa para actualizar configs viejas; no la cambies. */
     public int versionConfig = VERSION_ACTUAL;
     static final int VERSION_ACTUAL = 2;
@@ -136,6 +148,7 @@ public class EpisodiosConfig {
         }
         if (config.episodios == null || config.episodios.isEmpty()) config.episodios = new EpisodiosConfig().episodios;
         if (config.versionConfig < VERSION_ACTUAL) migrar(config);
+        if (config.reglasSinEpisodios == null) config.reglasSinEpisodios = sinEpisodiosPorDefecto();
         if (config.avisarMinutosAntes == null) config.avisarMinutosAntes = new ArrayList<>();
         if (config.prefijosItemsCustom == null) config.prefijosItemsCustom = new ArrayList<>(List.of("diesirae_"));
         for (int i = 0; i < config.episodios.size(); i++) {
