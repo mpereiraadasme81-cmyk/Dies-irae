@@ -26,6 +26,7 @@ public class DiesIraeArmas implements ModInitializer {
     public void onInitialize() {
         config = ArmasConfig.load();
         ArmasRegistro.register();
+        PestanaCreativo.register();
         net.diesirae.armas.antiradiacion.Antiradiacion.register();
         net.diesirae.armas.antimazo.Antimazo.register();
         net.diesirae.armas.ojo.OjoDelJuicio.register();
@@ -136,6 +137,13 @@ public class DiesIraeArmas implements ModInitializer {
             Object prot = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:proteccion_radiacion");
             if (!(prot instanceof java.util.function.ToDoubleFunction<?>)) throw new IllegalStateException("falta proteccion_radiacion");
             auditarTenidoBolsa(server);
+            var pestana = BuiltInRegistries.CREATIVE_MODE_TAB.getOptional(PestanaCreativo.CLAVE)
+                .orElseThrow(() -> new IllegalStateException("no se registro la pestana de creativo"));
+            pestana.buildContents(new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(
+                server.getWorldData().enabledFeatures(), true, server.registryAccess()));
+            int enPestana = pestana.getDisplayItems().size();
+            if (enPestana < PestanaCreativo.objetos() + 2) throw new IllegalStateException("pestana de creativo con " + enPestana + " objetos");
+            LOGGER.info("Pestana de creativo OK: {} objetos", enPestana);
             LOGGER.info("DIESIRAE_AUDIT OK (armas)");
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {
