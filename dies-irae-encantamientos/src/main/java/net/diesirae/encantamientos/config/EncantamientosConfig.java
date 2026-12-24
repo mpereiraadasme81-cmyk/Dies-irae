@@ -122,8 +122,11 @@ public class EncantamientosConfig {
 
     public static class Vampirismo {
         public boolean activado = true;
-        /** Parte del dano hecho que te curas (0.5 = 50 %). Nivel unico. */
-        public double porcentajeCuracion = 0.5;
+        /**
+         * Parte del dano hecho que te curas (0.25 = 25 %). Nivel unico. Antes era porcentajeCuracion = 0.5; se renombro
+         * al nerfearlo a la mitad para que las configs ya guardadas no se queden con el 50 %.
+         */
+        public double parteCurada = 0.25;
         /** Muestra encima de la hotbar la vida robada en cada golpe. */
         public boolean mostrarIndicador = true;
         /** true = solo cura al pegar a jugadores. */

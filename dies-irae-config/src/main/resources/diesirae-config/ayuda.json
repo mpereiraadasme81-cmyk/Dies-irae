@@ -110,7 +110,7 @@
  "dies-irae-encantamientos.json": {
   "": "Se guarda en config/dies-irae-encantamientos.json. Cada encantamiento tiene su seccion. Rareza, nivel maximo y en que objetos va se cambian en el JSON del encantamiento (datapack).",
   "bloquearConEpisodios": "false = activos desde el dia 1. true = apagados mientras Episodios desactive los objetos custom (ep. 1 y 2).",
-  "vampirismo.porcentajeCuracion": "Parte del dano hecho que te curas (0.5 = 50 %). Nivel unico.",
+  "vampirismo.parteCurada": "Parte del dano hecho que te curas (0.25 = 25 %). Nivel unico.",
   "vampirismo.mostrarIndicador": "Muestra encima de la hotbar la vida robada en cada golpe.",
   "vampirismo.soloContraJugadores": "true = solo cura al pegar a jugadores.",
   "desangrado.segundos": "Segundos que sangra el objetivo tras cada golpe (cada golpe reinicia el contador).",
