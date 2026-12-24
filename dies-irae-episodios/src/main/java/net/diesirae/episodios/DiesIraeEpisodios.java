@@ -72,6 +72,17 @@ public class DiesIraeEpisodios implements ModInitializer {
             if (!Episodios.esItemCustom(pocion)) throw new IllegalStateException("no detecta la Antimazo como custom");
             if (Episodios.esItemCustom(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MACE)))
                 throw new IllegalStateException("un mazo normal no es custom");
+            // Opcion para jugar sin episodios.
+            Object ep = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:episodio");
+            if (!(ep instanceof java.util.function.IntSupplier n) || n.getAsInt() != 4) throw new IllegalStateException("ObjectShare episodio");
+            Episodios.fijarActivos(false);
+            if (Episodios.activos() || !Episodios.pvp() || Episodios.hardcore() || !Episodios.endAbierto()
+                    || !Episodios.netherAbierto() || !Episodios.itemsCustom() || Episodios.msRestantes() != -1 || n.getAsInt() != 0)
+                throw new IllegalStateException("reglas sin episodios");
+            if (EpisodiosConfig.load().episodiosActivados) throw new IllegalStateException("desactivar no se guardo en la config");
+            Episodios.fijarActivos(true);
+            if (!Episodios.activos() || n.getAsInt() != 4) throw new IllegalStateException("volver a activar los episodios");
+            LOGGER.info("Sin episodios OK");
             LOGGER.info("DIESIRAE_AUDIT OK (episodios)");
             Runtime.getRuntime().halt(0);
         } catch (Throwable t) {

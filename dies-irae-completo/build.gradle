@@ -1,0 +1,81 @@
+/*
+ * Dies Irae completo: UN solo jar con todos los mods de Dies Irae dentro.
+ *
+ * Compila cada mod con su propio proyecto (las carpetas dies-irae-* y la raiz, que es el mod de reglas) y los mete
+ * en META-INF/jars/ (jar-in-jar de Fabric). Fabric Loader los carga igual que si estuvieran sueltos en la carpeta
+ * mods, asi que no cambia nada de su codigo ni de sus configs. Solo hace falta este jar + Fabric API.
+ *
+ *   gradle build   ->   build/libs/dies-irae-completo-<version>.jar
+ */
+plugins { id 'base' }
+
+version = project.mod_version
+base { archivesName = project.archives_base_name }
+
+// Carpeta del mod -> se lee su gradle.properties para saber el nombre del jar que genera.
+def carpetas = ['..', '../dies-irae-aldeanos', '../dies-irae-armas', '../dies-irae-baneos', '../dies-irae-config',
+                '../dies-irae-encantamientos', '../dies-irae-episodios', '../dies-irae-raideos', '../dies-irae-recetas',
+                '../dies-irae-sintradeos', '../dies-irae-tienda', '../dies-irae-tormenta', '../dies-irae-trims']
+
+def mods = carpetas.collect { c ->
+    def dir = file(c)
+    def p = new Properties()
+    new File(dir, 'gradle.properties').withInputStream { p.load(it) }
+    [dir: dir, nombre: p.getProperty('archives_base_name'), version: p.getProperty('mod_version')]
+}
+
+def compilar = mods.collect { m ->
+    tasks.register("compilar-${m.nombre}", GradleBuild) {
+        dir = m.dir
+        tasks = ['jar']
+    }
+}
+
+def fmj = layout.buildDirectory.file('generado/fabric.mod.json')
+
+def generarFmj = tasks.register('generarFabricModJson') {
+    def ver = project.version.toString()
+    def nombres = mods.collect { "${it.nombre}-${it.version}.jar" }
+    inputs.property 'version', ver
+    inputs.property 'jars', nombres
+    outputs.file fmj
+    doLast {
+        def json = [
+            schemaVersion: 1,
+            id: 'dies-irae',
+            version: ver,
+            name: 'Dies Irae (todos los mods)',
+            description: 'Todos los mods de Dies Irae en un solo archivo: ' +
+                mods.collect { it.nombre.replace('dies-irae-', '') }.join(', ') +
+                '. Va en la carpeta mods del servidor y de los jugadores, junto con Fabric API.',
+            authors: ['Martín'],
+            license: 'All-Rights-Reserved',
+            environment: '*',
+            jars: nombres.collect { [file: "META-INF/jars/${it}"] },
+            depends: [fabricloader: '>=0.20.1', minecraft: '~26.4', java: '>=25', 'fabric-api': '*']
+        ]
+        def f = fmj.get().asFile
+        f.parentFile.mkdirs()
+        f.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)), 'UTF-8')
+    }
+}
+
+def unir = tasks.register('jar', Jar) {
+    dependsOn compilar
+    archiveBaseName = project.archives_base_name
+    archiveVersion = project.version.toString()
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    from(generarFmj)
+    mods.each { m ->
+        def jar = new File(m.dir, "build/libs/${m.nombre}-${m.version}.jar")
+        from(jar) { into 'META-INF/jars' }
+    }
+    doFirst {
+        mods.each { m ->
+            def jar = new File(m.dir, "build/libs/${m.nombre}-${m.version}.jar")
+            if (!jar.isFile()) throw new GradleException("No se genero ${jar}")
+        }
+    }
+}
+
+tasks.named('assemble') { dependsOn unir }

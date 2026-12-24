@@ -27,7 +27,7 @@ public final class Vampirismo {
             int nivel = Encantamientos.nivel(atacante, EquipmentSlot.MAINHAND, Encantamientos.VAMPIRISMO);
             if (nivel <= 0) return;
             float antes = atacante.getHealth();
-            atacante.heal((float) (dano * cfg.porcentajeCuracion));
+            atacante.heal((float) (dano * cfg.parteCurada));
             float curado = atacante.getHealth() - antes; // ya descontado el Desangrado, si lo hay
             if (cfg.mostrarIndicador && curado > 0.01f && atacante instanceof ServerPlayer jugador) {
                 // Texto encima de la hotbar: "❤ +1.5" en corazones.

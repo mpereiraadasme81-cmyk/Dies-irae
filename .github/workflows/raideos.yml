@@ -1,0 +1,85 @@
+# Repo: mpereiraadasme81-cmyk/Dies-irae
+name: raideos
+
+on:
+  push:
+    paths: ['dies-irae-raideos/**', '.github/workflows/raideos.yml']
+  pull_request:
+    paths: ['dies-irae-raideos/**', '.github/workflows/raideos.yml']
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: dies-irae-raideos
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+      - name: Build
+        run: gradle build --stacktrace
+      # Para poder sacar el jar desde el log (los artefactos no siempre se pueden descargar)
+      - name: Jar en base64
+        run: for j in build/libs/*.jar; do case "$j" in *sources*) continue;; esac; echo "JAR $(basename $j)"; base64 -w0 "$j"; echo; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dies-irae-raideos
+          path: dies-irae-raideos/build/libs/*.jar
+
+  # Servidor real: base, vida de bloques, C4/cohete, TNT, creeper, proteccion offline, destruir el nucleo.
+  prueba-servidor:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+      - name: Arrancar servidor y auditar
+        env:
+          DIESIRAE_AUDIT: '1'
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > run/server.properties
+          timeout 900 gradle runServer --args="nogui" 2>&1 | tee server.log || true
+          grep -q "DIESIRAE_AUDIT OK" server.log
+
+  # Cliente real: texturas, cargas pegadas al muro y grietas tras la explosion.
+  prueba-cliente:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+      - name: Cliente de prueba
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q mesa-vulkan-drivers > /dev/null
+          mkdir -p build/run/clientGameTest
+          echo 'version:999999' >> build/run/clientGameTest/options.txt
+          echo 'preferredGraphicsBackend:"vulkan"' >> build/run/clientGameTest/options.txt
+          timeout 900 gradle runClientGameTest --stacktrace 2>&1 | tee cliente.log || true
+          grep -q "DIESIRAE_PRUEBA_CLIENTE OK" cliente.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-raideos
+          path: dies-irae-raideos/build/run/clientGameTest/screenshots/*.png

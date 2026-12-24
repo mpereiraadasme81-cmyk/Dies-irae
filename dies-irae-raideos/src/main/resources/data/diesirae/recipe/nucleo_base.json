@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["PIP", "ICI", "PIP"],
+  "key": { "P": "#minecraft:planks", "I": "minecraft:iron_ingot", "C": "minecraft:chest" },
+  "result": { "id": "diesirae:nucleo_base", "count": 1 }
+}
