@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-recetas",
+  "version": "${version}",
+  "name": "Dies Irae - Recetas",
+  "description": "Los admins pueden cambiar, desactivar o crear crafteos desde el juego con /recetas. Los cambios se guardan en un datapack del mundo. Basta con instalarlo en el servidor.",
+  "authors": ["Martín"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.diesirae.recetas.DiesIraeRecetas"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
