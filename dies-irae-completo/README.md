@@ -1,7 +1,7 @@
 # Dies Irae completo
 
 **Un solo jar con todos los mods de Dies Irae**: reglas, aldeanos, armas, baneos, config, encantamientos, episodios,
-raideos, sin tradeos, tienda, tormenta y trims.
+raideos, recetas, sin tradeos, tienda, tormenta y trims.
 
 - Va en la carpeta `mods` del servidor **y** de los jugadores (también en un mundo local), junto con Fabric API.
 - **No pongas además los jars sueltos de esos mods**: estarían duplicados y el juego no arranca.
@@ -15,4 +15,4 @@ raideos, sin tradeos, tienda, tormenta y trims.
 `gradle build` en esta carpeta (JDK 25, Gradle 9.8). Compila cada mod con su propio proyecto y deja el jar en
 `build/libs/dies-irae-completo-<version>.jar`. En GitHub Actions: workflow `completo`, artefacto `dies-irae-completo`.
 
-Para añadir un mod nuevo, añade su carpeta a la lista `carpetas` de `build.gradle` (y sube el 12 del workflow).
+Para añadir un mod nuevo, añade su carpeta a la lista `carpetas` de `build.gradle` (y sube el 13 del workflow).
