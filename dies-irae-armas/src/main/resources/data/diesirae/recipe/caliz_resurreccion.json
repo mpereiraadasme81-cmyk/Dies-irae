@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DND",
+    "GTG",
+    "DGD"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "N": "minecraft:nether_star",
+    "G": "minecraft:gold_block",
+    "T": "minecraft:totem_of_undying"
+  },
+  "result": {
+    "id": "diesirae:caliz_resurreccion",
+    "count": 1
+  }
+}

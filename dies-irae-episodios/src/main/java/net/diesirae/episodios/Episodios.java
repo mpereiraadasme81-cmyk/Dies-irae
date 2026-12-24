@@ -28,11 +28,14 @@ import net.minecraft.world.level.storage.LevelResource;
 
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Nucleo del mod: lleva la cuenta del episodio actual, cambia de episodio cuando se acaba el tiempo,
@@ -44,7 +47,9 @@ import java.util.function.Predicate;
  *   boolean activos = !(o instanceof BooleanSupplier s) || s.getAsBoolean();
  * </pre>
  * Claves: dies-irae:items_custom_activos, dies-irae:pvp_activo, dies-irae:hardcore_activo (BooleanSupplier),
- * dies-irae:episodio (IntSupplier, empieza en 1; 0 = no ha empezado), dies-irae:es_item_custom (Predicate&lt;ItemStack&gt;).
+ * dies-irae:episodio (IntSupplier, empieza en 1; 0 = no ha empezado), dies-irae:es_item_custom (Predicate&lt;ItemStack&gt;),
+ * dies-irae:caidos (Supplier&lt;Map&lt;UUID, String&gt;&gt;, muertos en hardcore) y dies-irae:quitar_caido (Predicate&lt;UUID&gt;:
+ * lo saca de la lista, sin moverlo ni cambiarle el modo de juego; false si no estaba).
  */
 public final class Episodios {
     private static final String ARCHIVO_ESTADO = "dies-irae-episodios.json";
@@ -83,6 +88,8 @@ public final class Episodios {
         share.put("dies-irae:hardcore_activo", (BooleanSupplier) () -> actual().hardcore);
         share.put("dies-irae:episodio", (IntSupplier) () -> activos() && estado.iniciado ? estado.indice + 1 : 0);
         share.put("dies-irae:es_item_custom", (Predicate<ItemStack>) Episodios::esItemCustom);
+        share.put("dies-irae:caidos", (Supplier<Map<UUID, String>>) Episodios::caidos);
+        share.put("dies-irae:quitar_caido", (Predicate<UUID>) Episodios::quitarCaido);
     }
 
     // ---------------------------------------------------------------- consultas
@@ -105,6 +112,19 @@ public final class Episodios {
 
     public static Estado estado() {
         return estado;
+    }
+
+    /** Copia de la lista de muertos en hardcore. */
+    public static Map<UUID, String> caidos() {
+        Map<UUID, String> copia = new LinkedHashMap<>();
+        estado.muertos.forEach((uuid, nombre) -> copia.put(UUID.fromString(uuid), nombre));
+        return copia;
+    }
+
+    public static boolean quitarCaido(UUID uuid) {
+        if (estado.muertos.remove(uuid.toString()) == null) return false;
+        guardar();
+        return true;
     }
 
     public static boolean pvp() {

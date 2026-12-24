@@ -47,5 +47,9 @@
   "item.diesirae.manzana_cabeza_dorada.de": "Cabeza de %s",
   "item.diesirae.manzana_cabeza_dorada.desc1": "Se come rápido · cura 4 corazones al instante",
   "item.diesirae.manzana_cabeza_dorada.desc2": "Llena la saturación, absorción IV y quita efectos negativos",
-  "item.diesirae.manzana_cabeza_dorada.desc3": "Espera de 30 s · no sirve tu propia cabeza"
+  "item.diesirae.manzana_cabeza_dorada.desc3": "Espera de 30 s · no sirve tu propia cabeza",
+  "item.diesirae.caliz_resurreccion": "Cáliz de resurrección",
+  "item.diesirae.caliz_resurreccion.desc1": "Revive a un jugador muerto en hardcore",
+  "item.diesirae.caliz_resurreccion.desc2": "Clic derecho: elige a quién y no te muevas 5 s",
+  "item.diesirae.caliz_resurreccion.desc3": "Vuelve a tu lado con media vida · se gasta al usarlo"
 }

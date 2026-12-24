@@ -50,6 +50,8 @@ public final class ArmasRegistro {
     public static Item BRUJULA_AUXILIO;
     public static final ResourceKey<Item> MANZANA_CABEZA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "manzana_cabeza_dorada"));
     public static Item MANZANA_CABEZA;
+    public static final ResourceKey<Item> CALIZ_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "caliz_resurreccion"));
+    public static Item CALIZ;
     public static Item TOTEM_JUICIO;
     public static Item OJO_DEL_JUICIO;
     public static final java.util.List<Item> ANTIRADIACION = new java.util.ArrayList<>();
@@ -186,6 +188,19 @@ public final class ArmasRegistro {
                 Component.translatable("item.diesirae.manzana_cabeza_dorada.desc3").withStyle(ChatFormatting.DARK_GRAY))))
             .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "manzana_cabeza_dorada")))
             .setId(MANZANA_CABEZA_ID)));
+
+        // Caliz de resurreccion: revive a un jugador muerto en hardcore (ver resurreccion.Resurreccion).
+        CALIZ = Registry.register(BuiltInRegistries.ITEM, CALIZ_ID, new net.diesirae.armas.resurreccion.CalizItem(new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.EPIC)
+            .fireResistant()
+            .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.caliz_resurreccion.desc1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.caliz_resurreccion.desc2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.caliz_resurreccion.desc3").withStyle(ChatFormatting.DARK_GRAY))))
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "caliz_resurreccion")))
+            .setId(CALIZ_ID)));
 
         // Discos arrojadizos: material, dano, durabilidad, encantabilidad.
         Object[][] discos = {

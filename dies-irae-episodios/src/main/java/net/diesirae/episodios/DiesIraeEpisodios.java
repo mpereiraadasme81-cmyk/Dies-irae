@@ -72,6 +72,15 @@ public class DiesIraeEpisodios implements ModInitializer {
             if (!Episodios.esItemCustom(pocion)) throw new IllegalStateException("no detecta la Antimazo como custom");
             if (Episodios.esItemCustom(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MACE)))
                 throw new IllegalStateException("un mazo normal no es custom");
+            // Caidos: lo usa el caliz de resurreccion (mod de armas).
+            var share = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare();
+            var id = java.util.UUID.randomUUID();
+            Episodios.estado().muertos.put(id.toString(), "Caido");
+            if (!(share.get("dies-irae:caidos") instanceof java.util.function.Supplier<?> caidos)
+                    || !(caidos.get() instanceof java.util.Map<?, ?> m) || !"Caido".equals(m.get(id)))
+                throw new IllegalStateException("ObjectShare caidos");
+            if (!Episodios.quitarCaido(id) || Episodios.quitarCaido(id) || !Episodios.caidos().isEmpty())
+                throw new IllegalStateException("quitar_caido");
             // Opcion para jugar sin episodios.
             Object ep = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:episodio");
             if (!(ep instanceof java.util.function.IntSupplier n) || n.getAsInt() != 4) throw new IllegalStateException("ObjectShare episodio");

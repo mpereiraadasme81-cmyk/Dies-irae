@@ -26,6 +26,28 @@ public class ArmasConfig {
     public BrujulaAuxilio brujulaAuxilio = new BrujulaAuxilio();
     public ManzanaCabeza manzanaCabeza = new ManzanaCabeza();
 
+    public Resurreccion resurreccion = new Resurreccion();
+
+    /** Caliz de resurreccion: revive a un jugador muerto en hardcore. */
+    public static class Resurreccion {
+        /** Si se desactiva, el caliz no hace nada. */
+        public boolean activado = true;
+        /** Segundos quieto y sin recibir dano, tras elegir a quien revivir. */
+        public double segundosCanalizar = 5.0;
+        /** true = solo se puede revivir a gente de tu clan. */
+        public boolean soloMiClan = false;
+        /** No se puede usar con la marca de combate PvP (mod de reglas). */
+        public boolean bloquearEnCombate = true;
+        /** Avisar en el chat a todo el servidor de quien ha revivido a quien. */
+        public boolean anunciar = true;
+        /** Parte de la vida con la que vuelve (1.0 = entera, 0.5 = la mitad). */
+        public double vidaAlVolver = 0.5;
+        /** Segundos de inmunidad a casi todo el dano (Resistencia V) al volver. */
+        public double segundosProteccion = 5.0;
+        /** Segundos de Debilidad al volver. 0 = sin Debilidad. */
+        public double segundosDebilidad = 60.0;
+    }
+
     /** Manzana de cabeza dorada: pensada para ultra late game con regeneracion natural activa. */
     public static class ManzanaCabeza {
         /** Si se desactiva, se come como comida normal sin efectos extra. */
@@ -225,6 +247,7 @@ public class ArmasConfig {
         if (config.disco == null) config.disco = new Disco();
         if (config.estandarte == null) config.estandarte = new Estandarte();
         if (config.brujulaAuxilio == null) config.brujulaAuxilio = new BrujulaAuxilio();
+        if (config.resurreccion == null) config.resurreccion = new Resurreccion();
         if (config.manzanaCabeza == null) config.manzanaCabeza = new ManzanaCabeza();
         if (config.ojoDelJuicio == null) config.ojoDelJuicio = new OjoDelJuicio();
         if (config.totems == null) config.totems = new Totems();

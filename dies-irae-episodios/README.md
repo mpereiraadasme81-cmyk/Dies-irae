@@ -19,7 +19,8 @@ Todo se cambia en `config/dies-irae-episodios.json` y se aplica con `/episodio r
 Duraciones: `"2h"`, `"2d"`, `"90m"`, `"1d12h"`; vacío = sin límite.
 
 - **PvP desactivado**: se cancela el daño de jugador a jugador (golpes, flechas, tridentes, TNT de otro...).
-- **Hardcore**: quien muere en ese episodio queda de espectador para el resto de la partida (`/episodio revivir <jugador>`).
+- **Hardcore**: quien muere en ese episodio queda de espectador hasta que lo reviva un compañero con el Cáliz de
+  resurrección (mod de armas) o un admin con `/episodio revivir <jugador>`.
 - **Nether/End cerrados**: los portales no llevan a ningún sitio. Salir de esa dimensión siempre se puede.
 - **Objetos custom desactivados**: no se pueden usar ni pegar con objetos cuyo `custom_data` tenga una clave `diesirae_...`
   (Poción Antimazo, Ojo del Juicio, Gancho...).
@@ -43,7 +44,8 @@ boolean activos = !(o instanceof BooleanSupplier s) || s.getAsBoolean();
 ```
 
 Claves: `dies-irae:items_custom_activos`, `dies-irae:pvp_activo`, `dies-irae:hardcore_activo` (BooleanSupplier),
-`dies-irae:episodio` (IntSupplier, 0 = sin empezar), `dies-irae:es_item_custom` (Predicate<ItemStack>).
+`dies-irae:episodio` (IntSupplier, 0 = sin empezar), `dies-irae:es_item_custom` (Predicate<ItemStack>),
+`dies-irae:caidos` (Supplier<Map<UUID, String>>, muertos en hardcore), `dies-irae:quitar_caido` (Predicate<UUID>).
 
 ## Compilar
 
