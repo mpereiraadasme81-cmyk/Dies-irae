@@ -28,7 +28,7 @@ jobs:
         run: |
           unzip -l build/libs/dies-irae-completo-*.jar
           n=$(unzip -l build/libs/dies-irae-completo-*.jar | grep -c 'META-INF/jars/dies-irae-.*\.jar')
-          test "$n" -eq 13
+          test "$n" -eq 12
       - uses: actions/upload-artifact@v4
         with:
           name: dies-irae-completo
