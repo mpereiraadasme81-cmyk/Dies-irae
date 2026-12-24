@@ -74,6 +74,10 @@ public final class Reglas {
 
     /** Si el jugador murio en hardcore y no ha sido revivido, lo pone en espectador. */
     private static void aplicarMuerte(ServerPlayer p) {
+        if (Episodios.estado().revividos.remove(p.getUUID().toString())) {
+            Episodios.guardar();
+            if (p.isSpectator()) devolver(p);
+        }
         if (!Episodios.estado().muertos.containsKey(p.getUUID().toString()) || p.isSpectator()) return;
         p.setGameMode(GameType.SPECTATOR);
         p.sendSystemMessage(Component.literal("Moriste en un episodio hardcore: ahora eres espectador.")
@@ -113,10 +117,17 @@ public final class Reglas {
         Episodios.estado().muertos.remove(clave);
         Episodios.guardar();
         ServerPlayer p = server.getPlayerList().getPlayer(UUID.fromString(clave));
-        if (p != null && p.isSpectator()) {
-            p.setGameMode(GameType.SURVIVAL);
-            p.sendSystemMessage(Component.literal("Has sido revivido.").withStyle(ChatFormatting.GREEN));
+        if (p == null) {
+            Episodios.estado().revividos.add(clave);
+            Episodios.guardar();
+        } else if (p.isSpectator()) {
+            devolver(p);
         }
         return true;
+    }
+
+    private static void devolver(ServerPlayer p) {
+        p.setGameMode(GameType.SURVIVAL);
+        p.sendSystemMessage(Component.literal("Has sido revivido.").withStyle(ChatFormatting.GREEN));
     }
 }

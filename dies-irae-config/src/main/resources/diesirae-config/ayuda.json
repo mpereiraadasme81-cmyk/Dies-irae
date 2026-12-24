@@ -58,7 +58,15 @@
   "ojoDelJuicio.segundosRecordarRival": "Si no miras a nadie, segundos que se sigue mostrando a tu ultimo rival PvP.",
   "ojoDelJuicio.verInvisibles": "false = no muestra jugadores invisibles (la pocion de invisibilidad sigue sirviendo).",
   "totems.activado": "false = sin reglas: cualquier totem (normal o del juicio) salva de cualquier muerte, como en vanilla.",
-  "totems.segundosCombate": "Segundos tras un golpe de otro jugador en los que cualquier muerte (lava, caida, vacio...) cuenta como PvP. 0 = solo el golpe directo."
+  "totems.segundosCombate": "Segundos tras un golpe de otro jugador en los que cualquier muerte (lava, caida, vacio...) cuenta como PvP. 0 = solo el golpe directo.",
+  "resurreccion.activado": "Si se desactiva, el caliz no hace nada.",
+  "resurreccion.segundosCanalizar": "Segundos quieto y sin recibir dano, tras elegir a quien revivir.",
+  "resurreccion.soloMiClan": "true = solo se puede revivir a gente de tu clan.",
+  "resurreccion.bloquearEnCombate": "No se puede usar con la marca de combate PvP (mod de reglas).",
+  "resurreccion.anunciar": "Avisar en el chat a todo el servidor de quien ha revivido a quien.",
+  "resurreccion.vidaAlVolver": "Parte de la vida con la que vuelve (1.0 = entera, 0.5 = la mitad).",
+  "resurreccion.segundosProteccion": "Segundos de inmunidad a casi todo el dano (Resistencia V) al volver.",
+  "resurreccion.segundosDebilidad": "Segundos de Debilidad al volver. 0 = sin Debilidad."
  },
  "dies-irae-tormenta.json": {
   "": "config/dies-irae-tormenta.json. Se puede editar con el servidor encendido y aplicar con /tormenta recargar. * La \"zona segura\" es un circulo (centroX, centroZ, radio). Todo lo que queda fuera es tormenta: se puede estar en ella, pero hace daño, irradia y salen engendros.",

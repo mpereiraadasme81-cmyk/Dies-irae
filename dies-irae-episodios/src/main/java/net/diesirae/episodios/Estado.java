@@ -8,7 +8,9 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
 /** Estado de la partida, guardado dentro del mundo (dies-irae-episodios.json en la carpeta del mundo). */
 public class Estado {
@@ -27,6 +29,8 @@ public class Estado {
     public boolean esperandoSiguiente = false;
     /** Jugadores muertos en un episodio hardcore (UUID -> nombre). Se quedan de espectador hasta /episodio revivir. */
     public Map<String, String> muertos = new LinkedHashMap<>();
+    /** Revividos con /episodio revivir mientras estaban desconectados: pasan a supervivencia al entrar. */
+    public Set<String> revividos = new LinkedHashSet<>();
     /** Ultimo episodio cuyo anuncio vio cada jugador (UUID -> indice), para ensenarselo al entrar si se lo perdio. */
     public Map<String, Integer> vistos = new LinkedHashMap<>();
 
@@ -36,6 +40,7 @@ public class Estado {
                 Estado e = GSON.fromJson(r, Estado.class);
                 if (e != null) {
                     if (e.muertos == null) e.muertos = new LinkedHashMap<>();
+                    if (e.revividos == null) e.revividos = new LinkedHashSet<>();
                     if (e.vistos == null) e.vistos = new LinkedHashMap<>();
                     return e;
                 }

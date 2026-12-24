@@ -47,5 +47,9 @@
   "item.diesirae.manzana_cabeza_dorada.de": "Head of %s",
   "item.diesirae.manzana_cabeza_dorada.desc1": "Quick to eat · heals 4 hearts instantly",
   "item.diesirae.manzana_cabeza_dorada.desc2": "Fills saturation, Absorption IV and clears negative effects",
-  "item.diesirae.manzana_cabeza_dorada.desc3": "30 s cooldown · your own head doesn't work"
+  "item.diesirae.manzana_cabeza_dorada.desc3": "30 s cooldown · your own head doesn't work",
+  "item.diesirae.caliz_resurreccion": "Chalice of Resurrection",
+  "item.diesirae.caliz_resurreccion.desc1": "Revives a player who died in hardcore",
+  "item.diesirae.caliz_resurreccion.desc2": "Right click: choose who, then stand still for 5 s",
+  "item.diesirae.caliz_resurreccion.desc3": "They return next to you at half health · consumed on use"
 }

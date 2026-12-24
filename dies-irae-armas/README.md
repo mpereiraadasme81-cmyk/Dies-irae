@@ -66,6 +66,15 @@ Versión propia del arma anunciada por Mojang para la primera drop de 2027 (text
 - Cada golpe gasta 1 de durabilidad. Acepta Filo, Irrompibilidad y Reparación. Si mueres o te desconectas, el disco cae al suelo.
 - Receta: 4 del material en rombo (arriba, abajo, izquierda, derecha). Netherita: mejora en la mesa de herrería desde el de diamante.
 
+## Cáliz de resurrección
+
+- Revive a un jugador que murió en hardcore (episodios hardcore o mundo hardcore vanilla) y quedó de espectador.
+- **Clic derecho**: abre la lista de caídos, primero los de tu clan. Al elegir uno hay que quedarse quieto 5 s con el cáliz en la mano. Moverse, recibir daño, soltarlo o entrar en combate lo corta, pero el cáliz no se gasta.
+- El revivido aparece donde estás, con media vida, 5 s de protección y 60 s de Debilidad. No recupera sus cosas. Si está desconectado, vuelve ahí mismo cuando entre.
+- Se bloquea en los episodios sin objetos custom, como el resto.
+- Receta: tótem de la inmortalidad al centro, estrella del Nether arriba, bloques de oro a los lados y abajo, diamantes en las esquinas. `/give @s diesirae:caliz_resurreccion`.
+- Config: sección `resurreccion`.
+
 Todo se ajusta en `config/dies-irae-armas.json` (alcance, fuerza del tirón, cooldown, durabilidad...).
 
 ## Compilar
