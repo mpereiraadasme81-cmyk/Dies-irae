@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "dies-irae-armas-prueba",
+  "version": "1.0.0",
+  "name": "Dies Irae - Armas (prueba)",
+  "environment": "*",
+  "license": "All-Rights-Reserved",
+  "entrypoints": {
+    "fabric-client-gametest": ["net.diesirae.armas.explorador.PruebaExplorador"]
+  }
+}

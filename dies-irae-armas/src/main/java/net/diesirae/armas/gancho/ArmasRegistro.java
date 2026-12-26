@@ -48,6 +48,8 @@ public final class ArmasRegistro {
     public static Item ESTANDARTE;
     public static final ResourceKey<Item> BRUJULA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "brujula_auxilio"));
     public static Item BRUJULA_AUXILIO;
+    public static final ResourceKey<Item> BRUJULA_EXPLORADOR_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "brujula_explorador"));
+    public static Item BRUJULA_EXPLORADOR;
     public static final ResourceKey<Item> MANZANA_CABEZA_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "manzana_cabeza_dorada"));
     public static Item MANZANA_CABEZA;
     public static final ResourceKey<Item> CALIZ_ID = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NS, "caliz_resurreccion"));
@@ -173,6 +175,20 @@ public final class ArmasRegistro {
                 Component.translatable("item.diesirae.brujula_auxilio.desc3").withStyle(ChatFormatting.DARK_GRAY))))
             .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "brujula_auxilio")))
             .setId(BRUJULA_ID)));
+
+        // Brujula del explorador: busca estructuras y apunta a ellas (ver explorador.BrujulaExploradorItem).
+        BRUJULA_EXPLORADOR = Registry.register(BuiltInRegistries.ITEM, BRUJULA_EXPLORADOR_ID, new net.diesirae.armas.explorador.BrujulaExploradorItem(new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.RARE)
+            // 30 busquedas: con el ultimo punto no se rompe, solo deja de buscar hasta repararla.
+            .durability(31)
+            .repairable(Items.AMETHYST_SHARD)
+            .component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.diesirae.brujula_explorador.desc1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.brujula_explorador.desc2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.diesirae.brujula_explorador.desc3").withStyle(ChatFormatting.DARK_GRAY))))
+            .component(DataComponents.CUSTOM_DATA, CustomData.of(marca("diesirae_objeto", "brujula_explorador")))
+            .setId(BRUJULA_EXPLORADOR_ID)));
 
         // Manzana de cabeza dorada: comida de ultra late game (efectos en manzana.ManzanaCabezaItem).
         float segundosComer = (float) Math.max(0.1, DiesIraeArmas.config().manzanaCabeza.segundosComer);

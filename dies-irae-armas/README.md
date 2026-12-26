@@ -66,6 +66,17 @@ Versión propia del arma anunciada por Mojang para la primera drop de 2027 (text
 - Cada golpe gasta 1 de durabilidad. Acepta Filo, Irrompibilidad y Reparación. Si mueres o te desconectas, el disco cae al suelo.
 - Receta: 4 del material en rombo (arriba, abajo, izquierda, derecha). Netherita: mejora en la mesa de herrería desde el de diamante.
 
+## Brújula del explorador
+
+- **Clic derecho**: abre un menú con las estructuras que existen en la dimensión donde estás (aldeas, ciudades antiguas, cámaras de desafío, fortalezas, bastiones, ciudades del End...). También salen las de otros mods o datapacks.
+- **Clic** en una: la aguja apunta a la más cercana. **Clic derecho** en una: busca otra que esa brújula no haya encontrado ya.
+- Con la brújula en la mano se ve la distancia y, en las estructuras subterráneas o del Nether, cuánto hay que subir o bajar.
+- Busca hasta 10 000 bloques, repartiendo el trabajo entre ticks para no congelar el servidor (`/locate` lo hace todo de golpe). No sale del borde del mundo.
+- 30 búsquedas; al gastarse no se rompe, se repara con amatista en un yunque. Espera de 60 s. Si no encuentra nada no gasta.
+- Se bloquea en los episodios sin objetos custom, como el resto.
+- Receta: brújula al centro, catalejo arriba, ojos de ender a los lados, mapa vacío abajo, amatista en las esquinas. `/give @s diesirae:brujula_explorador`.
+- Config: sección `brujulaExplorador` (`estructurasBloqueadas` quita estructuras del menú).
+
 ## Cáliz de resurrección
 
 - Revive a un jugador que murió en hardcore (episodios hardcore o mundo hardcore vanilla) y quedó de espectador.

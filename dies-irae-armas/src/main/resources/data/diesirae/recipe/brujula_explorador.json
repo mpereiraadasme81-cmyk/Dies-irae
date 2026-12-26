@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ASA",
+    "ECE",
+    "AMA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "S": "minecraft:spyglass",
+    "E": "minecraft:ender_eye",
+    "C": "minecraft:compass",
+    "M": "minecraft:map"
+  },
+  "result": {
+    "id": "diesirae:brujula_explorador",
+    "count": 1
+  }
+}

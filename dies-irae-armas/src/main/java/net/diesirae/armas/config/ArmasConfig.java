@@ -24,6 +24,7 @@ public class ArmasConfig {
     public Disco disco = new Disco();
     public Estandarte estandarte = new Estandarte();
     public BrujulaAuxilio brujulaAuxilio = new BrujulaAuxilio();
+    public BrujulaExplorador brujulaExplorador = new BrujulaExplorador();
     public ManzanaCabeza manzanaCabeza = new ManzanaCabeza();
 
     public Resurreccion resurreccion = new Resurreccion();
@@ -84,6 +85,24 @@ public class ArmasConfig {
         public double distanciaMaxima = 0.0;
         /** Durabilidad que gasta cada teletransporte. */
         public int durabilidadPorUso = 1;
+    }
+
+    /** Brujula del explorador: busca la estructura mas cercana y apunta a ella. */
+    public static class BrujulaExplorador {
+        /** Si se desactiva, la brujula no busca (la aguja sigue apuntando a lo ultimo que encontro). */
+        public boolean activado = true;
+        /** Hasta cuantos bloques de distancia busca. */
+        public double radioMaximo = 10000.0;
+        /** Segundos de espera tras encontrar algo. Si no encuentra nada, 10 como mucho. */
+        public double segundosCooldown = 60.0;
+        /** Durabilidad que gasta cada busqueda con exito (30 en total, se repara con amatista). 0 = no gasta. */
+        public int durabilidadPorUso = 1;
+        /** Milisegundos de cada tick (50 ms) que puede usar el servidor para buscar, entre todos los jugadores. Mas = mas rapido, pero puede dar lag. */
+        public double milisegundosPorTick = 8.0;
+        /** Si la busqueda tarda mas que esto, se queda con lo mejor que haya encontrado. */
+        public double segundosMaximos = 30.0;
+        /** Estructuras que no salen en el menu, por id: "ancient_city", "village" (todas las aldeas), "village_plains", "otromod:torre"... */
+        public java.util.List<String> estructurasBloqueadas = new java.util.ArrayList<>();
     }
 
     public static class Estandarte {
@@ -247,6 +266,7 @@ public class ArmasConfig {
         if (config.disco == null) config.disco = new Disco();
         if (config.estandarte == null) config.estandarte = new Estandarte();
         if (config.brujulaAuxilio == null) config.brujulaAuxilio = new BrujulaAuxilio();
+        if (config.brujulaExplorador == null) config.brujulaExplorador = new BrujulaExplorador();
         if (config.resurreccion == null) config.resurreccion = new Resurreccion();
         if (config.manzanaCabeza == null) config.manzanaCabeza = new ManzanaCabeza();
         if (config.ojoDelJuicio == null) config.ojoDelJuicio = new OjoDelJuicio();

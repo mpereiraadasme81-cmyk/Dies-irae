@@ -24,3 +24,24 @@ java {
 }
 
 tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
+
+// Prueba con un cliente de verdad: brujula del explorador en un mundo normal (busca, compara con /locate y saca capturas).
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "dies-irae-armas-prueba"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+        clearRunDirectory = false
+    }
+}
+
+// Como la CI de Fabric API: Vulkan por software (lavapipe) sin pantalla.
+loom {
+    runs {
+        clientGameTest {
+            vmArg "-Drenderpearl.vulkan.allowcpudevice=true"
+        }
+    }
+}
