@@ -6,6 +6,6 @@
   "environment": "*",
   "license": "All-Rights-Reserved",
   "entrypoints": {
-    "fabric-client-gametest": ["net.diesirae.raideos.prueba.PruebaRaideo"]
+    "fabric-client-gametest": ["net.diesirae.raideos.prueba.PruebaRaideo", "net.diesirae.raideos.prueba.PruebaRegistro"]
   }
 }

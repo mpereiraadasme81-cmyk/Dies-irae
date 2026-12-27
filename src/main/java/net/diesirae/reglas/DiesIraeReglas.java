@@ -49,13 +49,18 @@ public class DiesIraeReglas implements ModInitializer {
     /**
      * Para otros mods de Dies Irae (p. ej. dies-irae-afk) sin depender de este jar, con el ObjectShare de Fabric Loader:
      * dies-irae:en_combate (Predicate&lt;Entity&gt;, true si es un jugador con la marca de combate PvP) y
-     * dies-irae:son_aliados (BiPredicate&lt;UUID, UUID&gt;, mismo jugador o mismo clan).
+     * dies-irae:son_aliados (BiPredicate&lt;UUID, UUID&gt;, mismo jugador o mismo clan) y
+     * dies-irae:clan_de (Function&lt;UUID, String[]&gt;, {id fijo, nombre} del clan o null).
      */
     private static void compartir() {
         var share = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare();
         share.put("dies-irae:en_combate", (java.util.function.Predicate<net.minecraft.world.entity.Entity>)
             e -> e instanceof net.minecraft.server.level.ServerPlayer p && CombatLog.estaEnCombate(p));
         share.put("dies-irae:son_aliados", (java.util.function.BiPredicate<java.util.UUID, java.util.UUID>) Clanes::sonAliados);
+        share.put("dies-irae:clan_de", (java.util.function.Function<java.util.UUID, String[]>) u -> {
+            var c = Clanes.clanDe(u);
+            return c == null ? null : new String[]{c.id, c.nombre};
+        });
     }
 
     /** Solo en CI: fuerza a aplicar todos los mixins para detectar errores y cierra el servidor. */

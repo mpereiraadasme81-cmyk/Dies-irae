@@ -15,6 +15,12 @@ Sistema de raideos inspirado en Rust y ARK. Va en el **servidor y en el cliente*
   La TNT vanilla hace 30; creepers, camas, ghasts, etc. no hacen nada a las bases.
 - **Alarma** al clan cuando les raidean o alguien se autoriza en su núcleo. Si destruyen el núcleo, la base queda libre.
 - **Protección offline (ARK)**: si toda la base lleva 15 min desconectada, recibe solo el 10% del daño.
+- **Registro de propiedad (Tribe Log de ARK)**: tecla **K** o `/registro`. Cada clan (o jugador sin clan) tiene el suyo, con
+  el día y la hora del mundo: ataques, bloques y núcleo destruidos (quién y de qué clan), autorizaciones, lo que se construye
+  y se demuele en la base, quién abre tus cofres y qué se lleva, muertes y entradas o salidas del clan, animales domados o
+  muertos. Pestañas, buscador y, al pasar el ratón, coordenadas y fecha real. Al entrar avisa de lo que pasó sin ti.
+  Tras caer el núcleo se sigue apuntando esa zona 60 minutos. Se guarda en `<mundo>/dies-irae-registro/`.
+  Admins: `/registro ver <jugador>`. Opciones en la sección `registro` de la config.
 - Los explosivos solo funcionan con el PvP activo (mod de episodios).
 
 Todo se cambia en `config/dies-irae-raideos.json` o en el menú `/diesirae`.

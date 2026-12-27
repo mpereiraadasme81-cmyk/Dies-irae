@@ -56,7 +56,7 @@ public final class ClanComandos {
         if (!NOMBRE_VALIDO.matcher(nombre).matches())
             return error(ctx, "El nombre debe tener de 3 a 16 letras, números o _.");
         if (Clanes.buscar(nombre) != null) return error(ctx, "Ya existe un clan llamado " + nombre + ".");
-        Clanes.crear(nombre, p);
+        Clanes.apuntar(Clanes.crear(nombre, p), "CLAN_CREADO", p.getScoreboardName(), nombre);
         return ok(ctx, "Clan " + nombre + " creado. Invita gente con /clan invitar <jugador>.");
     }
 
@@ -89,6 +89,7 @@ public final class ClanComandos {
         int max = DiesIraeReglas.config().clanes.maxMiembros;
         if (max > 0 && c.miembros.size() >= max) return error(ctx, "El clan está lleno.");
         Clanes.anadir(c, p);
+        Clanes.apuntar(c, "CLAN_ENTRA", p.getScoreboardName(), null);
         avisarClan(p.level().getServer(), c, p.getScoreboardName() + " se unió al clan.");
         return 1;
     }
@@ -97,7 +98,10 @@ public final class ClanComandos {
         ServerPlayer p = ctx.getSource().getPlayerOrException();
         Clanes.Clan c = Clanes.clanDe(p);
         if (c == null) return error(ctx, "No estás en ningún clan.");
+        boolean eraLider = c.lider.equals(p.getUUID());
+        Clanes.apuntar(c, "CLAN_SALE", p.getScoreboardName(), null);
         Clanes.quitar(c, p.getUUID());
+        if (eraLider && !c.miembros.isEmpty()) Clanes.apuntar(c, "CLAN_LIDER", c.miembros.get(c.lider), null);
         avisarClan(p.level().getServer(), c, p.getScoreboardName() + " salió del clan.");
         return ok(ctx, "Saliste del clan " + c.nombre + ".");
     }
@@ -114,6 +118,7 @@ public final class ClanComandos {
         }
         if (objetivo == null) return error(ctx, nombre + " no está en tu clan.");
         if (objetivo.equals(p.getUUID())) return error(ctx, "Usa /clan salir o /clan disolver.");
+        Clanes.apuntar(c, "CLAN_EXPULSADO", p.getScoreboardName(), c.miembros.get(objetivo));
         Clanes.quitar(c, objetivo);
         ServerPlayer expulsado = p.level().getServer().getPlayerList().getPlayer(objetivo);
         if (expulsado != null)

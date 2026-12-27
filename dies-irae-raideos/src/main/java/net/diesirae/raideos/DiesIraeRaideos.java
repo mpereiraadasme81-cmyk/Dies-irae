@@ -1,5 +1,8 @@
 package net.diesirae.raideos;
 
+import net.diesirae.raideos.registro.Autor;
+import net.diesirae.raideos.registro.Entrada;
+import net.diesirae.raideos.registro.Registro;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -63,6 +66,7 @@ public class DiesIraeRaideos implements ModInitializer {
     public void onInitialize() {
         config = RaideosConfig.load();
         RaideosRegistro.register();
+        net.diesirae.raideos.registro.RegistroEventos.register();
 
         ServerLifecycleEvents.SERVER_STARTING.register(s -> config = RaideosConfig.load());
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -95,6 +99,7 @@ public class DiesIraeRaideos implements ModInitializer {
                 Nucleos.Nucleo n = Nucleos.exacto(level, pos);
                 if (n != null) {
                     Nucleos.quitar(n);
+                    Registro.enBase(Entrada.Tipo.NUCLEO_QUITADO, n, level, pos, Autor.de((ServerPlayer) jugador), null);
                     jugador.sendSystemMessage(Component.literal("Quitaste el núcleo: la base ya no está protegida.").withStyle(ChatFormatting.YELLOW));
                 }
             }

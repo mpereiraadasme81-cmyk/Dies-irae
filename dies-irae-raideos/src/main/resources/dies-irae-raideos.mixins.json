@@ -4,12 +4,17 @@
   "package": "net.diesirae.raideos.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractContainerMenuMixin",
+    "AbstractHorseMixin",
     "BlockItemMixin",
+    "CompoundContainerAccessor",
     "DisplayAccessor",
     "FireBlockMixin",
     "ItemDisplayAccessor",
     "ProjectileMixin",
-    "ServerExplosionMixin"
+    "ServerExplosionMixin",
+    "ServerPlayerMixin",
+    "TamableAnimalMixin"
   ],
   "injectors": {
     "defaultRequire": 1

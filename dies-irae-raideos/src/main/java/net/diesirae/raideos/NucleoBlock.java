@@ -1,5 +1,8 @@
 package net.diesirae.raideos;
 
+import net.diesirae.raideos.registro.Autor;
+import net.diesirae.raideos.registro.Entrada;
+import net.diesirae.raideos.registro.Registro;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -44,7 +47,8 @@ public class NucleoBlock extends Block {
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (placer instanceof ServerPlayer jugador && Nucleos.exacto(level, pos) == null) {
-            Nucleos.crear(jugador, pos);
+            Nucleos.Nucleo nuevo = Nucleos.crear(jugador, pos);
+            Registro.enBase(Entrada.Tipo.NUCLEO_PUESTO, nuevo, level, pos, Autor.de(jugador), null);
             int r = DiesIraeRaideos.config().radioNucleo;
             jugador.sendSystemMessage(Component.literal("Base protegida: " + r + " bloques alrededor del núcleo. Tu clan también puede construir aquí.")
                 .withStyle(ChatFormatting.GREEN));
@@ -65,12 +69,14 @@ public class NucleoBlock extends Block {
             n.autorizados.clear();
             if (!yo.equals(n.dueno)) n.autorizados.add(yo);
             Nucleos.guardar();
+            Registro.enBase(Entrada.Tipo.AUTORIZACIONES_BORRADAS, n, level, pos, Autor.de(sp), null);
             sp.sendSystemMessage(Component.literal("Autorizaciones borradas: quedan el dueño, su clan y tú.").withStyle(ChatFormatting.YELLOW));
             return InteractionResult.SUCCESS;
         }
         if (!n.autorizado(yo)) {
             n.autorizados.add(yo);
             Nucleos.guardar();
+            Registro.enBase(Entrada.Tipo.AUTORIZADO, n, level, pos, Autor.de(sp), null);
             sp.sendSystemMessage(Component.literal("Te autorizaste en el núcleo de " + n.nombreDueno + ": ahora puedes construir aquí.")
                 .withStyle(ChatFormatting.GOLD));
             VidaBloques.avisarBase(sl.getServer(), n, Component.literal("⚠ " + sp.getName().getString() + " se autorizó en el núcleo de tu base.")
@@ -90,7 +96,8 @@ public class NucleoBlock extends Block {
             .append(VidaBloques.descripcion(sl, pos, state)));
         sp.sendSystemMessage(Component.literal("Autorizados extra: " + (nombres.length() == 0 ? "nadie" : nombres) + " (más el clan del dueño)")
             .withStyle(ChatFormatting.GRAY));
-        sp.sendSystemMessage(Component.literal("Agáchate y haz clic para borrar las autorizaciones extra.").withStyle(ChatFormatting.DARK_GRAY));
+        sp.sendSystemMessage(Component.literal("Agáchate y haz clic para borrar las autorizaciones extra. ").withStyle(ChatFormatting.DARK_GRAY)
+            .append(net.diesirae.raideos.registro.RegistroEventos.boton()));
         return InteractionResult.SUCCESS;
     }
 }

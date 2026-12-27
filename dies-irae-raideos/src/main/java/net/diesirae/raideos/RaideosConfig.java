@@ -35,6 +35,8 @@ public class RaideosConfig {
     public Danos dano = new Danos();
     /** Proteccion offline al estilo ARK. */
     public Offline offline = new Offline();
+    /** Registro de propiedad al estilo del Tribe Log de ARK (tecla K o /registro). */
+    public RegistroPropiedad registro = new RegistroPropiedad();
 
     /** Minutos sin recibir dano tras los que un bloque recupera toda su vida. */
     public int minutosRegeneracion = 10;
@@ -83,6 +85,20 @@ public class RaideosConfig {
         public double multiplicadorDano = 0.1;
     }
 
+    public static class RegistroPropiedad {
+        public boolean activado = true;
+        /** Lineas que guarda cada clan (20 a 2000). Al llenarse se borra primero la construccion mas vieja. */
+        public int maxEntradas = 500;
+        /** Apuntar tambien lo que la gente de la base construye y demuele. */
+        public boolean construccion = true;
+        /** Apuntar tambien lo que la propia gente del clan saca y mete en los cofres (lo de los ajenos se apunta siempre). */
+        public boolean cofresDeMiembros = false;
+        /** Las acciones iguales seguidas en estos minutos se juntan en una sola linea (x4). */
+        public int minutosAgrupar = 10;
+        /** Al entrar al servidor, avisar de cuantas cosas pasaron mientras no estabas. */
+        public boolean avisarAlEntrar = true;
+    }
+
     public static RaideosConfig load() {
         RaideosConfig config = new RaideosConfig();
         config.versionConfig = VERSION;
@@ -102,6 +118,7 @@ public class RaideosConfig {
             if (config.vida == null) config.vida = new Vidas();
             if (config.dano == null) config.dano = new Danos();
             if (config.offline == null) config.offline = new Offline();
+            if (config.registro == null) config.registro = new RegistroPropiedad();
             Files.createDirectories(PATH.getParent());
             try (Writer w = Files.newBufferedWriter(PATH)) {
                 GSON.toJson(config, w);

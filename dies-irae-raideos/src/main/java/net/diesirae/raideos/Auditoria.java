@@ -1,5 +1,8 @@
 package net.diesirae.raideos;
 
+import net.diesirae.raideos.registro.Autor;
+import net.diesirae.raideos.registro.Entrada;
+import net.diesirae.raideos.registro.Registro;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
@@ -95,6 +98,7 @@ final class Auditoria {
                     "la carga visible desaparece");
                 for (int i = 0; i < 8; i++) Explosivos.explotar(l, Vec3.atCenterOf(NUCLEO), NUCLEO, Explosivos.Tipo.C4, null);
                 ok(l.getBlockState(NUCLEO).isAir() && Nucleos.todos().isEmpty(), "8 C4 destruyen el nucleo y la base queda libre");
+                registro(l);
                 DiesIraeRaideos.LOGGER.info("DIESIRAE_AUDIT OK (raideos)");
                 Runtime.getRuntime().halt(0);
             }
@@ -102,6 +106,33 @@ final class Auditoria {
             DiesIraeRaideos.LOGGER.error("DIESIRAE_AUDIT FALLO", t);
             Runtime.getRuntime().halt(1);
         }
+    }
+
+    /** Registro de propiedad: agrupar, no perder raideos al llenarse, mover entre clanes y guardar/leer del disco. */
+    private static void registro(ServerLevel l) {
+        String id = Registro.idJugador(base.dueno);
+        ok(Registro.entradas(id).stream().anyMatch(e -> e.tipo == Entrada.Tipo.NUCLEO_DESTRUIDO), "registro: nucleo destruido apuntado");
+        ok(Registro.entradas(id).stream().anyMatch(e -> e.tipo == Entrada.Tipo.DESTRUIDO && e.actor == null && "block.minecraft.stone_bricks".equals(e.objeto)),
+            "registro: ladrillo destruido por una explosion sin autor");
+        Autor otro = new Autor(UUID.randomUUID(), "Otro"), yo = new Autor(base.dueno, "Prueba");
+        Nucleos.Nucleo b2 = Nucleos.crear(l, NUCLEO, base.dueno, "Prueba");
+        Explosivos.explotar(l, Vec3.atCenterOf(MADERA), MADERA, Explosivos.Tipo.C4, null, otro);
+        ok(Registro.entradas(id).stream().anyMatch(e -> e.tipo == Entrada.Tipo.DESTRUIDO && "Otro".equals(e.actor)), "registro: autor desconectado");
+        for (int i = 0; i < 3000; i++) Registro.enBase(Entrada.Tipo.COLOCADO, b2, l, NUCLEO, yo, "bloque." + i);
+        int max = DiesIraeRaideos.config().registro.maxEntradas;
+        ok(Registro.entradas(id).size() == max, "registro: tope de " + max + " lineas");
+        ok(Registro.entradas(id).stream().anyMatch(e -> e.tipo == Entrada.Tipo.NUCLEO_DESTRUIDO), "registro: construir mucho no borra el raideo");
+        for (int i = 0; i < 64; i++) Registro.enBase(Entrada.Tipo.COLOCADO, b2, l, NUCLEO, yo, "bloque.igual");
+        ok(Registro.entradas(id).get(max - 1).n == 64, "registro: 64 iguales en una linea");
+        int enMemoria = Registro.entradas(id).size();
+        Registro.parar();
+        Registro.cargar(l.getServer());
+        ok(Registro.entradas(id).size() == enMemoria && Registro.entradas(id).get(max - 1).n == 64, "registro: se guarda y se lee del disco");
+        Object mover = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("dies-irae:registro_mover");
+        @SuppressWarnings("unchecked") var f = (java.util.function.BiConsumer<String, String>) mover;
+        f.accept(id, Registro.idClan("x"));
+        ok(Registro.entradas(id).isEmpty() && Registro.entradas(Registro.idClan("x")).size() == enMemoria, "registro: pasa al clan al fundarlo");
+        Nucleos.quitar(b2);
     }
 
     static void empezar() {

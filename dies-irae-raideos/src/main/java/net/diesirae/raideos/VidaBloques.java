@@ -1,5 +1,8 @@
 package net.diesirae.raideos;
 
+import net.diesirae.raideos.registro.Autor;
+import net.diesirae.raideos.registro.Entrada;
+import net.diesirae.raideos.registro.Registro;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -89,6 +92,11 @@ public final class VidaBloques {
      * offline. Devuelve true si el bloque se rompio.
      */
     public static boolean danar(ServerLevel level, BlockPos pos, double dano, ServerPlayer causante) {
+        return danar(level, pos, dano, causante, Autor.de(causante));
+    }
+
+    /** autor: quien puso la carga, aunque ya no este conectado (causante es null en ese caso). */
+    public static boolean danar(ServerLevel level, BlockPos pos, double dano, ServerPlayer causante, Autor autor) {
         if (dano <= 0) return false;
         BlockState state = level.getBlockState(pos);
         Tier t = tier(state);
@@ -97,7 +105,7 @@ public final class VidaBloques {
         if (n != null) {
             if (!DiesIraeRaideos.pvpActivo()) return false;
             if (n.protegidoOffline()) dano *= DiesIraeRaideos.config().offline.multiplicadorDano;
-            alarma(level.getServer(), n, causante);
+            alarma(level.getServer(), n, causante, autor);
         }
         Clave k = new Clave(Nucleos.dim(level), pos.asLong());
         Dano d = DANOS.computeIfAbsent(k, x -> {
@@ -111,19 +119,23 @@ public final class VidaBloques {
         if (d.dano >= max) {
             DANOS.remove(k);
             level.destroyBlockProgress(d.idGrieta, pos, -1);
-            romper(level, pos, state, t, n, causante);
+            romper(level, pos, state, t, n, causante, autor);
             return true;
         }
         level.destroyBlockProgress(d.idGrieta, pos, Math.min(9, (int) (10 * d.dano / max)));
         return false;
     }
 
-    private static void romper(ServerLevel level, BlockPos pos, BlockState state, Tier t, Nucleos.Nucleo base, ServerPlayer causante) {
+    private static void romper(ServerLevel level, BlockPos pos, BlockState state, Tier t, Nucleos.Nucleo base, ServerPlayer causante, Autor autor) {
+        // La tierra que se lleva la explosion no es propiedad de nadie: llenaria el registro.
+        if (t != Tier.NUCLEO && !state.is(BlockTags.SUBSTRATE_OVERWORLD)) Registro.enBase(Entrada.Tipo.DESTRUIDO, base, level, pos, autor, state.getBlock().getDescriptionId());
         boolean soltar = DiesIraeRaideos.config().soltarBloquesDestruidos;
         if (t == Tier.NUCLEO) {
             Nucleos.Nucleo exacto = Nucleos.exacto(level, pos);
             if (exacto != null) {
                 Nucleos.quitar(exacto);
+                Registro.ruina(exacto);
+                Registro.enBase(Entrada.Tipo.NUCLEO_DESTRUIDO, exacto, level, pos, autor, null);
                 avisarBase(level.getServer(), exacto, Component.literal("☠ ¡Destruyeron el núcleo de tu base! Ya no está protegida.")
                     .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
                 if (causante != null) causante.sendSystemMessage(Component.literal("Destruiste el núcleo de la base de " + exacto.nombreDueno + ".")
@@ -134,10 +146,12 @@ public final class VidaBloques {
         level.destroyBlock(pos, soltar, causante);
     }
 
-    private static void alarma(MinecraftServer server, Nucleos.Nucleo n, ServerPlayer causante) {
+    private static void alarma(MinecraftServer server, Nucleos.Nucleo n, ServerPlayer causante, Autor autor) {
         long ahora = System.currentTimeMillis();
         if (ahora - n.ultimaAlarma < DiesIraeRaideos.config().segundosEntreAlarmas * 1000L) return;
         n.ultimaAlarma = ahora;
+        ServerLevel nivel = Nucleos.nivel(server, n.dimension);
+        if (nivel != null) Registro.enBase(Entrada.Tipo.ATAQUE, n, nivel, n.pos(), autor, null);
         String quien = causante != null ? " (" + causante.getName().getString() + ")" : "";
         avisarBase(server, n, Component.literal("⚠ ¡Están raideando tu base en " + n.x + " " + n.y + " " + n.z + "!" + quien)
             .withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
