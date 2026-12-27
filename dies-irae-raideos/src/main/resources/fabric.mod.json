@@ -3,12 +3,13 @@
   "id": "dies-irae-raideos",
   "version": "${version}",
   "name": "Dies Irae - Raideos",
-  "description": "Sistema de raideos inspirado en Rust y ARK: núcleo de base que protege la zona, bloques con vida, C4, cargas de pólvora y cohetes de asedio, alarma al clan y protección offline. Va en el servidor y en el cliente.",
+  "description": "Sistema de raideos inspirado en Rust y ARK: núcleo de base que protege la zona, bloques con vida, C4, cargas de pólvora y cohetes de asedio, alarma al clan, protección offline y registro de propiedad (como el Tribe Log). Va en el servidor y en el cliente.",
   "authors": ["Martín"],
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
-    "main": ["net.diesirae.raideos.DiesIraeRaideos"]
+    "main": ["net.diesirae.raideos.DiesIraeRaideos"],
+    "client": ["net.diesirae.raideos.cliente.RaideosCliente"]
   },
   "mixins": ["dies-irae-raideos.mixins.json"],
   "depends": {

@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import net.diesirae.reglas.DiesIraeReglas;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
@@ -23,6 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
 /**
  * Datos de los clanes. Se guardan en la carpeta del mundo, en dies-irae-clanes.json.
@@ -33,6 +35,8 @@ public final class Clanes {
     private static final String ARCHIVO = "dies-irae-clanes.json";
 
     public static final class Clan {
+        /** Fijo para siempre (el nombre se puede reutilizar al disolver un clan): lo usa el registro de propiedad. */
+        public String id = UUID.randomUUID().toString();
         public String nombre;
         public UUID lider;
         /** UUID -> ultimo nombre conocido (para /clan info y expulsar a desconectados). */
@@ -85,6 +89,7 @@ public final class Clanes {
         c.lider = lider.getUUID();
         clanes.put(nombre.toLowerCase(Locale.ROOT), c);
         anadir(c, lider);
+        moverRegistro("jugador-" + c.lider, "clan-" + c.id);
         return c;
     }
 
@@ -100,6 +105,7 @@ public final class Clanes {
         CLAN_DE.remove(jugador);
         if (c.miembros.isEmpty()) {
             clanes.remove(c.nombre.toLowerCase(Locale.ROOT));
+            moverRegistro("clan-" + c.id, "jugador-" + jugador);
         } else if (c.lider.equals(jugador)) {
             c.lider = c.miembros.keySet().iterator().next();
         }
@@ -109,6 +115,7 @@ public final class Clanes {
     public static void disolver(Clan c) {
         for (UUID u : c.miembros.keySet()) CLAN_DE.remove(u);
         c.miembros.clear();
+        moverRegistro("clan-" + c.id, "jugador-" + c.lider);
         clanes.remove(c.nombre.toLowerCase(Locale.ROOT));
         cambiado();
     }
@@ -128,15 +135,34 @@ public final class Clanes {
             if (leidos == null) return;
             for (Clan c : leidos) {
                 if (c == null || c.nombre == null || c.miembros == null || c.miembros.isEmpty()) continue;
+                if (c.id == null) c.id = UUID.randomUUID().toString();
                 Set<UUID> ids = new LinkedHashSet<>(c.miembros.keySet());
                 if (c.lider == null || !ids.contains(c.lider)) c.lider = ids.iterator().next();
                 clanes.put(c.nombre.toLowerCase(Locale.ROOT), c);
                 for (UUID u : ids) CLAN_DE.put(u, c);
             }
             DiesIraeReglas.LOGGER.info("Cargados {} clanes", clanes.size());
+            // Los clanes de versiones anteriores no tenian id: se guarda ya, para que no cambie en cada arranque.
+            guardar();
         } catch (IOException | RuntimeException e) {
             DiesIraeReglas.LOGGER.error("No se pudo leer {}", ruta, e);
         }
+    }
+
+    /** Apunta algo en el registro de propiedad del clan (mod de raideos; sin ese mod no hace nada). */
+    static void apuntar(Clan c, String tipo, String actor, String nombre) {
+        Object o = FabricLoader.getInstance().getObjectShare().get("dies-irae:registro_clan");
+        if (!(o instanceof BiConsumer<?, ?> f)) return;
+        @SuppressWarnings("unchecked") BiConsumer<String, String[]> registro = (BiConsumer<String, String[]>) f;
+        registro.accept(c.id, new String[]{tipo, actor, nombre});
+    }
+
+    /** Pasa el registro de propiedad del fundador al clan, o el del clan a quien se queda con sus cosas al disolverse. */
+    private static void moverRegistro(String de, String a) {
+        Object o = FabricLoader.getInstance().getObjectShare().get("dies-irae:registro_mover");
+        if (!(o instanceof BiConsumer<?, ?> f)) return;
+        @SuppressWarnings("unchecked") BiConsumer<String, String> mover = (BiConsumer<String, String>) f;
+        mover.accept(de, a);
     }
 
     private static void guardar() {

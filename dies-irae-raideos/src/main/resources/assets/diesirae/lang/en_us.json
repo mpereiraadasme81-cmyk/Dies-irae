@@ -14,5 +14,7 @@
   "item.diesirae.cohete_asedio.desc2": "Explota al chocar y daña los bloques de la base",
   "item.diesirae.mando_c4": "Mando de C4",
   "item.diesirae.mando_c4.desc1": "Clic derecho: detona todos tus C4 a menos de 64 bloques",
-  "item.diesirae.mando_c4.desc2": "Sin mando no puedes colocar C4"
+  "item.diesirae.mando_c4.desc2": "Sin mando no puedes colocar C4",
+  "key.category.diesirae.raideos": "Dies Irae - Raids",
+  "key.dies-irae-raideos.registro": "Property log"
 }

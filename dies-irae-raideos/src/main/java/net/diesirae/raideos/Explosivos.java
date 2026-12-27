@@ -2,6 +2,7 @@ package net.diesirae.raideos;
 
 import com.mojang.math.Transformation;
 import net.diesirae.raideos.mixin.ItemDisplayAccessor;
+import net.diesirae.raideos.registro.Autor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,6 +40,7 @@ public final class Explosivos {
         int ticksRestantes;
         int ticksTotales;
         UUID colocador;
+        Autor autor;
         Display.ItemDisplay visual;
         ItemStack objeto;
     }
@@ -46,6 +48,7 @@ public final class Explosivos {
     private static final class Cohete {
         Entity entidad;
         UUID tirador;
+        Autor autor;
         int vida;
     }
 
@@ -77,6 +80,7 @@ public final class Explosivos {
         // El C4 (como en ARK) no tiene mecha: espera armado hasta que su dueno aprieta el mando.
         c.ticksTotales = c.ticksRestantes = tipo == Tipo.C4 ? -1 : 20 * Math.max(1, DiesIraeRaideos.config().segundosPolvora);
         c.colocador = colocador;
+        c.autor = Autor.de(level.getServer().getPlayerList().getPlayer(colocador));
         c.objeto = objeto.copyWithCount(1);
 
         // Se ve la carga pegada a la cara del bloque (un item display vanilla, no hace falta renderer propio).
@@ -116,6 +120,7 @@ public final class Explosivos {
         Cohete c = new Cohete();
         c.entidad = entidad;
         c.tirador = tirador.getUUID();
+        c.autor = Autor.de(tirador);
         COHETES.add(c);
     }
 
@@ -123,16 +128,18 @@ public final class Explosivos {
     public static void impactoCohete(Entity entidad, Vec3 donde, BlockPos bloque) {
         Iterator<Cohete> it = COHETES.iterator();
         UUID tirador = null;
+        Autor autor = null;
         while (it.hasNext()) {
             Cohete c = it.next();
             if (c.entidad == entidad) {
                 tirador = c.tirador;
+                autor = c.autor;
                 it.remove();
             }
         }
         if (entidad.level() instanceof ServerLevel level) {
             ServerPlayer p = tirador == null ? null : level.getServer().getPlayerList().getPlayer(tirador);
-            explotar(level, donde, bloque, Tipo.COHETE, p);
+            explotar(level, donde, bloque, Tipo.COHETE, p, autor);
         }
         entidad.discard();
     }
@@ -175,7 +182,7 @@ public final class Explosivos {
                 if (p != null) p.sendOverlayMessage(Component.literal("La carga de pólvora falló. Recógela y vuelve a ponerla.").withStyle(ChatFormatting.YELLOW));
                 continue;
             }
-            explotar(c.level, pos, c.bloque, c.tipo, p);
+            explotar(c.level, pos, c.bloque, c.tipo, p, c.autor);
         }
 
         Iterator<Cohete> ic = COHETES.iterator();
@@ -213,6 +220,10 @@ public final class Explosivos {
      * de alrededor: 100% al del centro, 50% a 1 bloque, 25% a 2 bloques (solo el C4 llega a 2).
      */
     public static void explotar(ServerLevel level, Vec3 donde, BlockPos centro, Tipo tipo, ServerPlayer causante) {
+        explotar(level, donde, centro, tipo, causante, Autor.de(causante));
+    }
+
+    static void explotar(ServerLevel level, Vec3 donde, BlockPos centro, Tipo tipo, ServerPlayer causante, Autor autor) {
         RaideosConfig.Danos d = DiesIraeRaideos.config().dano;
         double base = switch (tipo) {
             case C4 -> d.c4;
@@ -225,7 +236,7 @@ public final class Explosivos {
         for (BlockPos p : BlockPos.betweenClosed(centro.offset(-alcance, -alcance, -alcance), centro.offset(alcance, alcance, alcance))) {
             int dist = Math.max(Math.abs(p.getX() - centro.getX()), Math.max(Math.abs(p.getY() - centro.getY()), Math.abs(p.getZ() - centro.getZ())));
             double mult = dist == 0 ? 1.0 : dist == 1 ? 0.5 : 0.25;
-            VidaBloques.danar(level, p.immutable(), base * mult, causante);
+            VidaBloques.danar(level, p.immutable(), base * mult, causante, autor);
         }
         if (causante != null) {
             Nucleos.Nucleo n = Nucleos.en(level, centro);
