@@ -247,6 +247,15 @@ public final class Explosivos {
         }
     }
 
+    /** Quita (sin soltar nada) las cargas puestas a esa distancia. */
+    static void quitarCerca(ServerLevel level, BlockPos centro, int radio) {
+        CARGAS.removeIf(c -> {
+            if (c.level != level || centro.distChessboard(c.bloque) > radio) return false;
+            quitarVisual(c);
+            return true;
+        });
+    }
+
     static int cargasActivas() {
         return CARGAS.size();
     }
