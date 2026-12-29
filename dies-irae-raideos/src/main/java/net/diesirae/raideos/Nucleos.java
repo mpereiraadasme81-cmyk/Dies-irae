@@ -38,6 +38,8 @@ public final class Nucleos {
         public int x, y, z;
         public UUID dueno;
         public String nombreDueno;
+        /** Base de entrenamiento (/raideos practica): nunca tiene proteccion offline. */
+        public boolean practica;
         public Set<UUID> autorizados = new LinkedHashSet<>();
         /** Ultima vez (ms) que hubo alguien de la base conectado; no se guarda: al arrancar cuenta desde cero. */
         public transient long ultimoConectado = System.currentTimeMillis();
@@ -60,7 +62,7 @@ public final class Nucleos {
         /** true si toda la base lleva desconectada el tiempo configurado (proteccion offline). */
         public boolean protegidoOffline() {
             RaideosConfig.Offline o = DiesIraeRaideos.config().offline;
-            return o.activada && System.currentTimeMillis() - ultimoConectado >= o.minutosParaActivar * 60_000L;
+            return !practica && o.activada && System.currentTimeMillis() - ultimoConectado >= o.minutosParaActivar * 60_000L;
         }
     }
 

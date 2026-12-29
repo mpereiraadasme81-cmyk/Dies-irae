@@ -54,6 +54,8 @@ import java.util.function.Supplier;
 public final class Episodios {
     private static final String ARCHIVO_ESTADO = "dies-irae-episodios.json";
 
+    private static final Episodio REGLAS_MUNDO_LIBRE = EpisodiosConfig.sinEpisodiosPorDefecto();
+
     private static MinecraftServer servidor;
     private static Estado estado = new Estado();
     private static Path rutaEstado;
@@ -94,9 +96,9 @@ public final class Episodios {
 
     // ---------------------------------------------------------------- consultas
 
-    /** false = el servidor juega sin episodios (config episodiosActivados). */
+    /** false = se juega sin episodios (config episodiosActivados, o este mundo en concreto con mundoSinEpisodios). */
     public static boolean activos() {
-        return cfg().episodiosActivados;
+        return cfg().episodiosActivados && !estado.mundoSinEpisodios;
     }
 
     /**
@@ -104,6 +106,7 @@ public final class Episodios {
      * Con los episodios desactivados, siempre las de reglasSinEpisodios.
      */
     public static Episodio actual() {
+        if (estado.mundoSinEpisodios) return REGLAS_MUNDO_LIBRE;
         if (!activos()) return cfg().reglasSinEpisodios;
         var lista = cfg().episodios;
         int i = Math.max(0, Math.min(estado.indice, lista.size() - 1));
@@ -223,6 +226,7 @@ public final class Episodios {
     public static void fijarActivos(boolean activar) {
         sumarTiempo();
         boolean antes = activos();
+        if (activar) estado.mundoSinEpisodios = false;
         cfg().episodiosActivados = activar;
         cfg().save();
         cambioDeModo(antes);

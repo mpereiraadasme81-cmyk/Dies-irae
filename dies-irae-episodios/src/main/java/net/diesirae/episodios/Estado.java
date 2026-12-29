@@ -34,6 +34,12 @@ public class Estado {
     /** Ultimo episodio cuyo anuncio vio cada jugador (UUID -> indice), para ensenarselo al entrar si se lo perdio. */
     public Map<String, Integer> vistos = new LinkedHashMap<>();
 
+    /**
+     * true = ESTE mundo se juega sin episodios aunque la config los tenga activados (mapa de practica). Usa siempre
+     * PvP si, hardcore no y objetos custom si, sin tocar la config, que comparten todos los mundos de la instalacion.
+     */
+    public boolean mundoSinEpisodios = false;
+
     static Estado cargar(Path path) {
         if (Files.exists(path)) {
             try (Reader r = Files.newBufferedReader(path)) {

@@ -67,6 +67,7 @@ public class DiesIraeRaideos implements ModInitializer {
         config = RaideosConfig.load();
         RaideosRegistro.register();
         net.diesirae.raideos.registro.RegistroEventos.register();
+        RaideosComandos.register();
 
         ServerLifecycleEvents.SERVER_STARTING.register(s -> config = RaideosConfig.load());
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {

@@ -190,6 +190,17 @@ public final class VidaBloques {
         }
     }
 
+    /** Repara de golpe todos los bloques a esa distancia (cubo). */
+    static void reparar(ServerLevel level, BlockPos centro, int radio) {
+        String dim = Nucleos.dim(level);
+        DANOS.entrySet().removeIf(e -> {
+            BlockPos p = BlockPos.of(e.getKey().pos());
+            if (!e.getKey().dim().equals(dim) || centro.distChessboard(p) > radio) return false;
+            level.destroyBlockProgress(e.getValue().idGrieta, p, -1);
+            return true;
+        });
+    }
+
     static void limpiar() {
         DANOS.clear();
     }
